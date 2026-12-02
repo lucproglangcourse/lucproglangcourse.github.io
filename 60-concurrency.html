@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="9. The Logic Programming Paradigm" href="70-logic.html"><link rel="prev" title="7. Program Representation and Interpretation" href="50-representationinterpretation.html">
 
-    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>8. The Concurrent Programming Paradigm - Loyola University Chicago COMP 371/471 Lecture Notes v26f.26</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
@@ -544,9 +544,9 @@ Processes are more isolated and fault-tolerant, but coordination is more expensi
 <p>Typical use cases: microservices, shell pipelines, distributed systems, producer-consumer architectures built on message queues.</p>
 </dd>
 </dl>
-<div class="table-wrapper colwidths-given docutils container" id="id6">
-<table class="docutils align-default" id="id6">
-<caption><span class="caption-text">Fine-grained vs. Coarse-grained Concurrency</span><a class="headerlink" href="#id6" title="Link to this table"></a></caption>
+<div class="table-wrapper colwidths-given docutils container" id="id8">
+<table class="docutils align-default" id="id8">
+<caption><span class="caption-text">Fine-grained vs. Coarse-grained Concurrency</span><a class="headerlink" href="#id8" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 26.3%" />
 <col style="width: 36.8%" />
@@ -599,6 +599,7 @@ Processes are more isolated and fault-tolerant, but coordination is more expensi
 <ul>
 <li><p><a class="reference external" href="https://gist.github.com/klaeufer/5409687">CPU-bound example</a></p></li>
 <li><p><a class="reference external" href="https://gist.github.com/klaeufer/5409800">IO-bound example</a></p></li>
+<li><p>see also <a href="#id2"><span class="problematic" id="id3">`</span></a>Amdahl’s</p></li>
 </ul>
 </li>
 <li><p>run-to-completion versus coordination</p></li>
@@ -699,7 +700,7 @@ n = 4 &amp; 70 &amp; 34650 &amp; 63063000
 </ul>
 </section>
 <section id="specific-concurrency-mechanisms">
-<span id="id3"></span><h2><span class="section-number">8.9. </span>Specific concurrency mechanisms<a class="headerlink" href="#specific-concurrency-mechanisms" title="Link to this heading"></a></h2>
+<span id="id5"></span><h2><span class="section-number">8.9. </span>Specific concurrency mechanisms<a class="headerlink" href="#specific-concurrency-mechanisms" title="Link to this heading"></a></h2>
 <p>Several specific concurrency mechanisms can come as language constructs, patterns, and other building blocks:</p>
 <ul>
 <li><p>threads (familiar from 313/413)</p></li>
