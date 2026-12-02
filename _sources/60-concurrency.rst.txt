@@ -311,7 +311,7 @@ We distinguish several related concepts:
 
   - `CPU-bound example <https://gist.github.com/klaeufer/5409687>`_
   - `IO-bound example <https://gist.github.com/klaeufer/5409800>`_
-  - see also `Amdahl's 
+  - see also `Amdahl's Law <https://en.wikipedia.org/wiki/Amdahl%27s_law>`_
 
 - run-to-completion versus coordination
 - progress reporting
