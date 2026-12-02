@@ -311,6 +311,7 @@ We distinguish several related concepts:
 
   - `CPU-bound example <https://gist.github.com/klaeufer/5409687>`_
   - `IO-bound example <https://gist.github.com/klaeufer/5409800>`_
+  - see also `Amdahl's 
 
 - run-to-completion versus coordination
 - progress reporting
