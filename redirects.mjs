@@ -63,4 +63,3 @@ for (const term of ['2017spring', '2018spring', '2018Fall', '2019Fall', '2020Fal
 redirect('syllabi/2026FallAndBeyond', '/source/syllabus/', {}, 'syllabus');
 mkdirSync(`${root}/_static`, { recursive: true });
 copyFileSync('source/_static/luc-amc.html', `${root}/_static/luc-amc.html`);
-writeFileSync(`${root}/CNAME`, 'lucproglangcourse.github.io\n');
