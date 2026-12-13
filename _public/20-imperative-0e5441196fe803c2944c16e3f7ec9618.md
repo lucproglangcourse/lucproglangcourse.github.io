@@ -872,12 +872,6 @@ By contrast, if the sawtooth pattern were sloping upward over time, space comple
 
 When working in a command-line environment, we can also use an interactive process viewer, such as `htop`, to monitor a program's memory footprint over time.
 
-```{admonition} TODO
-:label: todo-htop
-
-add suitable htop screenshot
-```
-
 ## Making command-line applications testable again
 
 Recognizing the importance of *testability* as a static nonfunctional requirement, we'd like to make our command-line applications testable.
