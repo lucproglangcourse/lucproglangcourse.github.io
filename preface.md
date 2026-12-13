@@ -4,12 +4,12 @@
 \addcontentsline{toc}{chapter}{Preface}
 ```
 
-```{include} source/index.md
+```{include} chapters/index.md
 :start-after: # Lecture Notes: Theory (and Practice) of Programming Languages
 :end-before: ## Build status and repository
 ```
 
-```{include} source/index.md
+```{include} chapters/index.md
 :start-at: - [Course website]
 :end-before: ```{admonition} TODO
 ```

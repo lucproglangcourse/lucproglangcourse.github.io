@@ -1,4 +1,4 @@
-/** Preserve the published Sphinx pages and bookmarks at the site root. */
+/** Preserve Sphinx and earlier MyST bookmarks when publishing the course. */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = '_build/html';
@@ -48,18 +48,25 @@ location.replace("${page}" + location.search + (anchor ? "#" + anchor : ""));
 `);
 }
 
-for (const chapter of chapters) {
-  const slug = chapter.slice(3);
-  redirect(chapter, `/source/${slug}/`, anchors[slug]);
+/** Only Sphinx bookmarks need fragment translation. MyST already uses the current IDs. */
+function redirectChapter(name, slug) {
+  const page = `/chapters/${slug}/`;
+  redirect(name, page, anchors[slug]);
+  mkdirSync(`${root}/source/${slug}`, { recursive: true });
+  redirect(`source/${slug}/index`, page);
 }
-redirect('functional', '/source/functional/', anchors.functional);
+
+for (const chapter of chapters) {
+  redirectChapter(chapter, chapter.slice(3));
+}
+redirect('functional', '/chapters/functional/', anchors.functional);
 redirect('genindex', '/');
 redirect('search', '/');
 mkdirSync(`${root}/syllabi`, { recursive: true });
 for (const term of ['2017spring', '2018spring', '2018Fall', '2019Fall', '2020Fall',
   '2021Fall', '2022Fall', '2023Fall', '2024Fall', '2025Fall', '2026spring']) {
-  redirect(`syllabi/${term}`, `/source/syllabi/${term.toLowerCase()}/`);
+  redirectChapter(`syllabi/${term}`, `syllabi/${term.toLowerCase()}`);
 }
-redirect('syllabi/2026FallAndBeyond', '/source/syllabus/', {}, 'syllabus');
+redirect('syllabi/2026FallAndBeyond', '/chapters/syllabus/', {}, 'syllabus');
 mkdirSync(`${root}/_static`, { recursive: true });
-copyFileSync('source/_static/luc-amc.html', `${root}/_static/luc-amc.html`);
+copyFileSync('chapters/_static/luc-amc.html', `${root}/_static/luc-amc.html`);
