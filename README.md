@@ -28,7 +28,7 @@ Run `make latex` to prepare the TeX files without compiling the PDF.
 Edit `chapters/index.md` and the numbered Markdown chapters under `chapters/`.
 The site and book follow filename order in `myst.yml`. The book opens with
 `preface.md` and includes the current syllabus. Previous syllabi appear on
-the website only. When adding a labeled TODO, add its embed to `chapters/95-todo.md`.
+the website only. Track proposed changes in [GitHub Issues](https://github.com/lucproglangcourse/lucproglangcourse.github.io/issues) and link to the relevant chapter.
 
 `redirects.mjs` checks legacy destinations and copies the standalone presentation.
 `book.mjs` uses the parsed site content to preserve code in the TeX export and

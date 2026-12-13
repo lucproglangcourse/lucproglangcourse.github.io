@@ -6,7 +6,7 @@ const chapters = [
   '05-overview', '10-background', '15-ai', '20-imperative', '30-objectoriented',
   '40-functional', '50-representationinterpretation', '60-concurrency', '70-logic',
   '75-otherparadigms', '78-summary', '80-principles', '83-resources', '85-software',
-  '90-syllabus', '95-todo',
+  '90-syllabus',
 ];
 const anchors = {
   overview: { 'bloom-s-taxonomy': 'blooms-taxonomy' },
@@ -22,12 +22,17 @@ const anchors = {
   software: { id1: 'pros-1', id2: 'cons-1' },
 };
 
-/** Validate every target before writing a redirect, preserving queries and fragments. */
+/** Validate local destinations before publishing a redirect. */
 function redirect(name, page, fragments = {}, fallback = '') {
   const html = readFileSync(`${root}${page}index.html`, 'utf8');
   for (const id of [...Object.values(fragments), fallback]) {
     if (id && !html.includes(`id="${id}"`)) throw new Error(`Missing ${page}#${id}`);
   }
+  writeRedirect(name, page, fragments, fallback);
+}
+
+/** Preserve queries and bookmarks without overwriting a generated course page. */
+function writeRedirect(name, page, fragments = {}, fallback = '') {
   const path = `${root}/${name}.html`;
   const marker = '<!doctype html>\n<!-- Generated legacy redirect -->';
   if (existsSync(path) && !readFileSync(path, 'utf8').startsWith(marker)) {
@@ -44,7 +49,7 @@ const anchor = Object.hasOwn(aliases, id) ? aliases[id] : id;
 location.replace("${page}" + location.search + (anchor ? "#" + anchor : ""));
 </script>
 <meta http-equiv="refresh" content="0; url=${target}">
-<a href="${target}">Continue to the course notes</a>
+<a href="${target}">Continue</a>
 `);
 }
 
@@ -62,6 +67,12 @@ for (const chapter of chapters) {
 redirect('functional', '/chapters/functional/', anchors.functional);
 redirect('genindex', '/');
 redirect('search', '/');
+const issues = 'https://github.com/lucproglangcourse/lucproglangcourse.github.io/issues';
+writeRedirect('95-todo', issues);
+for (const folder of ['source/todo', 'chapters/todo']) {
+  mkdirSync(`${root}/${folder}`, { recursive: true });
+  writeRedirect(`${folder}/index`, issues);
+}
 mkdirSync(`${root}/syllabi`, { recursive: true });
 for (const term of ['2017spring', '2018spring', '2018Fall', '2019Fall', '2020Fall',
   '2021Fall', '2022Fall', '2023Fall', '2024Fall', '2025Fall', '2026spring']) {
