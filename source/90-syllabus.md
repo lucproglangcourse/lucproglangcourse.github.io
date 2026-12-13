@@ -1,0 +1,23 @@
+# Appendix: Course Syllabus
+
+This is the official course syllabus for the most recent section(s) of this course.
+
+- Course: COMP 371/471 Programming Languages
+- Prerequisites:
+  [COMP 264](https://catalog.luc.edu/course-search/?details&srcdb=2026&code=COMP%20264)
+  *and*
+  [COMP 272](https://catalog.luc.edu/course-search/?details&srcdb=2026&code=COMP%20272)
+- Official course description: [COMP 371](https://catalog.luc.edu/course-search/?details&srcdb=2026&code=COMP%20371) | [COMP 471](https://catalog.luc.edu/course-search/?details&srcdb=2026&code=COMP%20471)
+
+```{include} syllabi/2026FallAndBeyond.md
+```
+
+## Detailed Course Outline
+
+```{include} detailedoutline.md
+```
+
+## Key Resources
+
+```{include} keyresources.md
+```

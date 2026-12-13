@@ -1,0 +1,44 @@
+version: 1
+
+project:
+  title: "COMP 371/471: Theory (and Practice) of Programming Languages"
+  authors:
+    - name: Konstantin Läufer
+      affiliation: Loyola University Chicago
+  license: MIT
+  bibliography: [source/refs.bib]
+  github: https://github.com/lucproglangcourse/lucproglangcourse.github.io
+  plugins:
+    - version.mjs
+  numbering:
+    title: true
+  toc:
+    - file: source/index.md
+    - pattern: 'source/[0-9]*.md'
+    - title: Previous syllabi
+      children:
+        - file: source/syllabi/2026spring.md
+        - file: source/syllabi/2025Fall.md
+        - file: source/syllabi/2024Fall.md
+        - file: source/syllabi/2023Fall.md
+        - file: source/syllabi/2022Fall.md
+        - file: source/syllabi/2021Fall.md
+        - file: source/syllabi/2020Fall.md
+        - file: source/syllabi/2019Fall.md
+        - file: source/syllabi/2018spring.md
+        - file: source/syllabi/2018Fall.md
+        - file: source/syllabi/2017spring.md
+  exports:
+    - format: tex
+      toc:
+        - file: source/index.md
+        - file: preface.md
+        - pattern: 'source/[0-9]*.md'
+      top_level: chapters
+      template: plain_latex_book
+      output: _build/latex/proglang.tex
+
+site:
+  template: book-theme
+  options:
+    folders: true
