@@ -38,21 +38,3 @@ This text contains a mix of original writing and programming with strategic use 
 Some examples will be available in our repository with an appropriate build configurations and tests.
 We may also make some prompts and analyses available, similar to what my colleagues have done for their recent ongoing study of ChatGPT and Systems Programming.
 See also <https://doi.org/10.6084/m9.figshare.22257274>.
-
-```{admonition} TODO
-:label: todo-projects
-
-add sample projects, activities, tests, and (tiered) master list for presentations
-```
-
-```{admonition} TODO
-:label: todo-iteration
-
-add stuff from https://trello.com/c/kAMGZ4uf/28-add-in-next-iteration
-```
-
-```{admonition} TODO
-:label: todo-structure
-
-Ensure proper structural mapping from MyST to LaTeX
-```

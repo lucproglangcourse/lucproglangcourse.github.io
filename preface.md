@@ -11,7 +11,6 @@
 
 ```{include} chapters/index.md
 :start-at: - [Course website]
-:end-before: ```{admonition} TODO
 ```
 
 ```{raw:latex}
