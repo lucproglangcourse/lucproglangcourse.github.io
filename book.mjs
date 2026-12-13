@@ -6,6 +6,9 @@ const main = `${dir}/proglang.tex`;
 const start = String.raw`\begin{document}`;
 const setup = String.raw`\usepackage{fvextra}
 \usepackage{xurl}
+% The title and contents both start at page i. Keep the anchor on the contents.
+\AddToHook{cmd/maketitle/before}{\hypersetup{pageanchor=false}}
+\AddToHook{cmd/maketitle/after}{\hypersetup{pageanchor=true}}
 \RecustomVerbatimEnvironment{verbatim}{Verbatim}{fontsize=\small,breaklines,breakanywhere}
 \AtBeginEnvironment{tabular}{\footnotesize\raggedright}
 \setlength{\emergencystretch}{3em}
@@ -22,7 +25,7 @@ function* examples(node) {
   for (const child of node.children ?? []) yield* examples(child);
 }
 
-for (const file of readdirSync(dir).filter(name => /^proglang-source\..*\.tex$/.test(name))) {
+for (const file of readdirSync(dir).filter(name => /^proglang-chapters\..*\.tex$/.test(name))) {
   const slug = file.slice('proglang-'.length, -4);
   const article = JSON.parse(readFileSync(`_build/site/content/${slug}.json`, 'utf8'));
   const blocks = [...examples(article.mdast)];
@@ -34,7 +37,7 @@ for (const file of readdirSync(dir).filter(name => /^proglang-source\..*\.tex$/.
     .replace(/\\begin\{tabular\}[\s\S]*?\\end\{tabular\}/g, table =>
       table.replace(/\\texttt\{(?:\\.|\{[^{}]*\}|[^{}])*\}/g, code =>
         code.replace(/[(.,?_]/g, '$&\\allowbreak{}')))
-    .replaceAll('\\href{/source/', '\\href{https://lucproglangcourse.github.io/source/')
+    .replaceAll('\\href{/chapters/', '\\href{https://lucproglangcourse.github.io/chapters/')
     .replace(/\\begin\{verbatim\}\n[\s\S]*?\n\\end\{verbatim\}/g,
       () => `\\begin{verbatim}\n${blocks[index++]}\n\\end{verbatim}`);
   if (index !== blocks.length) throw new Error(`Example count mismatch in ${file}`);

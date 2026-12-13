@@ -6,34 +6,34 @@ project:
     - name: Konstantin Läufer
       affiliation: Loyola University Chicago
   license: MIT
-  bibliography: [source/refs.bib]
+  bibliography: [chapters/refs.bib]
   github: https://github.com/lucproglangcourse/lucproglangcourse.github.io
   plugins:
     - version.mjs
   numbering:
     title: true
   toc:
-    - file: source/index.md
-    - pattern: 'source/[0-9]*.md'
+    - file: chapters/index.md
+    - pattern: 'chapters/[0-9]*.md'
     - title: Previous syllabi
       children:
-        - file: source/syllabi/2026spring.md
-        - file: source/syllabi/2025Fall.md
-        - file: source/syllabi/2024Fall.md
-        - file: source/syllabi/2023Fall.md
-        - file: source/syllabi/2022Fall.md
-        - file: source/syllabi/2021Fall.md
-        - file: source/syllabi/2020Fall.md
-        - file: source/syllabi/2019Fall.md
-        - file: source/syllabi/2018spring.md
-        - file: source/syllabi/2018Fall.md
-        - file: source/syllabi/2017spring.md
+        - file: chapters/syllabi/2026spring.md
+        - file: chapters/syllabi/2025Fall.md
+        - file: chapters/syllabi/2024Fall.md
+        - file: chapters/syllabi/2023Fall.md
+        - file: chapters/syllabi/2022Fall.md
+        - file: chapters/syllabi/2021Fall.md
+        - file: chapters/syllabi/2020Fall.md
+        - file: chapters/syllabi/2019Fall.md
+        - file: chapters/syllabi/2018spring.md
+        - file: chapters/syllabi/2018Fall.md
+        - file: chapters/syllabi/2017spring.md
   exports:
     - format: tex
       toc:
-        - file: source/index.md
+        - file: chapters/index.md
         - file: preface.md
-        - pattern: 'source/[0-9]*.md'
+        - pattern: 'chapters/[0-9]*.md'
       top_level: chapters
       template: plain_latex_book
       output: _build/latex/proglang.tex
