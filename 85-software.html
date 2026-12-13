@@ -6,7 +6,7 @@
 const aliases = {"id1":"pros-1","id2":"cons-1"};
 const id = location.hash.slice(1) || "";
 const anchor = Object.hasOwn(aliases, id) ? aliases[id] : id;
-location.replace("/source/software/" + location.search + (anchor ? "#" + anchor : ""));
+location.replace("/chapters/software/" + location.search + (anchor ? "#" + anchor : ""));
 </script>
-<meta http-equiv="refresh" content="0; url=/source/software/">
-<a href="/source/software/">Continue to the course notes</a>
+<meta http-equiv="refresh" content="0; url=/chapters/software/">
+<a href="/chapters/software/">Continue to the course notes</a>

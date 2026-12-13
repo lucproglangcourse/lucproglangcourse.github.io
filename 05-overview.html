@@ -6,7 +6,7 @@
 const aliases = {"bloom-s-taxonomy":"blooms-taxonomy"};
 const id = location.hash.slice(1) || "";
 const anchor = Object.hasOwn(aliases, id) ? aliases[id] : id;
-location.replace("/source/overview/" + location.search + (anchor ? "#" + anchor : ""));
+location.replace("/chapters/overview/" + location.search + (anchor ? "#" + anchor : ""));
 </script>
-<meta http-equiv="refresh" content="0; url=/source/overview/">
-<a href="/source/overview/">Continue to the course notes</a>
+<meta http-equiv="refresh" content="0; url=/chapters/overview/">
+<a href="/chapters/overview/">Continue to the course notes</a>

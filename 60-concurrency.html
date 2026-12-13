@@ -6,7 +6,7 @@
 const aliases = {"id1":"discussion-1","conflicting-design-forces":"id-conflicting-design-forces"};
 const id = location.hash.slice(1) || "";
 const anchor = Object.hasOwn(aliases, id) ? aliases[id] : id;
-location.replace("/source/concurrency/" + location.search + (anchor ? "#" + anchor : ""));
+location.replace("/chapters/concurrency/" + location.search + (anchor ? "#" + anchor : ""));
 </script>
-<meta http-equiv="refresh" content="0; url=/source/concurrency/">
-<a href="/source/concurrency/">Continue to the course notes</a>
+<meta http-equiv="refresh" content="0; url=/chapters/concurrency/">
+<a href="/chapters/concurrency/">Continue to the course notes</a>
