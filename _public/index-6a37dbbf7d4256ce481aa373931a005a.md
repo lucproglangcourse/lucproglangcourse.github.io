@@ -96,13 +96,13 @@ DOI: `10.6084/m9.figshare.35388376` · [Figshare record](https://figshare.com/ar
 
 ```bibtex
 @book{laufer2026proglang,
-  author  = "Konstantin Läufer",
-  title   = "{Programming Language Paradigms in Scala 3: Designing Reliable, Testable, and Scalable Systems}",
-  edition = "Spring 2027",
-  year    = "2026",
-  month   = "12",
-  url     = "https://figshare.com/articles/book/Programming_Language_Paradigms_in_Scala_3_Designing_Reliable_Testable_and_Scalable_Systems/35388376",
-  doi     = "10.6084/m9.figshare.35388376"
+  author  = {Läufer, Konstantin},
+  title   = {Programming Language Paradigms in Scala 3: Designing Reliable, Testable, and Scalable Systems},
+  edition = {Spring 2027},
+  year    = {2026},
+  month   = dec,
+  doi     = {10.6084/m9.figshare.35388376},
+  url     = {https://figshare.com/articles/book/Programming_Language_Paradigms_in_Scala_3_Designing_Reliable_Testable_and_Scalable_Systems/35388376}
 }
 ```
 
