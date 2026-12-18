@@ -55,7 +55,6 @@ project:
       draft_label: Working Draft — December 2026
       draft_note: This text is being actively revised to bring it fully into line with Scala 3 and expand its hybrid-systems examples.
       cover_doi: 10.6084/m9.figshare.35388376
-      bibliography_file: chapters/refs.bib
       show_pagenumber: true
       papersize: us-letter
       margin_left: 15
@@ -68,3 +67,4 @@ site:
   template: book-theme
   options:
     folders: true
+    style: ./chapters/references.css
