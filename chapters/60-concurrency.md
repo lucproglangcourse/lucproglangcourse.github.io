@@ -494,7 +494,14 @@ For a hands-on experiment with concurrent HTTP requests, see [playws-exploration
   - **[Ox](https://ox.softwaremill.com/):** Direct-style structured concurrency and channels built on Scala 3 and Java 21+ virtual threads.
 - **[Software transactional memory (STM)](https://en.wikipedia.org/wiki/Software_transactional_memory):** Optimistic, composable memory transactions avoiding explicit lock ordering.
 
-## Summary and further reading
+## Practice
+
+1. **Observe lost updates empirically.** Run `UnsafeCounterHistogram` in [concurrency-scala](https://github.com/lucproglangcourse/concurrency-scala) with `--workers 4 --increments 10 --trials 1000` (with `--sleep 0` and `--sleep 1`). Compare the observed histogram with the interleaving formula $\frac{(kn)!}{(n!)^k}$ and explain why the number of distinct outcomes is much smaller than the number of schedules.
+2. **Test the concurrent sliding window.** Write a deterministic MUnit test (using `CountDownLatch`, without `Thread.sleep`) that drives four producer threads against both `SynchronizedWindow` and `AtomicWindow`, asserting that no updates are lost and every emitted snapshot has size at most `capacity`.
+3. **Spot sequential execution in `Future` comprehensions.** Rewrite `combinedCount` so `Future(left)` and `Future(right)` are created *inside* the `for`-comprehension, then test it with a 2-thread `CountDownLatch` barrier. Explain why the barrier deadlocks when the futures are started sequentially.
+4. **Break a deadlock cycle.** Inspect [`DiningPhilosophers.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/DiningPhilosophers.scala) and propose a lock-ordering rule (using fork indices) that eliminates the circular wait-for cycle.
+
+## Where we go next
 
 The concurrent programming paradigm coordinates multiple overlapping activities. Regardless of mechanism, the same core tensions recur: safety versus liveness, shared state versus confinement, and eager asynchronous execution versus explicit cancellation and backpressure.
 
@@ -506,18 +513,15 @@ The concurrent programming paradigm coordinates multiple overlapping activities.
 | `Future` / `Promise` | Avoided via values | Limited (eager, no built-in cancel) | Independent async tasks & I/O composition |
 | Structured concurrency (Cats Effect / ZIO / Ox) | Avoided / confined | Built-in scopes & streams | Production services, cancelable workflows |
 
-These ideas connect directly to the functional paradigm ([](40-functional.md))—where immutability eliminates data races—and to the reactive and event-driven models explored in chapter [](75-otherparadigms.md).
+Having explored imperative, object-oriented, functional, and concurrent computation, we turn in chapter [](70-logic.md) to a radically different declarative model: **logic programming**, where we state *what relations hold* and let unification and backtracking search for solutions.
 
-Further reading:
+## Further reading
 
-- Läufer and Thiruvathukal, [CDER book chapter on concurrency](https://arxiv.org/abs/1705.02899)
-- Companion Scala 3.9.0 repositories: [concurrency-scala](https://github.com/lucproglangcourse/concurrency-scala) and [playws-explorations-scala](https://github.com/lucproglangcourse/playws-explorations-scala)
-- Goetz et al., [Java Concurrency in Practice (JCIP)](https://jcip.net/)
-- Doug Lea, [Concurrent Programming in Java (CPJ)](http://gee.cs.oswego.edu/dl/cpj)
-- Thiruvathukal and Christopher, [High-Performance Java Platform Computing (HPJPC)](https://github.com/loyolachicagocode/hpjpc-source-java)
-- George K. Thiruvathukal, [Distributed Systems Lecture Notes: Concurrency and Threads chapter](https://ds.cs.luc.edu/concurrency/concurrency.html)
-- [SE Radio episode 12: Concurrency pt. 1](https://se-radio.net/2006/04/episode-12-concurrency-pt-1/)
-- [SE Radio episode 19: Concurrency pt. 2](https://se-radio.net/2006/06/episode-19-concurrency-pt-2/)
-- [SE Radio episode 29: Concurrency pt. 3](https://se-radio.net/2006/09/episode-29-concurrency-pt-3/)
-- [SE Radio episode 348: Riccardo Terrell on Concurrency](https://se-radio.net/2018/12/se-radio-episode-348-riccardo-terrell-on-concurrency/)
-- [Asynchronous programming video](https://www.youtube.com/watch?v=UKjcJ13bD3s)
+- **Konstantin Läufer and George K. Thiruvathukal, [*CDER book chapter on concurrency* (2017)](https://arxiv.org/abs/1705.02899).** Pedagogical treatment of concurrency, nondeterminism, and interleaving counts.
+- **Companion Scala 3.9.0 repositories:** **[concurrency-scala](https://github.com/lucproglangcourse/concurrency-scala)** and **[playws-explorations-scala](https://github.com/lucproglangcourse/playws-explorations-scala).** Runnable course examples for threads, race conditions, dining philosophers, and concurrent HTTP futures.
+- **Brian Goetz et al., [*Java Concurrency in Practice* (Addison-Wesley, 2006)](https://jcip.net/).** Classic reference on JVM thread safety, confinement, and the Java Memory Model.
+- **Doug Lea, [*Concurrent Programming in Java* (2nd ed., Addison-Wesley, 1999)](http://gee.cs.oswego.edu/dl/cpj).** Design principles behind `java.util.concurrent`.
+- **George K. Thiruvathukal and Thomas W. Christopher, [*High-Performance Java Platform Computing*](https://github.com/loyolachicagocode/hpjpc-source-java).** Patterns for parallel and concurrent JVM programming.
+- **George K. Thiruvathukal, [*Distributed Systems Lecture Notes: Concurrency and Threads*](https://ds.cs.luc.edu/concurrency/concurrency.html).** Companion Loyola lecture notes on threads and coordination.
+- **Software Engineering Radio, Concurrency episodes:** [Episode 12 (pt. 1)](https://se-radio.net/2006/04/episode-12-concurrency-pt-1/), [Episode 19 (pt. 2)](https://se-radio.net/2006/06/episode-19-concurrency-pt-2/), [Episode 29 (pt. 3)](https://se-radio.net/2006/09/episode-29-concurrency-pt-3/), and [Episode 348 with Riccardo Terrell](https://se-radio.net/2018/12/se-radio-episode-348-riccardo-terrell-on-concurrency/).
+- **[Asynchronous programming video](https://www.youtube.com/watch?v=UKjcJ13bD3s).** Visual walkthrough of asynchronous execution models.

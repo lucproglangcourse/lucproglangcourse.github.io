@@ -21,9 +21,9 @@ function availableCodeFonts() {
 
 /** Check the printed footers, which can disagree with the viewer's PDF page labels. */
 function verifyPagination() {
-  // Crop around the centered US Letter footer, excluding the cover's right-aligned byline.
-  const footers = execFileSync('pdftotext', ['-r', '72', '-x', '234', '-y', '712',
-    '-W', '144', '-H', '80', '-layout', pdf, '-'], { encoding: 'utf8' }).split('\f');
+  // Crop around the centered US Letter footer (y=729..743), below TOC body text (y<=721).
+  const footers = execFileSync('pdftotext', ['-r', '72', '-x', '234', '-y', '724',
+    '-W', '144', '-H', '68', '-layout', pdf, '-'], { encoding: 'utf8' }).split('\f');
   if (footers.at(-1) === '') footers.pop(); // Poppler emits a separator after the last page.
 
   let expected = 1;

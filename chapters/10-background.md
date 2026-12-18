@@ -176,16 +176,23 @@ Before drawing any conclusions from these indices, it is important to understand
 When consulting any popularity or performance index, ask: *What is the data source?* (search queries, job postings, GitHub commits, or benchmark runs each capture different things.) *What counts as "a language"?* (Some indices conflate dialects or treat Jupyter notebooks as Python.) *Does the index weight by project size or contributor count?* Understanding methodology prevents over-interpreting rankings. The PYPL and TIOBE indices publish their methodology; always read it before drawing conclusions.
 :::
 
-## Summary and further reading
+## Practice
 
-This chapter establishes the conceptual and practical context for the rest of the book. Software requirements — both functional and nonfunctional — motivate language and paradigm choices throughout the course: testability drives separation of concerns, performance motivates complexity analysis, and maintainability favors clean, modular designs. Lightweight development practices (automated testing, refactoring, continuous integration) and SOLID design principles and patterns recur in every paradigm chapter as the standards against which code quality is measured.
+1. **Classify requirements.** Take a command-line utility you use regularly and list two *functional* requirements and three *nonfunctional* requirements (at least one static, such as testability or maintainability, and one dynamic, such as latency or memory footprint). Explain how each NFR constrains your design.
+2. **Apply SOLID to a smell.** Identify a concrete code smell (such as a god class or duplicated conditional logic) from a past project and explain which SOLID principle it violates and what refactoring addresses it without changing observable behavior.
+3. **Evaluate a language index.** Pick one programming language popularity index (such as PYPL or TIOBE), inspect its published methodology, and list two biases that could skew its ranking for a systems or data-engineering team.
+4. **Compare paradigm fits.** Choose a small problem—such as validating configuration files or scheduling tasks—and sketch how an imperative, object-oriented, and functional approach would each organize state and control.
 
-The programming language history and paradigms section shows that no single paradigm is universal: imperative, object-oriented, functional, logic, and concurrent programming each reflect a distinct model of computation, and real systems routinely combine them. Because all Turing-complete languages share the same fundamental expressive power, the interesting questions are about expressiveness of *style*, safety guarantees, and fit to the problem domain — themes developed in depth throughout the book.
+## Where we go next
 
-Further reading:
+This chapter establishes the conceptual and practical context for the rest of the book. Software requirements—both functional and nonfunctional—motivate language and paradigm choices throughout the course: testability drives separation of concerns, performance motivates complexity analysis, and maintainability favors clean, modular designs. Lightweight development practices (automated testing, refactoring, continuous integration) and SOLID design principles recur in every paradigm chapter as the standards against which code quality is measured.
 
-- Robert W. Sebesta, *Concepts of Programming Languages* (12th ed., Pearson) — accessible survey of language design, paradigms, and implementation.
-- Peter Van Roy and Seif Haridi, *Concepts, Techniques, and Models of Computer Programming* (MIT Press, 2004) — systematic treatment of paradigms organised around the concept diagram linked in this chapter.
-- Martin Fowler, *Refactoring: Improving the Design of Existing Code* (2nd ed., Addison-Wesley, 2018) — the standard reference on refactoring and code smells.
-- Robert C. Martin, *Clean Code* (Prentice Hall, 2008) — practical guidance on writing maintainable code aligned with the NFRs discussed here.
-- [ThoughtWorks Technology Radar](https://www.thoughtworks.com/radar) — regularly updated survey of languages, frameworks, and tools, useful for understanding current industry practice.
+Because all Turing-complete languages share the same theoretical expressive power, the interesting engineering questions concern expressiveness of *style*, safety guarantees, and fit to the problem domain. Before we dive into our first paradigm in Scala, chapter [](15-ai.md) establishes a disciplined framework for studying programming languages alongside AI coding assistants—treating compilers, tests, and formal specifications as external oracles.
+
+## Further reading
+
+- **Robert W. Sebesta, *Concepts of Programming Languages* (12th ed., Pearson).** Accessible survey of language design, paradigms, and implementation.
+- **Peter Van Roy and Seif Haridi, *Concepts, Techniques, and Models of Computer Programming* (MIT Press, 2004).** Systematic treatment of paradigms organized around the paradigm concept diagram linked in this chapter.
+- **Martin Fowler, *Refactoring: Improving the Design of Existing Code* (2nd ed., Addison-Wesley, 2018).** The standard catalog of behavior-preserving refactorings and code smells.
+- **Robert C. Martin, *Clean Code* (Prentice Hall, 2008).** Practical guidance on writing maintainable code aligned with the NFRs discussed here.
+- **[ThoughtWorks Technology Radar](https://www.thoughtworks.com/radar).** Regularly updated survey of languages, frameworks, and tools for tracking current industry practice.

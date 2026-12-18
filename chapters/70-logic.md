@@ -208,18 +208,23 @@ Because of these drawbacks, the cut is often described as *"a necessary evil"* o
 constraint logic programming) try to avoid or replace cut with more principled
 mechanisms for controlling search and determinism.
 
-## Summary and further reading
+## Practice
 
-Logic programming offers a radically different model of computation: programs declare *what is true* rather than prescribing *how to compute*. Prolog's execution model — depth-first search with backtracking, driven by unification — makes it natural for problems that can be expressed as constraint satisfaction, pattern matching, or rule-based reasoning: parsing, type inference, planning, and natural language processing.
+1. **Trace unification and backtracking.** By hand, trace all solutions Prolog produces for `append(X, Y, [1, 2, 3])`, showing each unification step and where backtracking resumes.
+2. **Use a predicate bidirectionally.** Write a Prolog predicate `my_reverse(Xs, Ys)` and test it in both directions (`my_reverse([1, 2, 3], R)` and `my_reverse(L, [3, 2, 1])`). Identify whether the reverse direction terminates after finding the first answer.
+3. **Compare relational and functional definitions.** Contrast `member(X, Xs)` in Prolog with `xs.contains(x)` in Scala 3: what queries can `member` answer that a boolean function cannot?
+4. **Analyze a cut (`!`).** Take a small Prolog predicate that uses a green cut vs. a red cut and show an input query where the red cut changes the set of logical solutions rather than merely pruning redundant search.
 
-Compared with the functional paradigm ([](40-functional.md)), logic programming is also declarative, but *relational* rather than functional: predicates relate arguments bidirectionally, whereas functions map inputs to outputs unidirectionally. Compared with the imperative paradigm ([](20-imperative.md)), logic programs have no explicit control flow; the inference engine determines the order of evaluation.
+## Where we go next
 
-The cut operator (`!`) is the main escape hatch from pure declarative semantics, trading predictability for performance. Modern systems such as Mercury and Constraint Logic Programming (CLP) provide more principled alternatives.
+Logic programming offers a radically different model of computation: programs declare *what is true* rather than prescribing *how to compute*. Prolog's execution model—depth-first search with backtracking, driven by unification—makes it natural for constraint satisfaction, pattern matching, parsing, type inference, and rule-based reasoning. Compared with functional programming ([](40-functional.md)), logic programming is relational rather than directional; compared with imperative programming ([](20-imperative.md)), control flow is managed by the inference engine rather than explicit loops.
 
-Further reading:
+In chapter [](75-otherparadigms.md), we widen the lens to survey six additional paradigms—including **constraint programming** (which extends Prolog with domain-specific solvers like `clpfd`), declarative query/transformation languages, reactive streams, dataflow graphs, event-driven runtimes, and aspect-oriented programming.
 
-- Sterling and Shapiro, *The Art of Prolog* (2nd ed., MIT Press, 1994) — comprehensive treatment of Prolog programming techniques.
-- [SWI-Prolog manual](https://www.swi-prolog.org/pldoc/) — reference documentation for the most widely used Prolog implementation.
-- Bratko, *Prolog Programming for Artificial Intelligence* (4th ed., Pearson, 2011) — applications of Prolog to AI problems.
-- [SWISH online Prolog environment](https://swish.swi-prolog.org/) — run Prolog programs in your browser.
-- [miniKanren](http://minikanren.org/) — a relational programming language embeddable in Scheme, Clojure, and other languages, inspired by Prolog but with a cleaner semantics.
+## Further reading
+
+- **Leon Sterling and Ehud Shapiro, *The Art of Prolog* (2nd ed., MIT Press, 1994).** Comprehensive treatment of Prolog programming techniques and relational design.
+- **[SWI-Prolog manual](https://www.swi-prolog.org/pldoc/).** Reference documentation for the most widely used Prolog implementation.
+- **Ivan Bratko, *Prolog Programming for Artificial Intelligence* (4th ed., Pearson, 2011).** Classic applications of Prolog to search, planning, and AI problems.
+- **[SWISH online Prolog environment](https://swish.swi-prolog.org/).** Browser-based environment for experimenting with Prolog and `clpfd` queries.
+- **[miniKanren](http://minikanren.org/).** Relational programming embedded in Scheme, Clojure, and other languages with a clean, complete search semantics.

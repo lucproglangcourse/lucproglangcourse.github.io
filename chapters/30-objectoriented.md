@@ -403,18 +403,23 @@ The key insight: `common.Main` depends only on the *abstraction* `TreeBuilder`, 
 The concrete `fold.Main` object is the only place where the two sides are connected ("injected").
 This arrangement means we can swap in a different implementation—or a test double—without changing `common.Main` at all.
 
-## Summary and further reading
+## Practice
 
-The object-oriented paradigm extends the imperative model by organizing code around objects — bundles of state and behavior — that communicate through method invocation (message passing). Encapsulation, inheritance, and polymorphism enable the definition of reusable domain models and frameworks, and are the building blocks of many widely used languages and ecosystems.
+1. **Test snapshot independence.** In `SlidingWindow`, suppose `output.accept` received the mutable `Queue` directly instead of `window.toVector`. Predict what the recording observer test would observe at the end of `process`, and explain why immutable snapshots prevent aliasing bugs.
+2. **Add edge-case MUnit tests.** Write MUnit tests for `SlidingWindow` covering empty input, `capacity = 1`, duplicate words, and invalid capacities (`0` and `-1`), verifying exact compliance with the [shared sliding-window specification](#sliding-window-specification).
+3. **Trace trait linearization.** Given `class D extends A, B, C` where `B` and `C` both override `greet` from `A`, predict the output of `D().greet()` if you reorder the mixin list to `class D extends A, C, B`. Verify your prediction in Scala 3.9.0.
+4. **Apply Dependency Inversion.** Sketch how you would swap `MutableTreeBuilder` for a fake `TreeBuilder` in a unit test of `common.Main` without modifying `common.Main`. Which module depends on which abstraction?
 
-Scala's combination of classes, traits, case classes, and higher-order capabilities makes it well suited for idiomatic OO design, including clean separation of interface from implementation, dependency injection via the Thin Cake pattern, and progressive refinement of abstractions. Design principles such as SOLID — and in particular the Dependency Inversion Principle — guide the construction of maintainable, modular systems.
+## Where we go next
 
-Look back at our testable `SlidingWindow` design from earlier in this chapter: we successfully separated the processing logic from its input and output mechanisms, yet the implementation still relies on mutable queue state and testing still requires an observer that records successive results. Could we instead express the computation directly as a transformation from a sequence of input words to a sequence of output windows? That question leads into the functional paradigm ([](40-functional.md)), where we revisit the [sliding-window case study](#functional-sliding-window) using immutable state transitions, higher-order functions, and algebraic data types.
+The object-oriented paradigm extends the imperative model by organizing code around objects—bundles of state and behavior—that communicate through method invocation. Encapsulation, traits, polymorphism, and principles such as Dependency Inversion and the Thin Cake idiom enable modular, testable designs.
 
-Further reading:
+Look back at our testable `SlidingWindow` design from earlier in this chapter: we successfully separated the processing logic from its input and output mechanisms, yet the implementation still relies on mutable queue state and testing still requires an observer that records successive results. Could we instead express the computation directly as a transformation from a sequence of input words to a sequence of output windows? That question leads into chapter [](40-functional.md), where we revisit the [sliding-window case study](#functional-sliding-window) using immutable state transitions, higher-order functions, and algebraic data types.
 
-- Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software* (Addison-Wesley, 1994) — the canonical catalog of OO design patterns.
-- Robert C. Martin, *Clean Architecture* (Prentice Hall, 2017) — design principles, including SOLID, applied to system-level structure.
-- Martin Odersky, Lex Spoon, and Bill Venners, *Programming in Scala* (5th ed., Artima) — authoritative Scala reference covering classes, traits, and the object model.
-- [Scala 3 official documentation](https://docs.scala-lang.org/scala3/book/) — language reference for features used in this chapter.
-- Wikipedia, [SOLID](https://en.wikipedia.org/wiki/SOLID) and [Dependency injection](https://en.wikipedia.org/wiki/Dependency_injection) — accessible overviews of key OO design principles.
+## Further reading
+
+- **Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software* (Addison-Wesley, 1994).** The canonical catalog of OO design patterns.
+- **Robert C. Martin, *Clean Architecture* (Prentice Hall, 2017).** Design principles, including SOLID and Dependency Inversion, applied to system-level architecture.
+- **Martin Odersky, Lex Spoon, and Bill Venners, *Programming in Scala* (5th ed., Artima, 2021).** Authoritative Scala reference covering classes, traits, and the object model.
+- **[Scala 3 Book](https://docs.scala-lang.org/scala3/book/).** Language reference for the traits, enums, and domain-modeling features used in this chapter.
+- **Wikipedia, [SOLID](https://en.wikipedia.org/wiki/SOLID) and [Dependency injection](https://en.wikipedia.org/wiki/Dependency_injection).** Accessible overviews of key OO design principles.

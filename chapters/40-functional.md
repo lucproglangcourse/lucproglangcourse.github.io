@@ -1259,19 +1259,26 @@ The `[F[_]: Monad]` context bound makes `addIfPresent` work for *any* monad — 
 - Examples of the typeclass pattern we have already seen in this chapter are the `Functor` and `Traverse` instances in the expressions and shapes examples.
 - The [Cats documentation](https://typelevel.org/cats/) is the primary reference for these abstractions.
 
-## Summary and further reading
+## Practice
+
+1. **Contrast `foldLeft` and `scanLeft`.** Write a pure Scala 3 function that computes running min/max pairs over an `Iterator[Int]`. Explain why `foldLeft` alone cannot produce the intermediate history and why `.drop(1)` is needed after `scanLeft`.
+2. **Verify lazy streaming.** Pass an unbounded iterator (`Iterator.from(1).map(_.toString)`) into `slidingWindows(3, ...)` and consume only the first five windows with `.take(5).toVector`. Explain why calling `.toList` before `.take(5)` fails to terminate.
+3. **Model a domain with an `enum` ADT.** Define a Scala 3 `enum` for simple arithmetic expressions (`Const`, `Neg`, `Add`, `Mul`) and write a total recursive `eval` function using pattern matching. Check what the compiler reports if you omit one case.
+4. **Reify failure without exceptions.** Refactor a nested `try`-`catch` fallback chain that parses two optional integer settings into a flat `Option`/`Try` pipeline using `toIntOption` and `orElse`, and compare how each version handles non-numeric input.
+
+## Where we go next
 
 The functional paradigm treats computation as the evaluation of mathematical functions, emphasizing immutability, first-class and higher-order functions, recursion, and algebraic data types. These properties enable equational reasoning, compositional design, and strong static guarantees via the type system. Compared with the imperative paradigm ([](20-imperative.md)), functional code avoids mutable state and side effects; compared with the object-oriented paradigm ([](30-objectoriented.md)), it shifts the emphasis from class hierarchies to function composition and algebraic structure.
 
-Scala supports the full spectrum from basic functional idioms — pattern matching, case classes, immutable collections, and for-comprehensions — to category-theoretic abstractions such as functors, monads, and recursion schemes, especially when combined with the Cats and Droste libraries. These abstractions appear throughout the representation and interpretation ([](50-representationinterpretation.md)) and concurrency ([](60-concurrency.md)) chapters as well.
+In chapter [](50-representationinterpretation.md), we put algebraic data types and structural recursion directly to work "under the hood": we represent programs as abstract syntax trees, formalize their meaning with structured operational semantics (SOS), and translate those rules directly into a Scala 3.9.0 LTS interpreter.
 
-Further reading:
+## Further reading
 
-- Jeremy Gibbons, *Origami Programming* (2003): [PDF](http://www.cs.ox.ac.uk/publications/publication2335-abstract.html) — introduces folds and unfolds as general-purpose programming patterns.
-- Luca Cardelli and Peter Wegner, *On Understanding Types, Data Abstraction, and Polymorphism* (1985): [PDF](http://lucacardelli.name/papers/onunderstanding.a4.pdf) — foundational paper on parametric and subtype polymorphism.
-- Typelevel [Cats documentation](https://typelevel.org/cats/) — practical guide to functors, monads, and related abstractions in Scala.
-- [Droste recursion-schemes library](https://github.com/higherkindness/droste) — Scala implementation of catamorphisms and anamorphisms.
-- Bartosz Milewski, *Category Theory for Programmers* (2018): [online](https://bartoszmilewski.com/2014/10/28/category-theory-for-programmers-the-preface/) — accessible introduction to the categorical foundations of functional programming.
-- [Scala 3 official documentation](https://docs.scala-lang.org/scala3/book/) — authoritative reference for all language features used in this chapter.
-- Runar Bjarnason and Paul Chiusano, *Functional Programming in Scala* (Manning, 2014) — deep treatment of pure FP patterns including monads and monad transformers.
-- [Learn You a Haskell for Great Good!](http://learnyouahaskell.com/chapters) — approachable introduction to Haskell and typeclasses that illuminates Scala's abstractions.
+- **Jeremy Gibbons, [*Origami Programming* (2003)](http://www.cs.ox.ac.uk/publications/publication2335-abstract.html).** Introduces folds and unfolds as general-purpose recursion patterns.
+- **Luca Cardelli and Peter Wegner, [*On Understanding Types, Data Abstraction, and Polymorphism* (1985)](http://lucacardelli.name/papers/onunderstanding.a4.pdf).** Foundational paper on parametric, inclusion, and ad-hoc polymorphism.
+- **[Typelevel Cats documentation](https://typelevel.org/cats/).** Practical guide to functors, monads, and typeclass abstractions in Scala.
+- **[Droste recursion-schemes library](https://github.com/higherkindness/droste).** Scala implementation of catamorphisms, anamorphisms, and F-algebras.
+- **Bartosz Milewski, [*Category Theory for Programmers* (2018)](https://bartoszmilewski.com/2014/10/28/category-theory-for-programmers-the-preface/).** Accessible introduction to the categorical foundations of functional programming.
+- **[Scala 3 Book](https://docs.scala-lang.org/scala3/book/).** Authoritative reference for the Scala 3 functional features used in this chapter.
+- **Paul Chiusano and Rúnar Bjarnason, *Functional Programming in Scala* (Manning, 2014).** Deep treatment of pure functional design, effect types, and monads.
+- **Miran Lipovača, [*Learn You a Haskell for Great Good!*](http://learnyouahaskell.com/chapters).** Approachable introduction to Haskell and typeclasses that illuminates Scala's abstractions.
