@@ -144,8 +144,8 @@
     align(center, block(width: 80%, text(11pt, draft-note)))
   }
   if cover-doi != none {
-    // Print the identifier without creating a link until it resolves publicly.
-    align(center, text(10pt, "DOI: " + cover-doi))
+    let doi-url = if cover-doi.starts-with("http") { cover-doi } else { "https://doi.org/" + cover-doi }
+    align(center, text(10pt)[DOI: #link(doi-url, cover-doi)])
   }
 
 // PREFACE,
