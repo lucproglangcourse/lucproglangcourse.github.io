@@ -3,6 +3,13 @@
 In this chapter, we discuss how we can represent and ultimately execute or interpret programs in a particular language.
 To this end, we need to talk about the toolchain required to do so, as well as techniques for defining the meaning (semantics) of programs in our language.
 
+:::{note} NFR Design Forces
+- **Testability:** Can we test evaluation directly on an AST, apart from parsing?
+- **Reliability:** Which mistakes can the host language reject, and which must we check in the interpreted program?
+- **Maintainability:** What must change together when the language gains a new construct?
+- **Constant-space scalability:** What governs AST size, evaluation depth, and the size of the store?
+:::
+
 ## Programming language toolchains
 
 Turning human-readable source text into executing behavior requires a pipeline of transformations—either a [compiler](https://en.wikipedia.org/wiki/Compiler) (translating ahead of time to machine code or bytecode) or an [interpreter](<https://en.wikipedia.org/wiki/Interpreter_(computing)>) (evaluating the structured representation directly). The **abstract syntax tree (AST)** serves as the clean architectural boundary between the *front end* (understanding source syntax) and the *back end* (analyzing, optimizing, and executing the program):
@@ -516,27 +523,39 @@ Type systems are an important aspect of programming languages. We identify four 
 | Dimension | Core question |
 |---|---|
 | Static vs. dynamic | When are type constraints checked? |
-| Strong vs. weak (type safety & coercion) | Which operations and implicit conversions are permitted? |
+| Strong vs. weak (informal) | Which mismatches are rejected, converted, or left unchecked? |
 | Explicit vs. inferred | How much type information must the programmer write? |
-| Nominal vs. structural | How is type compatibility determined? |
+**Static versus dynamic** is about when a constraint is enforced. A static check rejects a program before execution; a dynamic check uses the values encountered during execution. A language can use both: Scala infers many types statically and still checks array bounds at runtime. An annotation need not imply runtime enforcement: ordinary Python function annotations are not enforced by the interpreter.
 
-The diagram below sketches how representative languages sit along the *static/dynamic* and informal *strong/weak* axes, and highlights *type inference* within the static/strong quadrant:
+**Strong versus weak** has no single formal definition. Rather than rank languages, ask what a particular operation does: does it reject incompatible operands, convert them implicitly, or allow the programmer to override a guarantee? A defined coercion is not the same as an unsafe reinterpretation of memory. For example, take `1 - "2"`:
 
-```text
-             ^  weaker (more implicit coercions / unchecked casts)
-             |
-   weak      |  (1a) C, C++            |  (2a) Perl, PHP, Lua,
-             |                         |       JavaScript
-             +-------------------------+---------------------------+
-             |  (1b) Explicitly typed: |  (2b) Erlang, Groovy,     |
-             |       C#, Java          |       Ruby, Python,       |
-   strong    |     - - - - - - - - - - |       Prolog              |
-             |  (3)  Type inference:   |                           |
-             |       F#, Scala,        |                           |
-             |       Haskell, Go,      |                           |
-             |       Rust, Swift       |                           |
-             +-------------------------+---------------------------+-->
-                      static                      dynamic
+- **Scala:** The compiler rejects the expression: integer subtraction does not accept a string operand.
+- **Python:** Evaluating the expression raises `TypeError`; Python does not silently convert the string to a number here.
+- **JavaScript:** Subtraction converts the string to a number and returns `-1`.
+
+Python and JavaScript both decide what to do here at runtime, but they make different choices. Even within one language, conversion rules can vary by operator: JavaScript's `1 + "2"` produces the string `"12"`.
+
+### What type checking buys us
+
+Types can improve **reliability** by rejecting incompatible uses and **maintainability** by identifying callers affected by a contract change. An ADT can narrow the states that **tests** must consider, but it cannot tell us whether each case implements the right policy. Dynamic checks can reject bad inputs at a boundary and allow flexible composition; a mismatch may then surface only on a path we execute. Neither ordinary static typing nor dynamic checking establishes a bound on **space** or execution time.
+
+In a simple small-step model, *progress* says a well-typed closed program can take a step or has reached an allowed outcome; *preservation* says taking a step maintains the typing judgment. Together they rule out getting stuck on an operation the type system guarantees. They do not rule out infinitely many steps, a specified exception, or a well-typed wrong answer.
+
+Our records interpreter illustrates the scope of the guarantee. Scala checks how the **host** interpreter uses `Expr` and `Value`. The **object** language's `Plus` node still accepts two arbitrary expressions. Evaluation can therefore discover a record where it needs an integer. To reject such a program before evaluation, we would need to check the object language or encode its typing rules in its representation.
+
+### Memory safety and runtime failures
+
+**Memory safety** is about valid access: an access stays within the intended object and does not use storage after its lifetime ends. In managed code the runtime helps enforce these rules on stack and heap operations. A rejected array access is a program failure, not a breach of memory safety. These access guarantees do not bound call depth or the number of live heap objects. Here *stack-safe recursion* means keeping call-stack use bounded as input grows. It says nothing about heap use, and garbage collection cannot reclaim objects that the program still keeps reachable. The [JVM specification, §§2.5.2–2.5.3](https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.2) distinguishes exceeding the permitted call-stack size (`StackOverflowError`) from running out of available heap (`OutOfMemoryError`).
+
+Even with static type safety and runtime memory safety, a program can fail in several ways:
+
+- **Domain and checked failures:** Integer division by zero may raise an exception; a counter may wrap silently; a bounds check can reject an index. A well-typed answer may still violate the specification.
+- **Resource exhaustion:** Deep calls can exhaust the stack; retained snapshots or an unbounded queue can fill the heap; a program can also run out of file descriptors, connections, or disk space.
+- **Failure to make progress:** A loop or search may diverge; a concurrent program can deadlock, livelock, or starve an activity. These can occur even with bounded stack and heap use.
+- **Performance collapse:** Paging thrashing repeatedly moves pages between memory and storage. In [GC thrashing](https://docs.oracle.com/en/java/javase/25/troubleshoot/troubleshooting-memory-leaks.html), repeated collections may consume most of the runtime while reclaiming little space. Contention, scheduling overhead, or a growing backlog can also ruin throughput or latency without producing an exception.
+- **Environmental failures:** A device can fail, permissions can change, or a remote service can time out. A successful local type check does not make these events impossible.
+
+The sliding window in chapter [](40-functional.md) separates **live storage** from **allocation over time**. A window of fixed capacity $k$ retains $O(k)$ element references. An implementation that copies a full window at each of $n$ steps can allocate $O(nk)$ reference slots cumulatively even if each snapshot is consumed and discarded immediately. Keeping every snapshot can make $O(nk)$ of those slots live at once. These bounds do not count arbitrary-sized input elements, line buffering, or a downstream queue. A space bound for the algorithm is not a memory budget or a latency guarantee for the whole system.
 ```
 
 *Note:* "Strong" versus "weak" typing is an informal continuum rather than a strict binary; languages also evolve over time (for example, modern Java and C# support local type inference, and Python supports optional static type annotations).
@@ -549,7 +568,7 @@ Additional information is available in these references:
 - [presentation slides 10-29](<http://klaeufer.github.io/luc-amc.html#(10)>)
 - [performance implications/shootout](https://benchmarksgame-team.pages.debian.net/benchmarksgame/which-programs-are-fastest.html)
 
-**Cardelli/Wegner polymorphism taxonomy**
+### Cardelli/Wegner polymorphism taxonomy
 
 Cardelli and Wegner (1985) identified four fundamental kinds of polymorphism:
 
@@ -613,12 +632,24 @@ Additional information is available in these references:
 - <https://en.wikipedia.org/wiki/Domain-specific_language>
 - [SE Radio episode 182](http://feedproxy.google.com/~r/se-radio/~3/2VCOnKZ97MU/)
 
+:::{tip} NFR Scorecard
+For the Scala interpreters and their operational rules:
+
+- **Testability — Strong.** Small ASTs isolate evaluation cases such as assigning through two aliases to the same record field.
+- **Reliability — Conditional.** Scala checks the interpreter's use of its ADTs; it does not establish that every interpreted expression uses values of the right kind.
+- **Maintainability — Conditional.** Separate syntax and evaluation rules make extensions visible, but the AST, rules, and evaluator must agree.
+- **Constant-space scalability — Challenging.** The tree-walking implementation retains the program AST and may use stack space proportional to evaluation depth. Store size is a separate bound.
+:::
+
 ## Practice
 
 1. **Extend the SOS interpreter.** Add a `Times(left: Expr, right: Expr)` case to `Expr` and an `If(guard: Expr, thenBranch: Stmt, elseBranch: Stmt)` case to `Stmt`. Write the corresponding SOS inference rules and extend `eval` and `exec` in Scala 3.9.0.
 2. **Switch to an immutable store.** Rewrite `eval` and `exec` using `type Store = Map[String, Int]` where `exec(stmt: Stmt, store: Store): Store` returns an updated map instead of mutating `Cell` objects. What becomes harder when you later add aliased records?
-3. **Classify a language across four type dimensions.** Pick a language you have used (such as Python, TypeScript, Rust, or Go) and place it on all four dimensions—static/dynamic, strong/weak, explicit/inferred, and nominal/structural—giving one concrete code snippet to justify each placement.
+3. **Compare type-system choices.** Pick a language you have used and give concrete examples of when checks occur, which conversions are allowed, how type information is supplied, and how compatibility is decided. Identify one guarantee that your examples do not establish.
 4. **Distinguish API from internal DSL.** Compare a standard collection API call with an internal DSL (such as Scala test matchers or an sbt build definition) and identify which host-language features make the DSL read like domain notation.
+
+5. **Distinguish host and object languages.** Construct an AST that the Scala records interpreter accepts as an `Expr` but rejects when evaluated. What would a separate checker need to know to reject that AST before evaluation?
+6. **Find residual failures.** Give three distinct ways a statically type-safe, memory-safe program can fail a runtime requirement. Include one failure that raises no exception and remains possible with bounded stack and heap use. For each, name the requirement and say how you would detect the failure.
 
 ## Where we go next
 
