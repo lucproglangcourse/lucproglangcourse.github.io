@@ -23,6 +23,16 @@
   affiliation: "[-doc.affiliations[0].name-]",
 [# endif #]
 
+// Keep the draft notice separate from the title and subtitle metadata.
+[# if options.draft_label #]
+  draft-label: "[-options.draft_label-]",
+[# endif #]
+[# if options.draft_note #]
+  draft-note: "[-options.draft_note-]",
+[# endif #]
+[# if options.cover_doi #]
+  cover-doi: "[-options.cover_doi-]",
+[# endif #]
 
 // logo for top page
 [# if options.logo #]

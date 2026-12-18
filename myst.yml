@@ -39,6 +39,9 @@ project:
         - pattern: 'chapters/[0-9]*.md'
       template: ./templates/typst
       output: _build/typst/proglang.typ
+      draft_label: Working Draft — December 2026
+      draft_note: This text is being actively revised to bring it fully into line with Scala 3 and expand its hybrid-systems examples.
+      cover_doi: 10.6084/m9.figshare.35388376
       bibliography_file: chapters/refs.bib
       show_pagenumber: true
       papersize: us-letter

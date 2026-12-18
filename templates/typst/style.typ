@@ -31,6 +31,9 @@
   authors: "Your name",
   author-url: none,
   affiliation: none,
+  draft-label: none,
+  draft-note: none,
+  cover-doi: none,
   cover: none,            // <— path to cover "images/cover.png"
   cover_width: 12cm,
   coverposition: 1cm,
@@ -131,6 +134,19 @@
     align(center, text(11pt, fill: gray.darken(30%), affiliation))
   }
 
+  if draft-label != none or draft-note != none or cover-doi != none {
+    v(1.5em)
+  }
+  if draft-label != none {
+    align(center, text(12pt, weight: "bold", draft-label))
+  }
+  if draft-note != none {
+    align(center, block(width: 80%, text(11pt, draft-note)))
+  }
+  if cover-doi != none {
+    // Print the identifier without creating a link until it resolves publicly.
+    align(center, text(10pt, "DOI: " + cover-doi))
+  }
 
 // PREFACE,
   if preface != none {
