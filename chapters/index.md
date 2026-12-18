@@ -14,7 +14,7 @@ numbering:
 
 This open textbook introduces programming language paradigms, program representation and interpretation, and concurrent programming as practical tools for software engineers. You'll trace how the same problem evolves across imperative, object-oriented, functional, and concurrent designs, look under the hood at operational semantics and type systems, and practice using AI assistants critically against explicit specifications and external oracles.
 
-The book grew out of [COMP 371/471: Programming Languages](https://catalog.luc.edu/course-descriptions/comp/) in the [Department of Computer Science](https://www.luc.edu/cs/) at [Loyola University Chicago](https://www.luc.edu/). It is written for advanced undergraduate and graduate students, practicing software engineers, and independent learners with a background in imperative and object-oriented programming.
+The book grew out of [COMP 371/471: Programming Languages](https://catalog.luc.edu/search/?search=comp+371) in the [Department of Computer Science](https://www.luc.edu/cs/) at [Loyola University Chicago](https://www.luc.edu/). It is written for advanced undergraduate and graduate students, practicing software engineers, and independent learners with a background in imperative and object-oriented programming.
 
 ```{tip}
 **Working Draft.** This open textbook is continuously updated. Contributions, corrections, and suggestions are *highly welcome!*
