@@ -6,7 +6,10 @@ project:
     - name: Konstantin Läufer
       affiliation: Loyola University Chicago
   license: MIT
+  # MyST resolves DOI links using these local records before querying doi.org.
   bibliography: [chapters/refs.bib]
+  parts:
+    preface: preface.md
   github: https://github.com/lucproglangcourse/lucproglangcourse.github.io
   plugins:
     - version.mjs
@@ -29,14 +32,21 @@ project:
         - file: chapters/syllabi/2018Fall.md
         - file: chapters/syllabi/2017spring.md
   exports:
-    - format: tex
+    - format: typst
+      # The template adds the preface; the site landing page and archives are not chapters.
       toc:
         - file: chapters/index.md
-        - file: preface.md
         - pattern: 'chapters/[0-9]*.md'
-      top_level: chapters
-      template: plain_latex_book
-      output: _build/latex/proglang.tex
+      template: ./templates/typst
+      output: _build/typst/proglang.typ
+      bibliography_file: chapters/refs.bib
+      show_pagenumber: true
+      papersize: us-letter
+      margin_left: 15
+      margin_right: 15
+      margin_top: 2.5
+      margin_bottom: 3
+      linespacing: 0.62
 
 site:
   template: book-theme

@@ -19,7 +19,7 @@ Course version {course-version}`Unknown`
 
 ## Build status and repository
 
-[Build status](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/main.yml)
+[HTML build status](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/main.yml) · [PDF build status](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/pdf.yml)
 
 GitHub Actions builds these MyST Markdown notes and publishes them to GitHub Pages on pushes to `main` and version tags.
 

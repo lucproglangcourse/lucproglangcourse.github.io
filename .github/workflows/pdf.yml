@@ -1,0 +1,87 @@
+# Validate the PDF independently of Pages and publish it only for version tags.
+name: Release PDF
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: course-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install MyST
+        run: npm install --global mystmd@1.15.0
+
+      - name: Install Typst and JuliaMono
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/typst"
+          fonts="$RUNNER_TEMP/juliamono"
+          mkdir -p "$bin" "$fonts"
+          curl --fail --silent --show-error --location --retry 3 https://github.com/typst/typst/releases/download/v0.14.2/typst-x86_64-unknown-linux-musl.tar.xz | tar -xJ -C "$bin" --strip-components=1
+          curl --fail --silent --show-error --location --retry 3 https://github.com/cormullion/juliamono/releases/download/v0.061/JuliaMono-ttf.tar.gz | tar -xz -C "$fonts"
+          echo "$bin" >> "$GITHUB_PATH"
+          echo "TYPST_FONT_PATHS=$fonts" >> "$GITHUB_ENV"
+
+      - name: Install PDF validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+
+      - name: Build the release PDF
+        run: |
+          typst fonts | grep -Fx JuliaMono
+          make pdf
+
+      - name: Verify US Letter pages and the embedded release code font
+        run: |
+          export LC_ALL=C
+          pdf=_build/typst/proglang.pdf
+          pages=$(pdfinfo "$pdf" | awk '$1 == "Pages:" { print $2 }')
+          # Check every page, not just the cover (612 × 792 PostScript points).
+          pdfinfo -f 1 -l "$pages" "$pdf" | awk -v pages="$pages" '
+            $1 == "Page" && $3 == "size:" {
+              count++
+              if ($4 != 612 || $5 != "x" || $6 != 792 || $7 != "pts") {
+                print "Expected US Letter: " $0 > "/dev/stderr"
+                invalid = 1
+              }
+            }
+            END {
+              if (!count || count != pages) {
+                print "Could not verify the dimensions of every release PDF page" > "/dev/stderr"
+                invalid = 1
+              }
+              exit invalid
+            }'
+          # Count from the right: the PDF font type can span multiple fields.
+          pdffonts "$pdf" | awk '$1 ~ /(^|\+)JuliaMono-Regular$/ && $(NF - 4) == "yes" { found = 1 } END { if (!found) { print "Release PDF does not embed JuliaMono Regular" > "/dev/stderr"; exit 1 } }'
+
+      - name: Publish PDF to GitHub Releases
+        uses: softprops/action-gh-release@v3
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        with:
+          fail_on_unmatched_files: true
+          files: _build/typst/proglang.pdf

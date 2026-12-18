@@ -1,4 +1,4 @@
-/** Preserve Sphinx and earlier MyST bookmarks when publishing the course. */
+/** Preserve published URLs and bookmarks without depending on the old toolchain. */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = '_build/html';
@@ -53,7 +53,7 @@ location.replace("${page}" + location.search + (anchor ? "#" + anchor : ""));
 `);
 }
 
-/** Only Sphinx bookmarks need fragment translation. MyST already uses the current IDs. */
+/** Flat legacy URLs need fragment translation; the earlier MyST URLs already use current IDs. */
 function redirectChapter(name, slug) {
   const page = `/chapters/${slug}/`;
   redirect(name, page, anchors[slug]);
@@ -81,3 +81,4 @@ for (const term of ['2017spring', '2018spring', '2018Fall', '2019Fall', '2020Fal
 redirect('syllabi/2026FallAndBeyond', '/chapters/syllabus/', {}, 'syllabus');
 mkdirSync(`${root}/_static`, { recursive: true });
 copyFileSync('chapters/_static/luc-amc.html', `${root}/_static/luc-amc.html`);
+writeFileSync(`${root}/CNAME`, 'lucproglangcourse.github.io\n');

@@ -1,8 +1,4 @@
-```{raw:latex}
-\setcounter{secnumdepth}{-1}
-\chapter*{Preface}
-\addcontentsline{toc}{chapter}{Preface}
-```
+# Preface
 
 ```{include} chapters/index.md
 :start-after: # Lecture Notes: Theory (and Practice) of Programming Languages
@@ -11,8 +7,4 @@
 
 ```{include} chapters/index.md
 :start-at: - [Course website]
-```
-
-```{raw:latex}
-\setcounter{secnumdepth}{2}
 ```

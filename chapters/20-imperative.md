@@ -164,7 +164,7 @@ final var result = (float) sum[0] / count[0];
 
 *What does this code compute?*
 
-:::{admonition} Answer
+:::{note} Answer
 Both the while-loop and the `forEachRemaining` versions compute the *average string length* of the incoming elements: the total number of characters across all strings divided by the number of strings.
 :::
 
@@ -208,7 +208,7 @@ for (var entry : freq.entrySet()) {
 
 *What does this code compute?*
 
-:::{admonition} Answer
+:::{note} Answer
 This code computes a *word-frequency histogram*: it reads all whitespace/punctuation-separated tokens from standard input, converts each to lower case, and counts how many times each distinct word appears. The result is a map from word to count.
 :::
 
