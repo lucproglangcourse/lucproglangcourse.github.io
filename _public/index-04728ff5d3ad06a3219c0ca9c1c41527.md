@@ -1,9 +1,10 @@
 ---
+subtitle: Designing Reliable, Testable, and Scalable Systems
 numbering:
   title: false
 ---
 
-# Lecture Notes: Theory (and Practice) of Programming Languages
+# Programming Language Paradigms in Scala 3
 
 <!-- Start of PDF preface excerpt -->
 
@@ -88,9 +89,20 @@ Original textbook content, code examples, and build infrastructure in this repos
 
 ### How to cite this book
 
-Läufer, Konstantin. *COMP 371/471: Theory (and Practice) of Programming Languages*. Working Draft. Figshare, December 2026.
+Läufer, Konstantin. *Programming Language Paradigms in Scala 3: Designing Reliable, Testable, and Scalable Systems*. Figshare, December 2026.
 
-<!-- Keep the reserved DOI as text so MyST does not fetch citation metadata before publication. -->
-DOI: `10.6084/m9.figshare.35388376`
+<!-- Keep the DOI as text so MyST does not attempt to fetch external citation metadata during builds. -->
+DOI: `10.6084/m9.figshare.35388376` · [Figshare record](https://figshare.com/articles/book/Programming_Language_Paradigms_in_Scala_3_Designing_Reliable_Testable_and_Scalable_Systems/35388376)
+
+```bibtex
+@book{laufer2026proglang,
+  author = "Konstantin Läufer",
+  title  = "{Programming Language Paradigms in Scala 3: Designing Reliable, Testable, and Scalable Systems}",
+  year   = "2026",
+  month  = "12",
+  url    = "https://figshare.com/articles/book/Programming_Language_Paradigms_in_Scala_3_Designing_Reliable_Testable_and_Scalable_Systems/35388376",
+  doi    = "10.6084/m9.figshare.35388376"
+}
+```
 
 For updates, see the [online edition](https://lucproglangcourse.github.io/).
