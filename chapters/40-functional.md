@@ -94,7 +94,7 @@ Using partial functions with `collect`, `orElse`, and `andThen` gives a powerful
   - Scheme
 * - First-class function
   - ```java
-    Function<Integer, Integer> f =
+    IntUnaryOperator f =
       x -> x + 1;
     ```
   - `val f = (x: Int) => x + 1`
@@ -131,7 +131,7 @@ Using partial functions with `collect`, `orElse`, and `andThen` gives a powerful
   - Not default; can simulate with thunks
 * - Closure
   - ```java
-    Function<Integer, Integer> f =
+    IntUnaryOperator f =
       x -> x + y;
     ```
   - `val f = (x: Int) => x + y`
