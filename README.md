@@ -1,7 +1,7 @@
-# Welcome to COMP 371/471
+# Programming Language Paradigms in Scala 3: Designing Reliable, Testable, and Scalable Systems
 
-Lecture notes for [COMP 371/471: Theory (and Practice) of Programming Languages](https://catalog.luc.edu/course-descriptions/comp/) at [Loyola University Chicago's](http://luc.edu) [Computer Science Department](http://luc.edu/cs).
-This version of the course is normally taught by [Konstantin Läufer](https://laufer.cs.luc.edu/) and focuses on the functional and concurrent programming paradigms with projects mostly in Scala.
+Open textbook and lecture notes for [COMP 371/471: Programming Languages](https://catalog.luc.edu/course-descriptions/comp/) in the [Department of Computer Science](https://www.luc.edu/cs/) at [Loyola University Chicago](https://www.luc.edu/).
+This version of the course is normally taught by [Konstantin Läufer](https://laufer.cs.luc.edu/) and focuses on the functional and concurrent programming paradigms with projects mostly in Scala 3.
 
 [Read the course notes](https://lucproglangcourse.github.io/) · [Download the latest PDF](https://github.com/lucproglangcourse/lucproglangcourse.github.io/releases/latest/download/proglang.pdf)
 
