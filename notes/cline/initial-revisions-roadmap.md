@@ -10,7 +10,7 @@ This ebook has a strong pedagogical spine: it uses Scala 3.9.0 LTS to connect pr
 2. What Sucks (Structural & Pedagogical Friction)
 
 • DONE PDF hierarchy: The MyST/Typst export has an unnumbered Preface, followed by Overview as Chapter 1 and the remaining chapters at the top level.
-• Inconsistent chapter depth: Chapters 3 (AI), 4 (Imperative), and 6 (Functional) read like textbook chapters. Chapters 8 (Concurrent) and 10 (Other Paradigms) still rely more heavily on lists and need worked examples.
+• Inconsistent chapter depth (partially done): Chapters 3 (AI), 4 (Imperative), 6 (Functional), and 8 (Concurrent) now read like textbook chapters with worked Scala 3.9.0 examples. Chapter 10 (Other Paradigms) still relies more heavily on lists and needs synthesis.
 • DONE Language transition in Chapters 4–6: Keep short Python and Java bridges and explicit semantic contrasts, but teach the sliding-window refactoring and the imperative-to-functional comparisons in Scala 3. The later SOS treatment is separate.
 • DONE Legacy tooling alignment (external-link audit pending): Replaced Travis CI, removed the Scala 3.2.0 REPL banner and obsolete scoverage caveat, aligned Chapters 4–6 and the software/resources appendices on Scala 3.9.0 LTS (unified `scala` CLI, `sbt` slash syntax, MUnit, current `mainargs`/`slf4j-simple`). The Typst PDF includes hyperlink annotations, including for the former “concise reference” example. Repo-wide external destination checks and Akka/RxScala concurrency updates remain separate tasks.
 
@@ -19,7 +19,7 @@ This ebook has a strong pedagogical spine: it uses Scala 3.9.0 LTS to connect pr
 • DONE Administrative front matter: The PDF uses a single Preface with contributor guidance and AI disclosure; it has no standalone build-status, index, or search chapters.
 • DONE Inline TODO admonitions and TODO appendix: Removed from the course content; the work is tracked in GitHub issues #70–#74.
 • DONE Redundant course outline: Overview summarizes the chapter sequence and links to the sole detailed weekly outline in the Course Syllabus appendix.
-• Legacy concurrency material: Review Akka Streams and RxScala references separately. Keep Java or Python examples where the comparison teaches something; don't require either language to follow the Scala running examples.
+• DONE Legacy concurrency material: Removed Akka Streams, RxScala, and deprecated Android `AsyncTask` from the main teaching path in Chapter 8; replaced legacy gists with `concurrency-scala` and `playws-explorations-scala`, and added worked Scala 3.9.0 LTS examples (`synchronized`, `AtomicReference`, bounded `LinkedBlockingQueue`, `Future`/`Promise`) plus modern structured-concurrency outlook (Cats Effect/FS2, ZIO, Ox, virtual threads).
 • DONE Whiteboard photos in Chapter 7 (Program Representation and Interpretation): Replaced the low-contrast whiteboard photos in “Type systems” and “Domain-specific languages” with accessible ASCII art diagrams and a four-dimension type-system summary table.
 
 4. What Should Be Added

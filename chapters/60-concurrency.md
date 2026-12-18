@@ -24,7 +24,7 @@ with I/O, and exploit multicore architectures.
 ### Message Passing
 
 - Concurrency via communication rather than shared state.
-- Examples: channels (Rust), actors (Scala Akka), message queues.
+- Examples: channels (Rust), bounded queues (`java.util.concurrent.BlockingQueue`), actors (conceptual model implemented by libraries such as Apache Pekko or Akka).
 
 ### Futures and Promises
 
@@ -54,12 +54,12 @@ with I/O, and exploit multicore architectures.
 * - Thread creation
   - `pthread_create(&tid, NULL, f, arg);`
   - `new Thread(() -> f()).start();`
-  - `new Thread(() => f()).start()` or `Future { f() }`
+  - `new Thread(() => f()).start()` or `Future(f())`
   - `thread::spawn(|| f());`
 * - Mutex / lock
   - `pthread_mutex_lock(&m); ... pthread_mutex_unlock(&m);`
   - `synchronized(obj) { ... }`
-  - `lock.synchronized { ... }`
+  - `lock.synchronized(body)`
   - `let m = Mutex::new(...);` with `m.lock()`
 * - Condition variable
   - `pthread_cond_wait(&cv, &m);`
@@ -69,12 +69,12 @@ with I/O, and exploit multicore architectures.
 * - Message passing
   - Not built-in (libraries required)
   - `BlockingQueue.put(msg)`
-  - `actor ! msg` (Akka)
+  - `queue.put(msg)` (JVM) or actor libraries
   - `let (tx, rx) = mpsc::channel(); tx.send(msg);`
 * - Futures / promises
   - Not built-in
   - `CompletableFuture.supplyAsync(f)`
-  - `val f = Future { compute }`
+  - `val f = Future(compute)`
   - `let f = async { compute().await };`
 * - Data parallelism
   - OpenMP or TBB (library-based)
@@ -83,8 +83,8 @@ with I/O, and exploit multicore architectures.
   - `vec.par_iter().map(...)` (with Rayon crate)
 * - Actors
   - Not standard
-  - Akka-like libraries available
-  - `import akka.actor._` (full actor model)
+  - External libraries
+  - Library-based (e.g., Apache Pekko, Akka)
   - External crates (e.g., Actix)
 ```
 
@@ -145,7 +145,7 @@ related but distinct concepts in programming.
   - A web server that handles thousands of client requests by overlapping
     network I/O with computation.
   - Java: `CompletableFuture.supplyAsync(...)` to launch asynchronous tasks.
-  - Scala: `Future { compute }` with callback composition.
+  - Scala: `Future(compute)` with `for`-comprehension and callback composition.
   - Rust: `async fn handler() { ... }` executed on an async runtime.
   - C/C++: cooperative scheduling or event loops layered on top of pthreads.
 
@@ -241,57 +241,51 @@ A useful organizing principle for concurrent systems—discussed by C.A.R. Hoare
   - Weak (a crash affects the whole process)
   - Strong (a crashed process does not affect others)
 * - Scala/JVM examples
-  - `Thread`, `Future`, `synchronized`
-  - shell pipelines, Akka remote actors, microservices
+  - `Thread`, `Future`, `synchronized`, `AtomicReference`
+  - shell pipelines, message brokers, microservices
 ```
 
 In practice, most systems combine both granularities: a microservice (coarse-grained) may itself use a thread pool internally (fine-grained).
 
 ## Activity terminology and concerns
 
-We distinguish several related concepts:
+We distinguish several related concepts when designing concurrent programs:
 
-- process: own memory
+| Concept | Distinction / role |
+|---|---|
+| Process vs. thread | A *process* has its own address space; *threads* share process memory while keeping private stacks and optional thread-local state. |
+| Foreground vs. background | *Foreground* work interacts directly with the user or caller; *background* work runs asynchronously off the main/UI thread. |
+| CPU-bound vs. I/O-bound | *CPU-bound* tasks are limited by processor cycles (speedup bounded by [Amdahl's Law](https://en.wikipedia.org/wiki/Amdahl%27s_law)); *I/O-bound* tasks spend most of their time waiting on disk, network, or timers. |
+| Run-to-completion vs. coordination | Independent tasks simply finish and return a value; coordinated tasks must exchange data, wait on barriers, or respect shared invariants. |
+| Progress reporting & cancellation | Long-running activities need structured ways to report partial progress and stop cleanly when results are no longer needed. |
 
-- thread: shared memory *and* "thread-local" state
-
-- foreground versus background
-
-- CPU-bound versus IO-bound
-
-  - [CPU-bound example](https://gist.github.com/klaeufer/5409687)
-  - [IO-bound example](https://gist.github.com/klaeufer/5409800)
-  - see also [Amdahl's Law](https://en.wikipedia.org/wiki/Amdahl%27s_law)
-
-- run-to-completion versus coordination
-
-- progress reporting
-
-- cancelation
+The companion [concurrency-scala](https://github.com/lucproglangcourse/concurrency-scala) repository provides runnable Scala 3.9.0 examples contrasting CPU-bound work ([`CPUboundTasks.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/CPUboundTasks.scala)) and I/O-bound work ([`IOboundTasks.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/IOboundTasks.scala)).
 
 ## Thread safety
 
 Thread safety is a property of code that guarantees safe execution by multiple threads at the same time. This is particularly important when threads share mutable state.
 
-- nondeterminism
-
-  - [example](https://gist.github.com/klaeufer/5409800)
-
-- extent of nondeterminism: see subsection below
-
-- race conditions
-
-  - [example](https://gist.github.com/klaeufer/5409867)
-
-- root cause of thread safety problems
+When unsynchronized threads read and update shared state, execution becomes *nondeterministic* and vulnerable to *race conditions* (data races where the outcome depends on scheduling). In [concurrency-scala](https://github.com/lucproglangcourse/concurrency-scala), [`ThreadSafety.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/ThreadSafety.scala) compares unsynchronized versus synchronized increments across trials, and [`UnsafeCounterHistogram.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/UnsafeCounterHistogram.scala) plots the empirical distribution of lost updates.
 
 ### Understanding the extent of nondeterminism
 
-Consider this small example of two concurrent increment operations:
+Consider two concurrent threads each incrementing a shared counter initialized to `0`:
 
+```scala
+// Thread 1                       // Thread 2
+/*f1*/ val local1 = shared        /*f2*/ val local2 = shared
+/*s1*/ shared = local1 + 1        /*s2*/ shared = local2 + 1
 ```
-/*f1*/ final int local1 = shared;    /*f2*/ final int local2 = shared;
-/*s1*/ shared = local1 + 1;          /*s2*/ shared = local2 + 1;
+
+Two of the six possible schedules produce different final values:
+
+```text
+  Serialized schedule (result = 2)       Lost-update schedule (result = 1)
+  --------------------------------       ---------------------------------
+  T1: f1 (reads 0)                       T1: f1 (reads 0)
+  T1: s1 (writes 1)                      T2: f2 (reads 0)  <-- stale read
+  T2: f2 (reads 1)                       T1: s1 (writes 1)
+  T2: s2 (writes 2)                      T2: s2 (writes 1) <-- overwrites T1
 ```
 
 When analyzing race conditions, we might be tempted to enumerate the different possible interleavings.
@@ -334,90 +328,190 @@ Therefore, we cannot attempt to comprehend, let alone enumerate, all possible in
 
 This combinatorial explosion is known as the *state-space explosion problem* — the fundamental reason that exhaustive testing of concurrent programs is infeasible even for small numbers of threads and steps. It motivates the use of *model checking* tools (such as TLA+, SPIN, or Java Pathfinder) that can systematically explore the state space without exhaustive enumeration, and *type-based approaches* (such as Rust's ownership system) that statically rule out data races.
 
-Once we make each thread atomic, however, the number of interleavings shrinks dramatically to $k!$.
+Once we make each thread's fetch-and-store atomic, however, the number of interleavings shrinks dramatically to $k!$.
+
+Keep three caveats in mind when interpreting these counts:
+
+- **Execution model:** The formula counts interleavings of atomic single steps under *sequential consistency*; real CPUs and compilers can also reorder unsynchronized memory operations unless prevented by a memory model (such as the Java Memory Model).
+- **Schedules vs. reachable states:** An interleaving count is an upper bound on distinct outcomes—different schedules can end in the same state (for example, `f1, s1, f2, s2` and `f2, s2, f1, s1` both yield `2`).
+- **Verification limits:** Because testing explores only a tiny fraction of possible schedules, reliable concurrent design relies on clear invariants, confinement or immutability, model checking, and static type guarantees rather than ad-hoc retries.
 
 ## Dealing with shared state
 
 One of the main challenges of concurrent programming is dealing with shared mutable state. Several complementary strategies exist:
 
-- **Mutual exclusion (locking)**: protect shared state with a lock so that only one thread accesses it at a time. In Java/Scala, `synchronized` blocks or `java.util.concurrent.locks.ReentrantLock` provide this guarantee. The risk is *deadlock* if two threads each hold a lock the other needs.
-- **Confinement**: ensure that mutable state is never shared between threads in the first place. Thread-local storage (`java.lang.ThreadLocal`) confines data to a single thread. The actor model (see [](#specific-concurrency-mechanisms)) achieves confinement at a higher level by giving each actor its own private state.
-- **Immutability**: use data structures that cannot be modified after creation. Immutable data can be shared freely between threads without synchronisation. Functional programming's emphasis on immutable values (see [](40-functional.md)) is therefore directly beneficial for concurrent programming.
-- **Single-threaded rule (GUI applications)**: most GUI frameworks (Android, Swing, JavaFX) require that all UI updates happen on a dedicated *UI thread*. Background work runs on other threads; results are posted back to the UI thread via `runOnUiThread` (Android) or `SwingUtilities.invokeLater` (Swing). Violating this rule leads to subtle, hard-to-reproduce rendering bugs.
+- **Mutual exclusion (locking):** protect shared state with a lock so that only one thread accesses it at a time (`synchronized` blocks or `ReentrantLock`). The risk is *deadlock* if two threads each hold a lock the other needs.
+- **Lock-free atomic updates over immutable values:** store an immutable value in an `AtomicReference` and apply pure state transitions with compare-and-swap (`updateAndGet`).
+- **Confinement (single ownership):** ensure that mutable state is never shared between threads in the first place. A single thread owns the state and receives messages through a bounded queue—the same core idea behind the actor model.
+- **Immutability:** use data structures that cannot be modified after creation. Immutable values can be shared freely across threads without synchronization, directly extending chapter [](40-functional.md).
+- **Single-threaded UI rule:** GUI frameworks (Android, Swing, JavaFX) confine all UI mutations to a dedicated *UI thread*; background workers post results back via framework dispatchers.
+
+### Worked example: concurrent producers sharing the sliding window
+
+Suppose two independent producer threads feed words into a shared sliding window of capacity `3` (continuing the [shared sliding-window specification](#sliding-window-specification) from chapter [](20-imperative.md)). If both threads mutate a plain `mutable.Queue` without coordination, concurrent `size` checks, `dequeue`, and `enqueue` calls can interleave—losing words, exceeding `capacity`, or corrupting internal links.
+
+```text
+  Shared-memory locking                  Single-owner confinement
+  ---------------------                  ------------------------
+  Producer 1 ---\                        Producer 1 ---\
+                 +-> [ lock | Queue ]                   +-> [ Bounded Queue ]
+  Producer 2 ---/     (mutual exclusion) Producer 2 ---/         |
+                                                                 v
+                                                           Consumer thread
+                                                         (sole window owner)
+```
+
+Below are three contrasting Scala 3.9.0 LTS solutions using only the standard library and `java.util.concurrent`:
+
+#### Strategy 1: Mutual exclusion with immutable snapshots
+
+Protect the mutable queue with a monitor lock (`synchronized`) and return an immutable `Vector[String]` snapshot before releasing the lock so callers cannot observe later mutations:
+
+```scala
+import scala.collection.mutable
+
+/** Thread-safe sliding window protected by an internal monitor lock. */
+final class SynchronizedWindow(capacity: Int):
+  require(capacity > 0, "window capacity must be positive")
+  private val queue = mutable.Queue.empty[String]
+
+  /** Appends a word under mutual exclusion and returns an immutable snapshot. */
+  def push(word: String): Vector[String] = synchronized:
+    if queue.size == capacity then
+      val _ = queue.dequeue()
+    val _ = queue.enqueue(word)
+    queue.toVector
+```
+
+#### Strategy 2: Lock-free immutable state with `AtomicReference`
+
+Reusing the pure transition from chapter [](40-functional.md), we hold an immutable `Vector[String]` inside an `AtomicReference`. If two producers race, compare-and-swap retries the pure function safely without holding a lock:
+
+```scala
+import java.util.concurrent.atomic.AtomicReference
+
+/** Lock-free sliding window built on an atomic reference to an immutable Vector. */
+final class AtomicWindow(capacity: Int):
+  require(capacity > 0, "window capacity must be positive")
+  private val state = AtomicReference(Vector.empty[String])
+
+  /** Atomically advances the window and returns the new immutable snapshot. */
+  def push(word: String): Vector[String] =
+    state.updateAndGet(w => (w.nn :+ word).takeRight(capacity)).nn
+```
+
+#### Strategy 3: Single-owner confinement with a bounded queue
+
+Instead of sharing the window at all, producers submit `Some(word)` into a bounded `LinkedBlockingQueue[Option[String]]` and a single consumer thread owns the window exclusively. A full queue naturally applies **backpressure** (producers block until the consumer catches up), and sending `None` provides explicit, graceful **cancellation**:
+
+```scala
+import java.util.concurrent.LinkedBlockingQueue
+
+/** Single-owner consumer reading words from a bounded queue until None arrives. */
+def runWindowConsumer(
+  capacity: Int,
+  inbox: LinkedBlockingQueue[Option[String]],
+  onSnapshot: Vector[String] => Unit
+): Unit =
+  require(capacity > 0, "window capacity must be positive")
+  var window = Vector.empty[String]
+  var running = true
+  while running do
+    inbox.take().nn match
+      case Some(word) =>
+        window = (window :+ word).takeRight(capacity)
+        onSnapshot(window)
+      case None =>
+        running = false
+```
+
+Notice that `window` is never touched by any other thread, so no lock is needed around the state transition itself.
 
 ## (Conflicting) design forces
 
-This gives rise to several conflicting design forces:
+Concurrent designs must balance four competing nonfunctional requirements:
 
-- correctness/(thread-)safety
+- **Safety (correctness / thread safety):** Nothing bad ever happens—invariants hold across all interleavings (no lost updates, no torn snapshots, no data races).
+- **Liveness (deadlock & livelock freedom):** Something good eventually happens—threads do not stall forever waiting on one another. Deadlock arises when threads form a circular wait-for cycle:
 
-- liveness/deadlock
+  ```text
+     Thread 1 ---- holds ----> Lock A
+        ^                        |
+        |                        |
+     waits for               waits for
+        |                        |
+        |                        v
+      Lock B <---- holds ---- Thread 2
+  ```
 
-  - [dining philosophers problem](https://en.wikipedia.org/wiki/Dining_philosophers_problem)
-  - [interactive demo](https://nlp.nd.edu/justin/dining/interactiveExplanation.php)
-  - [Scala example](https://gist.github.com/klaeufer/39d03158c4b766ce3c1c669f0d8ab930)
-
-- fairness/starvation
-
-- performance
-
-  - throughput
-  - latency
-  - jitter
+  Imposing a global lock acquisition order breaks the cycle. The classic [dining philosophers problem](https://en.wikipedia.org/wiki/Dining_philosophers_problem) illustrates this trade-off (see the [interactive demo](https://nlp.nd.edu/justin/dining/interactiveExplanation.php) and [`DiningPhilosophers.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/DiningPhilosophers.scala) in `concurrency-scala`, which can deadlock by design).
+- **Fairness & starvation freedom:** Every runnable activity eventually makes progress rather than being indefinitely bypassed by faster or higher-priority peers.
+- **Performance:** Maximizing *throughput* (work per second), minimizing *latency* (time per request), and bounding *jitter* (latency variance) often pull against coarse locking and excessive synchronization.
 
 (specific-concurrency-mechanisms)=
 ## Specific concurrency mechanisms
 
-Several specific concurrency mechanisms can come as language constructs, patterns, and other building blocks:
+On the JVM and in Scala 3.9.0 LTS, concurrency mechanisms span low-level OS threads up to high-level composable abstractions:
 
-- threads (familiar from 313/413)
+### Foundational JVM & Scala standard-library primitives
 
-- monitors: synchronized/locks, wait/notify
+- **Threads, monitors, and `java.util.concurrent`:** Low-level `Thread` objects, `synchronized` monitors, locks, atomic variables (`AtomicInteger`, `AtomicReference`), thread-safe queues (`LinkedBlockingQueue`), and executor pools ([`java.util.concurrent` API](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html)). Java 21+ also adds **virtual threads** (`Executors.newVirtualThreadPerTaskExecutor()`), which make blocking I/O lightweight without manual callback pyramids.
+- **[Scala parallel collections](https://docs.scala-lang.org/overviews/parallel-collections/overview.html):** Data-parallel operations (`par.map`, `par.fold`) for CPU-bound work over associative, pure operations.
+- **[Scala `Future` and `Promise`](https://docs.scala-lang.org/overviews/core/futures.html):** Standard-library abstractions for asynchronous values. A `Future[A]` represents a read-only handle to a result that may succeed or fail later; a `Promise[A]` is the writable handle that completes it once.
 
-- fully synchronized object (pattern/building blocks)
+```scala
+import scala.concurrent.{ExecutionContext, Future, Promise}
 
-- Android (also familiar from 313/413)
+/** Runs two independent computations concurrently and combines their results. */
+def combinedCount(
+  left: => Int,
+  right: => Int
+)(using ExecutionContext): Future[Int] =
+  // Start both futures before the for-comprehension so they overlap in time.
+  val f1 = Future(left)
+  val f2 = Future(right)
+  for
+    a <- f1
+    b <- f2
+  yield a + b
 
-  - [AsyncTask](https://developer.android.com/reference/android/os/AsyncTask.html) *(deprecated in Android API 30; prefer* [Kotlin coroutines](https://developer.android.com/kotlin/coroutines) *or* [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) *)*
-  - [ThreadPoolExecutor](https://developer.android.com/reference/java/util/concurrent/ThreadPoolExecutor.html)
+/** Creates a one-shot completion signal using a Promise/Future pair. */
+def newSignal(): (Promise[String], Future[String]) =
+  val p = Promise[String]()
+  (p, p.future)
+```
 
-- [java.util.concurrent](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html)
+Notice the subtle trap: creating `Future(left)` and `Future(right)` *inside* the `for`-comprehension would start `right` only after `left` finishes, turning concurrent work into sequential execution.
 
-  - atomic variables
+For a hands-on experiment with concurrent HTTP requests, see [playws-explorations-scala](https://github.com/lucproglangcourse/playws-explorations-scala), where `WebServiceClient` launches concurrent web requests from `sbt console` so you can observe non-blocking progress and inspect `Option[Try[...]]` completion states (`None`, `Some(Success(...))`, `Some(Failure(...))`).
 
-  - thread-safe collections
+### Higher-level models and modern Scala 3 ecosystem
 
-  - FIFO locks
-
-  - ...
-
-- [Scala parallel collections](https://docs.scala-lang.org/overviews/parallel-collections/overview.html)
-
-- [futures and promises intro](https://docs.scala-lang.org/overviews/core/futures.html)
-
-- [composable futures in Scala/Akka](https://doc.akka.io/docs/akka/current/scala/futures.html)
-
-  :::{note}
-  As of 2022, Akka is under a commercial license (Lightbend). The open-source Scala ecosystem has largely shifted to [Cats Effect](https://typelevel.org/cats-effect/) and [ZIO](https://zio.dev/) for structured concurrency. Both provide safe, composable, and purely functional abstractions for asynchronous and concurrent programming.
-  :::
-
-  - [example: concurrent web requests](https://gist.github.com/klaeufer/3d6a15837bae8d7d5dd07ad9f0db9b97)
-
-- [actors](https://en.wikipedia.org/wiki/Actor_model)
-
-- [reactive streams](http://www.reactive-streams.org) including [Akka streams](https://doc.akka.io/libraries/akka-core/current/stream/?language=scala)
-
-- [software transactional memory](https://en.wikipedia.org/wiki/Software_transactional_memory)
+- **The [actor model](https://en.wikipedia.org/wiki/Actor_model):** Models concurrency as isolated actors communicating exclusively via asynchronous messages—a conceptual generalization of the single-owner queue pattern above, independent of any specific framework (implemented on the JVM by libraries such as Apache Pekko or Akka).
+- **Structured concurrency & effect systems:** Plain `Future` values run eagerly upon creation and do not provide built-in cancellation or backpressure. Modern open-source Scala 3 libraries address these gaps:
+  - **[Cats Effect](https://typelevel.org/cats-effect/) and [FS2](https://fs2.io/):** Purely functional structured concurrency (`IO`, fibers, resource safety) and pull-based, backpressured streaming.
+  - **[ZIO](https://zio.dev/):** Typed-error functional effect system with structured fibers, scopes, and streams.
+  - **[Ox](https://ox.softwaremill.com/):** Direct-style structured concurrency and channels built on Scala 3 and Java 21+ virtual threads.
+- **[Software transactional memory (STM)](https://en.wikipedia.org/wiki/Software_transactional_memory):** Optimistic, composable memory transactions avoiding explicit lock ordering.
 
 ## Summary and further reading
 
-The concurrent programming paradigm addresses the coordination of multiple simultaneous activities. Key challenges — shared state, race conditions, deadlock, and the tension between safety and liveness — arise regardless of the specific mechanism used: threads and locks, futures and promises, actors, reactive streams, or software transactional memory. The distinction between concurrency (managing multiple interleaved activities) and parallelism (executing them simultaneously for performance) is an important organizing principle.
+The concurrent programming paradigm coordinates multiple overlapping activities. Regardless of mechanism, the same core tensions recur: safety versus liveness, shared state versus confinement, and eager asynchronous execution versus explicit cancellation and backpressure.
 
-Modern Scala ecosystems have largely shifted toward purely functional, composable concurrency abstractions via [Cats Effect](https://typelevel.org/cats-effect/) and [ZIO](https://zio.dev/), which provide structured concurrency and resource safety by construction, and avoid the subtle bugs that accompany unstructured thread and lock programming. These abstractions build on the functional paradigm ([](40-functional.md)) and are well suited to the reactive and event-driven styles discussed in the other paradigms chapter ([](75-otherparadigms.md)).
+| Mechanism | Shared mutable state? | Backpressure / cancellation | Best suited for |
+|---|---|---|---|
+| `synchronized` / locks | Yes (protected) | Manual | Small, local critical sections |
+| `AtomicReference` + pure transition | No (immutable value) | Lock-free retries | Contended single-value state updates |
+| Bounded queue + single owner | No (confined) | Built-in via queue + sentinel | Producer–consumer pipelines, isolated state |
+| `Future` / `Promise` | Avoided via values | Limited (eager, no built-in cancel) | Independent async tasks & I/O composition |
+| Structured concurrency (Cats Effect / ZIO / Ox) | Avoided / confined | Built-in scopes & streams | Production services, cancelable workflows |
+
+These ideas connect directly to the functional paradigm ([](40-functional.md))—where immutability eliminates data races—and to the reactive and event-driven models explored in chapter [](75-otherparadigms.md).
 
 Further reading:
 
-- Läufer and Thiruvathukal, [CDER book chapter](https://arxiv.org/abs/1705.02899)
+- Läufer and Thiruvathukal, [CDER book chapter on concurrency](https://arxiv.org/abs/1705.02899)
+- Companion Scala 3.9.0 repositories: [concurrency-scala](https://github.com/lucproglangcourse/concurrency-scala) and [playws-explorations-scala](https://github.com/lucproglangcourse/playws-explorations-scala)
 - Goetz et al., [Java Concurrency in Practice (JCIP)](https://jcip.net/)
 - Doug Lea, [Concurrent Programming in Java (CPJ)](http://gee.cs.oswego.edu/dl/cpj)
 - Thiruvathukal and Christopher, [High-Performance Java Platform Computing (HPJPC)](https://github.com/loyolachicagocode/hpjpc-source-java)
@@ -426,7 +520,4 @@ Further reading:
 - [SE Radio episode 19: Concurrency pt. 2](https://se-radio.net/2006/06/episode-19-concurrency-pt-2/)
 - [SE Radio episode 29: Concurrency pt. 3](https://se-radio.net/2006/09/episode-29-concurrency-pt-3/)
 - [SE Radio episode 348: Riccardo Terrell on Concurrency](https://se-radio.net/2018/12/se-radio-episode-348-riccardo-terrell-on-concurrency/)
-- [futures and promises overview](http://arild.github.io/scala-workshop/#/12)
-- [RxJava/RxScala](https://github.com/ReactiveX/RxScala)
-- [asynchronous programming video](https://www.youtube.com/watch?v=UKjcJ13bD3s)
-- [reactive/asynchronous programming with RxJava/RxScala video](https://www.youtube.com/watch?v=_t06LRX0DV0)
+- [Asynchronous programming video](https://www.youtube.com/watch?v=UKjcJ13bD3s)
