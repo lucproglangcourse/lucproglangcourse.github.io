@@ -14,19 +14,19 @@ At the start of the course ([](05-overview.md)) we identified five overarching l
   - Key takeaway
 * - Overview of programming paradigms
   - [](10-background.md), [](75-otherparadigms.md)
-  - Paradigms are mental models of computation; each emphasises different abstractions and tradeoffs.
+  - Paradigms are mental models of computation; each emphasizes different abstractions and tradeoffs.
 * - Understanding of the PL design space
   - [](10-background.md), [](80-principles.md)
   - Language design is guided by principles such as orthogonality, abstraction, and security; these create a structured design space with known tradeoffs.
 * - Proficiency in functional programming
   - [](40-functional.md)
-  - Functional programming de-emphasises mutable state in favour of immutable values, higher-order functions, algebraic data types, and composable effect types.
+  - Functional programming de-emphasizes mutable state in favor of immutable values, higher-order functions, algebraic data types, and composable effect types.
 * - Understanding of program representation and interpretation
   - [](50-representationinterpretation.md)
   - Programs can be represented as abstract syntax trees; interpreters and compilers process these representations using structured operational semantics or type-directed translation.
 * - Basic competence in concurrent programming
   - [](60-concurrency.md)
-  - Concurrency introduces nondeterminism and shared-state hazards; strategies include mutual exclusion, confinement, immutability, and higher-level abstractions such as actors and futures.
+  - Concurrency introduces nondeterminism and shared-state hazards; strategies include mutual exclusion, lock-free immutable updates, single-owner confinement with bounded queues, futures, and structured concurrency.
 ```
 
 ## Paradigm comparison
@@ -45,7 +45,7 @@ Each paradigm studied in this course has a characteristic *primary abstraction* 
   - Statement / variable
   - Central (state = memory)
   - Sequential steps
-  - C, Java, Python
+  - C, Java, Python, Scala
 * - Object-oriented
   - Object / message
   - Encapsulated
@@ -62,21 +62,21 @@ Each paradigm studied in this course has a characteristic *primary abstraction* 
   - Query / unification / backtracking
   - Prolog, Mercury
 * - Concurrent
-  - Thread / actor / future
+  - Thread / queue / future / actor
   - Shared (hazardous) or confined
   - Interleaved / parallel steps
-  - Java, Scala, Go, Erlang
+  - Java, Scala, Go, Erlang, Rust
 ```
 
 ## Choosing a paradigm
 
-In practice, modern languages support multiple paradigms. The choice of which paradigm to emphasise depends on the problem structure:
+In practice, modern languages support multiple paradigms. The choice of which paradigm to emphasize depends on the problem structure:
 
 - **Prefer functional style** when state is the primary source of bugs, when the computation is naturally expressed as data transformation, or when parallelism and concurrency are needed — immutability eliminates data-race hazards.
 - **Prefer object-oriented style** when the domain has a rich type hierarchy, when encapsulation of mutable state is necessary, or when working within an OO framework or platform.
-- **Prefer logic programming** when the problem is naturally expressed as constraint satisfaction, pattern matching over relational data, or rule-based reasoning (e.g., expert systems, type checkers, planners).
-- **Prefer concurrent abstractions** (actors, futures, reactive streams) when the problem involves multiple independent, long-running activities, I/O-bound tasks, or event-driven workflows.
-- **Combine paradigms** when no single paradigm is dominant — Scala, for example, blends OO and functional programming seamlessly, and Scala's actors (or Cats Effect) add principled concurrency on top.
+- **Prefer logic or constraint programming** when the problem is naturally expressed as constraint satisfaction, pattern matching over relational data, or rule-based reasoning (e.g., expert systems, type checkers, planners, schedulers).
+- **Prefer concurrent, reactive, or event-driven abstractions** (bounded queues, futures, reactive streams, structured concurrency) when the problem involves multiple independent, long-running activities, I/O-bound tasks, or continuous event streams.
+- **Combine paradigms** when no single paradigm is dominant — Scala 3, for example, blends OO and functional programming seamlessly, and standard-library futures, bounded queues, or structured-concurrency libraries (Cats Effect, ZIO, Ox) add principled concurrency on top.
 
 ## Cross-cutting themes
 
