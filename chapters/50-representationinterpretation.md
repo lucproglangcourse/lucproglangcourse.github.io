@@ -521,16 +521,23 @@ Additional information is available in these references:
 - <https://en.wikipedia.org/wiki/Domain-specific_language>
 - [SE Radio episode 182](http://feedproxy.google.com/~r/se-radio/~3/2VCOnKZ97MU/)
 
-## Summary and further reading
+## Practice
 
-This chapter connects the study of programming paradigms to the mechanisms that make programs executable and meaningful. A language toolchain — lexer, parser, type checker, and interpreter or compiler — transforms source text into something a machine can evaluate. Formal semantics (operational, denotational, and axiomatic) provide rigorous frameworks for specifying and reasoning about program behavior, complementing the informal descriptions given in the paradigm chapters.
+1. **Extend the SOS interpreter.** Add a `Times(left: Expr, right: Expr)` case to `Expr` and an `If(guard: Expr, thenBranch: Stmt, elseBranch: Stmt)` case to `Stmt`. Write the corresponding SOS inference rules and extend `eval` and `exec` in Scala 3.9.0.
+2. **Switch to an immutable store.** Rewrite `eval` and `exec` using `type Store = Map[String, Int]` where `exec(stmt: Stmt, store: Store): Store` returns an updated map instead of mutating `Cell` objects. What becomes harder when you later add aliased records?
+3. **Classify a language across four type dimensions.** Pick a language you have used (such as Python, TypeScript, Rust, or Go) and place it on all four dimensions—static/dynamic, strong/weak, explicit/inferred, and nominal/structural—giving one concrete code snippet to justify each placement.
+4. **Distinguish API from internal DSL.** Compare a standard collection API call with an internal DSL (such as Scala test matchers or an sbt build definition) and identify which host-language features make the DSL read like domain notation.
 
-Type systems add static guarantees that eliminate entire classes of runtime errors and guide program construction. Domain-specific languages extend these ideas to specialized vocabularies, either embedded within a host language (internal DSLs built on the functional and object-oriented abstractions of earlier chapters) or implemented as standalone tools. Together, these techniques are the foundation of programming language design and implementation, and they recur throughout the study of every paradigm in this book.
+## Where we go next
 
-Further reading:
+This chapter connects programming paradigms to the mechanisms that make programs executable and meaningful: lexers, parsers, abstract syntax trees, structured operational semantics (SOS), type systems, and domain-specific languages. Translating big-step SOS rules directly into a Scala 3.9.0 LTS interpreter demonstrates how algebraic data types and structural recursion implement formal semantics.
 
-- Alfred V. Aho, Monica S. Lam, Ravi Sethi, and Jeffrey D. Ullman, *Compilers: Principles, Techniques, and Tools* (2nd ed., Addison-Wesley, 2006) — the authoritative reference on lexing, parsing, semantic analysis, and code generation.
-- Benjamin C. Pierce, *Types and Programming Languages* (MIT Press, 2002) — comprehensive treatment of type theory and its applications.
-- Glynn Winskel, *The Formal Semantics of Programming Languages* (MIT Press, 1993) — rigorous introduction to denotational and operational semantics.
-- Terence Parr, *The Definitive ANTLR 4 Reference* (Pragmatic Bookshelf, 2013) — practical guide to parser generation with ANTLR.
-- Martin Fowler, *Domain-Specific Languages* (Addison-Wesley, 2010) — comprehensive guide to internal and external DSL design patterns.
+So far, every program we have formalized has executed one step at a time in a single sequential thread. In chapter [](60-concurrency.md), we lift that assumption and examine what happens when multiple activities interleave over shared state—or avoid sharing state altogether through immutability, bounded queues, and futures.
+
+## Further reading
+
+- **Alfred V. Aho, Monica S. Lam, Ravi Sethi, and Jeffrey D. Ullman, *Compilers: Principles, Techniques, and Tools* (2nd ed., Addison-Wesley, 2006).** The authoritative reference on lexing, parsing, semantic analysis, and code generation.
+- **Benjamin C. Pierce, *Types and Programming Languages* (MIT Press, 2002).** Comprehensive treatment of type theory, operational semantics, and type safety.
+- **Glynn Winskel, *The Formal Semantics of Programming Languages* (MIT Press, 1993).** Rigorous introduction to operational, denotational, and axiomatic semantics.
+- **Terence Parr, *The Definitive ANTLR 4 Reference* (Pragmatic Bookshelf, 2013).** Practical guide to grammar design and parser generation with ANTLR.
+- **Martin Fowler, *Domain-Specific Languages* (Addison-Wesley, 2010).** Comprehensive guide to internal and external DSL design patterns.
