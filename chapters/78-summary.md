@@ -1,3 +1,4 @@
+(chapter-summary)=
 # Summary
 
 This chapter brings together the major themes of the course and reflects on the relationships among the paradigms studied.

@@ -1,21 +1,7 @@
+(chapter-overview)=
 # Overview
 
-In this chapter, we provide an outline of the course, along with a brief motivation and key learning outcomes.
-
-## Course Information
-
-- [COMP 371/471 course descriptions](https://catalog.luc.edu/course-descriptions/comp/)
-- [Department of Computer Science](http://luc.edu/cs)
-- [Loyola University Chicago](http://luc.edu)
-
-## Motivation
-
-There are a number of reasons why you would want to study programming languages. To name a few:
-
-- Knowing several programming *paradigms* will help you think about more problems in better ways.
-- Knowing several programming *languages* will help you implement your solutions in better ways.
-- The subject matter is exciting and intellectually challenging.
-- Increasing numbers of local, national, and global employers love it!
+In this chapter, we present the course's key learning outcomes, introductory resources, high-level course outline, and Bloom's taxonomy mapping.
 
 ## Key learning outcomes
 
