@@ -20,12 +20,12 @@ This ebook has a strong pedagogical spine: it uses Scala 3.9.0 LTS to connect pr
 • DONE Inline TODO admonitions and TODO appendix: Removed from the course content; the work is tracked in GitHub issues #70–#74.
 • DONE Redundant course outline: Overview summarizes the chapter sequence and links to the sole detailed weekly outline in the Course Syllabus appendix.
 • Legacy concurrency material: Review Akka Streams and RxScala references separately. Keep Java or Python examples where the comparison teaches something; don't require either language to follow the Scala running examples.
-• Whiteboard photo in Chapter 7 (Program Representation and Interpretation): Replace the low-contrast photo in “Type systems” with an accessible diagram.
+• DONE Whiteboard photos in Chapter 7 (Program Representation and Interpretation): Replaced the low-contrast whiteboard photos in “Type systems” and “Domain-specific languages” with accessible ASCII art diagrams and a four-dimension type-system summary table.
 
 4. What Should Be Added
 
-• Self-Contained Code Listings (partially done): The imperative, object-oriented, and functional sliding-window evolution is now self-contained across Chapters 4–6. Remaining key examples (such as ProcessTree and the SOS interpreter) still live behind GitHub links and need inline core listings.
-• A Bridge from SOS Rules to Scala Code: Section 3.7.4 shows blue slide screenshots of operational semantics rules and then jumps to a GitHub link. Adding the actual eval(expr: Expr, store: Store): Int pattern-matching function right below the rules will cement how ADTs and structural recursion implement formal semantics.
+• Self-Contained Code Listings (partially done): The imperative, object-oriented, and functional sliding-window evolution (Chapters 4–6) and the simple imperative SOS interpreter (Chapter 7) are now self-contained. Remaining key examples (such as ProcessTree) still live behind GitHub links.
+• DONE A Bridge from SOS Rules to Scala Code: Added a self-contained Scala 3.9.0 LTS `Expr`/`Stmt`/`Cell` interpreter (`eval` and `exec`) and concrete store trace directly below the SOS rules in Chapter 7.
 • Grad-Student Callout Boxes: You already mark advanced sections (3.6.6, 3.6.7) for grad students. Standardize a "COMP 471 / Deep Dive" admonition across all chapters (e.g., subtyping variance in OO, monad transformers/typeclasses in FP, small-step vs. big-step SOS in Semantics, and memory models/happens-before in Concurrency).
 • End-of-Chapter Exercises: Add 3–5 short conceptual and coding exercises per chapter (tagged by Bloom's taxonomy levels from Section 3.1.6).
 

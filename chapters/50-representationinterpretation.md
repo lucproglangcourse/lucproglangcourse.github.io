@@ -161,8 +161,8 @@ We first formalize the intuitive execution semantics of the toy language. The po
 We write *M* for the *memory store* (also called *state* or *store*), a map from identifiers to variable objects. We use this term consistently throughout the chapter.
 :::
 
-- `v.get()` returns the current value of the variable
-- `v.set(int i)` changes the current value of the variable to that of `i`
+- `v.get` returns the current value of the variable (written `v.get()` in the rule slides below)
+- `v.set(i: Int)` changes the current value of the variable to `i` (written `v.set(r)` in the rule slides)
 
 We think of the state of the program (memory store), which we write `M`, as a map that associates identifiers with variable objects.
 
@@ -196,9 +196,70 @@ Note that the connection between the various statements is that they share a sin
 
 ### The interpreter program
 
-We now go ahead and write the interpreter program.
-The entire code is available as part of the [misc-scala](https://github.com/lucproglangcourse/misc-scala/tree/master/src/main/scala/imperative) example.
-A similar example but based on F-algebras and with better runtime error handling is also available: [simpleimperative-algebraic-scala](https://github.com/lucproglangcourse/simpleimperative-algebraic-scala).
+The operational semantics rules above translate almost line-for-line into a Scala 3.9.0 LTS interpreter using algebraic data types (`enum`) and structural recursion. Keeping `Cell` as a mutable variable object preserves the distinction between a variable's *identity* (the cell stored in `M`) and its current *value*:
+
+```scala
+/** Integer expressions in the simple imperative language. */
+enum Expr:
+  case Const(value: Int)
+  case Var(name: String)
+  case Plus(left: Expr, right: Expr)
+  case Minus(left: Expr, right: Expr)
+
+/** Statements in the simple imperative language. */
+enum Stmt:
+  case Assign(name: String, expr: Expr)
+  case Seq(first: Stmt, second: Stmt)
+  case While(guard: Expr, body: Stmt)
+
+/** Mutable variable cell separating variable identity from its value. */
+final class Cell(private var value: Int):
+  /** Returns the current value held by this variable cell. */
+  def get: Int = value
+  /** Replaces the current value held by this variable cell. */
+  def set(next: Int): Unit = value = next
+
+type Store = Map[String, Cell]
+
+/** Evaluates an expression in the given store (big-step evaluation rules). */
+def eval(expr: Expr, store: Store): Int = expr match
+  case Expr.Const(c)      => c
+  case Expr.Var(x)        => store(x).get
+  case Expr.Plus(e1, e2)  => eval(e1, store) + eval(e2, store)
+  case Expr.Minus(e1, e2) => eval(e1, store) - eval(e2, store)
+
+/** Executes a statement, updating cells in the shared store. */
+def exec(stmt: Stmt, store: Store): Unit = stmt match
+  case Stmt.Assign(x, e) =>
+    val r = eval(e, store)
+    store(x).set(r)
+  case Stmt.Seq(s1, s2) =>
+    exec(s1, store)
+    exec(s2, store)
+  case Stmt.While(e, body) =>
+    if eval(e, store) != 0 then
+      exec(body, store)
+      exec(stmt, store)
+```
+
+Tracing the assignment sequence `x = 2; y = x + 1` through a shared store:
+
+```scala
+import Expr.*, Stmt.*
+
+val store: Store = Map("x" -> Cell(0), "y" -> Cell(0))
+val program = Seq(
+  Assign("x", Const(2)),
+  Assign("y", Plus(Var("x"), Const(1)))
+)
+exec(program, store)
+assert(store("x").get == 2 && store("y").get == 3)
+```
+
+Notice how each `case` in `eval` and `exec` corresponds directly to one inference rule in the slides above. As in chapter [](40-functional.md), we could also formulate a purely functional store (`Map[String, Int]`) where `exec` returns an updated `Store` rather than mutating `Cell` instances in place.
+
+The full project implementation is available in the [misc-scala imperative interpreter](https://github.com/lucproglangcourse/misc-scala/tree/master/src/main/scala/imperative) repository.
+A companion version based on F-algebras with explicit runtime error handling is available in [simpleimperative-algebraic-scala](https://github.com/lucproglangcourse/simpleimperative-algebraic-scala).
 
 ## Case study: a simple imperative language with records
 
@@ -309,8 +370,8 @@ We first formalize the intuitive execution semantics of the toy language. As bef
 
 Recall that we viewed variables as objects with two capabilities:
 
-- get() returns the current value of the variable
-- set(int x) changes the current value of the variable to that of x
+- `get` returns the current value of the variable
+- `set(x: Int)` changes the current value of the variable to `x`
 
 Records are thought of in a similar light.
 
@@ -354,21 +415,41 @@ The execution rules are given in the following pictures:
 
 ### Implementation
 
-The entire code for the implementation of the simple imperative language with records is available [here](https://github.com/lucproglangcourse/misc-scala/tree/master/src/main/scala/records).
+The complete source code for the simple imperative language with records is available in the [misc-scala records interpreter](https://github.com/lucproglangcourse/misc-scala/tree/master/src/main/scala/records) repository.
 
 ## Type systems
 
-Type systems are an important aspect of programming languages. We identify the following dimensions in the type system design space:
+Type systems are an important aspect of programming languages. We identify four largely orthogonal dimensions in the type system design space:
 
-- static versus dynamic typing
-- strong versus weak type safety
-- implicit versus explicit type information
-- nominal versus structural type equivalence
+| Dimension | Core question |
+|---|---|
+| Static vs. dynamic | When are type constraints checked? |
+| Strong vs. weak (type safety & coercion) | Which operations and implicit conversions are permitted? |
+| Explicit vs. inferred | How much type information must the programmer write? |
+| Nominal vs. structural | How is type compatibility determined? |
 
-```{image} images/DesignSpaceTypeSystems.jpg
+The diagram below sketches how representative languages sit along the *static/dynamic* and informal *strong/weak* axes, and highlights *type inference* within the static/strong quadrant:
+
+```text
+             ^  weaker (more implicit coercions / unchecked casts)
+             |
+   weak      |  (1a) C, C++            |  (2a) Perl, PHP, Lua,
+             |                         |       JavaScript
+             +-------------------------+---------------------------+
+             |  (1b) Explicitly typed: |  (2b) Erlang, Groovy,     |
+             |       C#, Java          |       Ruby, Python,       |
+   strong    |     - - - - - - - - - - |       Prolog              |
+             |  (3)  Type inference:   |                           |
+             |       F#, Scala,        |                           |
+             |       Haskell, Go,      |                           |
+             |       Rust, Swift       |                           |
+             +-------------------------+---------------------------+-->
+                      static                      dynamic
 ```
 
-Additional information is available here:
+*Note:* "Strong" versus "weak" typing is an informal continuum rather than a strict binary; languages also evolve over time (for example, modern Java and C# support local type inference, and Python supports optional static type annotations).
+
+Additional information is available in these references:
 
 - [design space and tradeoffs](https://en.wikipedia.org/wiki/Type_system)
 - [representative examples](https://en.wikipedia.org/wiki/Comparison_of_type_systems)
@@ -405,20 +486,33 @@ These four kinds are largely orthogonal and can combine. For example, Scala's ty
 ## Domain-specific languages
 
 Domain-specific languages are special-purpose languages for solving problems in particular domains.
-We identify the following dimensions:
+We identify two primary design dimensions—*domain* (business vs. technical) and *implementation* (internal/embedded vs. external):
 
-- internal/embedded language versus external language
-- business domain versus technical domain
+```text
+                    +--> business  (e.g., payroll, shapes)
+  Domain -----------+
+                    +--> technical (e.g., build tools: make, sbt;
+                                    parser generators: parboiled)
 
-```{image} images/DesignSpaceDSL.jpg
+                    +--> internal (embedded)
+                    |      used directly within a host language
+  Implementation ---+
+                    +--> external
+                           separate source syntax; requires a tool
+                           to generate code or interpret the DSL
 ```
 
-In addition, there is a continuum between APIs and internal DSLs.
+In addition, there is a continuum between ordinary APIs and internal DSLs:
 
-```{image} images/APIvsDSL.jpg
+```text
+     API -------------------> "fluent" API -------------------> (internal) DSL
+      |                            |
+      v                            v
+  e.g., Java / Scala        e.g., test matchers,
+  collections               mocking frameworks
 ```
 
-Additional information is available here:
+Additional information is available in these references:
 
 - <http://c2.com/cgi/wiki?DomainSpecificLanguage>
 - <https://martinfowler.com/bliki/FluentInterface.html>
