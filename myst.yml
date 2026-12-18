@@ -1,7 +1,8 @@
 version: 1
 
 project:
-  title: "COMP 371/471: Theory (and Practice) of Programming Languages"
+  title: "Programming Language Paradigms in Scala 3"
+  subtitle: "Designing Reliable, Testable, and Scalable Systems"
   authors:
     - name: Konstantin Läufer
       affiliation: Loyola University Chicago
