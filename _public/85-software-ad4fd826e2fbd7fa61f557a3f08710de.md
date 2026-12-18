@@ -29,11 +29,11 @@ It is not suitable for working on full-fledged Scala projects, however.
 To launch, visit <https://scastie.scala-lang.org>.
 Be sure to
 
-- choose target Scala 3 and the latest available Scala 3 LTS version (Scastie's version list is updated regularly; always choose the most recent 3.x LTS entry)
+- choose target **Scala 3** and **Scala 3.9.0 LTS** (or the matching Scala 3.9.x LTS release available in Scastie)
 
 - add the following `scalacOptions` under build settings:
 
-  ```
+  ```scala
   "-Yexplicit-nulls",
   "-language:strictEquality"
   ```
@@ -44,18 +44,18 @@ GitHub Codespaces is a cloud-based, containerized development environment based 
 
 To use Codespaces,
 
-- Log into using your GitHub account and navigate to the desired repository.
-- Look for the blue "code" button and open the drop-down menu.
+- Log in using your GitHub account and navigate to the desired repository.
+- Look for the blue "Code" button and open the drop-down menu.
 - Select the Codespaces tab.
 - Create a new Codespace for this repo or open an existing one already linked to this repo.
 - You can also find your existing codespaces at <https://github.com/codespaces>.
 
-For more information, please refer to [this reference](https://docs.github.com/en/codespaces).
+For more information, consult the [GitHub Codespaces documentation](https://docs.github.com/en/codespaces).
 
 For Scala development with Codespaces,
 
-- For each new codespace, using the installed [SDKMAN!](https://sdkman.io), perform a one-time installation of [sbt](https://www.scala-sbt.org/1.x/docs/Installing-sbt-on-Linux.html)
-  (unless the project is already configured to perform these steps automatically).
+- For each new codespace, using the installed [SDKMAN!](https://sdkman.io), install **Scala 3.9.0** (`sdk install scala 3.9.0`) and [sbt](https://www.scala-sbt.org/1.x/docs/Installing-sbt-on-Linux.html)
+  (unless the project devcontainer is already configured to install them automatically).
 - The VS Code Scala and Metals extensions seem to get installed automatically; otherwise you can install them manually along with any other desired extensions.
 - Now you should be able to work on the project by using the hamburger menu in the top left corner to open a terminal and following the instructions in the included README.
 - Sometimes Codespaces loses changes made to the workspace itself, such as installing packages via `sdk`.
@@ -80,18 +80,20 @@ This option will give you an advanced development environment with code completi
 
 ### Required packages
 
-- [Java 21 or newer JDK (LTS release recommended)](http://www.oracle.com/technetwork/java/javase/downloads/)
+- [Java 21 or newer JDK (LTS release recommended)](https://adoptium.net/)
 
-- [Git](http://git-scm.com/) distributed version control system (usually preinstalled on Mac OS and Linux)
+- [Scala 3.9.0 LTS](https://www.scala-lang.org/download/) (includes the unified `scala` CLI runner for single-file scripts and REPL sessions)
+
+- [Git](https://git-scm.com/) distributed version control system (usually preinstalled on macOS and Linux)
 
   - recommended installation option on Windows: *Use Git and optional UNIX tools from the Windows Command Prompt*
-  - optional on any platform, especially when not using IntelliJ IDEA: [some GUI-based Git client](https://git-scm.com/downloads/guis)
+  - optional on any platform, especially when not using IntelliJ IDEA: a [GUI-based Git client](https://git-scm.com/downloads/guis)
 
-- [sbt](https://www.scala-sbt.org/1.x/docs/Setup.html) Scala build tool
+- [sbt](https://www.scala-sbt.org/1.x/docs/Setup.html) Scala build tool (use slash syntax such as `sbt "Test / console"` consistently)
 
 - [VisualVM](https://visualvm.github.io/) visual heap profiling tool
 
-- *Mac and Linux users are strongly encouraged to use* [SDKMAN!](https://sdkman.io/) *to manage their Java, sbt, VisualVM, and other command-line development tools.*
+- *macOS and Linux users are strongly encouraged to use* [SDKMAN!](https://sdkman.io/) *to manage their Java, Scala 3.9.0, sbt, VisualVM, and other command-line development tools.*
 
 - Windows users are strongly encouraged to use [WSL](https://docs.microsoft.com/en-us/windows/wsl/install) (Windows Subsystem for Linux) to run a Linux environment on their Windows machines and then install SDKMAN! and the other command-line tools there.
 
@@ -119,14 +121,13 @@ This option will give you an advanced development environment with code completi
 
 This section applies to all uses of sbt, whether cloud-based or on the local command line.
 
-These are useful additional sbt plugins. [You can install them per project or globally.](http://www.scala-sbt.org/0.13/tutorial/Using-Plugins.html) Many of the example projects already come with one or more of these plugins (especially the first two).
+These are useful additional sbt plugins; see the [sbt plugin documentation](https://www.scala-sbt.org/1.x/docs/Using-Plugins.html) for per-project and global installation. Many of the example projects already come with one or more of these plugins (especially the first two).
 
 - [sbt-native-packager](https://github.com/sbt/sbt-native-packager): creates a script for running your app outside sbt
 - [sbt-scoverage](https://github.com/scoverage/sbt-scoverage): uses Scoverage to produce a test code coverage report
 - [sbt-updates](https://github.com/rtimush/sbt-updates): checks central repos for dependency updates
 - [sbt-scalafmt](https://github.com/scalameta/sbt-scalafmt): automatic source code formatting using [Scalafmt](https://scalameta.org/scalafmt/)
-- [scalastyle](https://github.com/scalastyle/scalastyle-sbt-plugin): static code checker for Scala
-- [wart remover](https://github.com/wartremover/wartremover): code linting tool (another static checker)
+- [WartRemover](https://github.com/wartremover/wartremover): code linting tool (static checker)
 
 ## GitHub
 
@@ -135,7 +136,7 @@ These are useful additional sbt plugins. [You can install them per project or gl
 - Create a GitHub account if you don't already have one.
 - Get the [GitHub Student Developer Pack](https://education.github.com/pack/join) using your official `@luc.edu` address. This gives you access to GitHub Copilot (free for verified students), additional CI/CD minutes, and a range of third-party developer tools at no cost. See the [current benefit list](https://education.github.com/pack) for up-to-date details, as benefits change regularly.
 - Find and follow a few practitioners you respect. For example, I follow [these developers](https://github.com/klaeufer?tab=following). You'll probably recognize a number of them.
-- Review [these notes](https://guides.github.com/activities/contributing-to-open-source) to understand the community-based development process.
+- Review the [GitHub guide to contributing to open source](https://opensource.guide/how-to-contribute/) to understand the community-based development process.
 - For credit toward class participation, create some meaningful [GitHub issues](https://guides.github.com/features/issues) and/or [GitHub pull requests](https://help.github.com/articles/using-pull-requests) for one or more of our [course examples](https://github.com/lucproglangcourse). (Make sure to navigate to the original repos as these forks do not have their own issue trackers). These can be functional or nonfunctional enhancements, requests for clarification, etc.
 - To enhance your visibility in the professional community, start doing the same for some open-source projects you are interested in.
 

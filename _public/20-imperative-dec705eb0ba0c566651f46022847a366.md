@@ -200,14 +200,10 @@ In chapter [](40-functional.md), we will explore how to define custom types and 
 
 In this section, we discuss the different options for running Scala code, including applications and tests.
 
-- The simplest way to run Scala code fragments is through the Scala REPL (read-eval-print loop).
-  We can launch the Scala REPL and then evaluate definitions and expressions:
+- The simplest way to run Scala code fragments is through the Scala 3.9.0 LTS REPL (read-eval-print loop).
+  Launch `scala` and evaluate definitions and expressions:
 
   ```scala
-  $ scala
-  Welcome to Scala 3.2.0 (17.0.4.1, Java OpenJDK 64-Bit Server VM).
-  Type in expressions for evaluation. Or try :help.
-
   scala> 3 + 4
   val res0: Int = 7
 
@@ -225,29 +221,32 @@ In this section, we discuss the different options for running Scala code, includ
   ```
 
   This is a very effective, painless way to conduct initial explorations.
-  The drawback of this approach is a lack of support for *managed dependencies*, which are required for more advanced work.
-  In that case, starting the Scala REPL through sbt as discussed below is a much better choice.
-  Managing the Scala/Java classpath manually is discouraged.
 
-  You can also run simple scripts (with optional command-line arguments) directly through the scala interpreter. A `main` method or `@main` annotation is required, e.g.:
+  With the unified `scala` CLI built into Scala 3.9.0 LTS, you can also run single-file programs directly—including optional command-line arguments and *managed dependencies* declared via `//> using` directives:
+
+  ```scala
+  //> using scala 3.9.0
+  @main def run(args: String*): Unit = println(args.toList)
+  ```
 
   ```bash
-  $ cat > blah.scala
-  def main(args: Array[String]) = println(args.toList)
-  $ scala blah.scala 1 2 3
+  $ scala run blah.scala -- 1 2 3
   List(1, 2, 3)
   ```
 
+  If a single-file script needs an external library (such as `mainargs`), add a `//> using dep "com.lihaoyi::mainargs:0.7.8"` directive at the top of the file.
+  Managing the Scala/Java classpath manually is discouraged; for multi-file projects, use `sbt` as discussed below.
+
 - In a Scala IDE such as IntelliJ IDEA, we can run Scala applications (classes/objects with a `main` method) and Scala tests from within the IDE. To pass command-line arguments to an application, we have to create a suitable run configuration.
 
-- It is best to use [sbt](https://www.scala-sbt.org/) (the Scala Build Tool) for projects with one or more external dependencies because of sbt's (and similar build tools') ability to manage these dependencies in a declarative way:
+- It is best to use [sbt](https://www.scala-sbt.org/) (the Scala Build Tool) for multi-file projects with external dependencies because of sbt's ability to manage dependencies, builds, and tests declaratively (using slash syntax for scoped tasks):
 
   ```bash
   $ sbt test
   $ sbt run
   $ sbt "run arg1 arg2 ..."
   $ sbt "runMain my.pkg.Main arg1 arg2 ..."
-  $ sbt test:run
+  $ sbt "Test / run"
   ```
 
   In addition, sbt allows you to start a REPL that exposes the code in your project and its managed dependencies.
@@ -260,14 +259,14 @@ In this section, we discuss the different options for running Scala code, includ
   You can also pull in the additional dependencies from the test scope:
 
   ```bash
-  $ sbt test:console
+  $ sbt "Test / console"
   ```
 
   If you want to bypass your own code in case of, say, compile-time errors, you can use one of these tasks:
 
   ```bash
   $ sbt consoleQuick
-  $ sbt test:consoleQuick
+  $ sbt "Test / consoleQuick"
   ```
 
   In conjunction with a [text editor](https://www.gnu.org/software/emacs), sbt's [triggered execution](https://www.scala-sbt.org/1.x/docs/Triggered-Execution.html) for testing will significantly shorten the edit-compile-run/test cycle, for example:
@@ -280,7 +279,7 @@ In this section, we discuss the different options for running Scala code, includ
 
 - In general, irrespective of your choice of development environment, a convenient way to do exploratory programming beyond the basic REPL is to start with a single test.
   There, you can develop your ideas and interact with the library APIs you want to explore.
-  For simple testing, you can intersperse assertions within your code or use the testing support provided by the chosen testing framework, e.g., [JUnit](https://junit.org/) or [ScalaTest](https://www.scalatest.org/).
+  For simple testing, you can intersperse assertions within your code or use the testing support provided by the chosen testing framework, such as [MUnit](https://scalameta.org/munit/) (with [ScalaCheck](https://scalacheck.org/) for property-based tests).
   So you can start exploring something in a test and then move it into your production code (`main` folder) when appropriate.
   [The list performance example](https://github.com/lucproglangcourse/cs2-listperformance-scala/blob/main/src/test/scala/cs271/lab/list/TestList.scala) illustrates this approach.
 
@@ -324,11 +323,11 @@ assert(l.contains(2))
 
 The following testing libraries/frameworks work well with Scala.
 
-- The familiar [JUnit](http://junit.org) can be used directly.
-- [ScalaCheck](http://scalacheck.org) is a testing framework for Scala that emphasizes property-based testing, including universally quantified properties, such as "for all lists `x` and `y`, the value of `(x ++ y).length` is equal to `x.length + y.length`"
-- [ScalaTest](http://scalatest.org) is a testing framework for Scala that supports a broad range of test styles including behavior-driven design, including integration with ScalaCheck.
-- [specs2](http://etorreborre.github.io/specs2) is a specification-based testing library that also supports integration with ScalaCheck.
-- [MUnit](https://github.com/scalameta/munit) is a newer testing library for Scala.
+- [MUnit](https://scalameta.org/munit/) is the primary testing library used in this course; it offers concise, readable assertions and clean Scala 3 integration, including property-based testing via `munit-scalacheck`.
+- [ScalaCheck](https://scalacheck.org/) is a testing framework for Scala that emphasizes property-based testing, including universally quantified properties, such as "for all lists `x` and `y`, the value of `(x ++ y).length` is equal to `x.length + y.length`".
+- The familiar [JUnit](https://junit.org/) can be used directly.
+- [ScalaTest](https://www.scalatest.org/) is a widely used testing framework for Scala supporting multiple test styles, including behavior-driven design and ScalaCheck integration.
+- [specs2](https://etorreborre.github.io/specs2/) is a specification-based testing library that also supports integration with ScalaCheck.
 
 The [echotest](https://github.com/lucproglangcourse/echotest-scala) example shows some of these libraries in action.
 
@@ -356,7 +355,7 @@ and your test reports should then be available at
 target/scala-*/scoverage-report/index.html
 ```
 
-When you open this file in your web browser (or preview it in Gitpod using the [Live Preview extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.live-server)), you will see a navigable visualization of the code coverage report.
+When you open this file in your web browser (or preview it in GitHub Codespaces using the [Live Preview extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.live-server)), you will see a navigable visualization of the code coverage report.
 
 ```{image} images/ScoverageOverview.png
 ```
@@ -370,8 +369,7 @@ When looking at a class, you can switch between the source code view and an abst
 ```{image} images/ScoverageStatements.png
 ```
 
-If your coverage percentages appear low, you can make them more accurate by excluding classes you are not testing programmatically, such as those focused on providing a main method responsible mostly for I/O.
-(This works only with Scala version 3.4.2 or higher; also check `project/plugins.sbt` to make sure you're running the latest version of the sbt-scoverage plugin.)
+If your coverage percentages appear low, you can make them more accurate by excluding classes you are not testing programmatically, such as those focused on providing a main method responsible mostly for I/O (check `project/plugins.sbt` to make sure you're running a current version of the `sbt-scoverage` plugin):
 
 ```scala
 coverageExcludedPackages := """.*\.simple\..*;.*\.common.*;.*\.Main;benchmark\..*"""
@@ -513,7 +511,7 @@ val words =
 
 The result of `l.split(regex)` is an array of strings, where some of the strings or the entire array could possibly be `null` because `split` is a Java method, where the stated `String` type really means `String` or `null`.
 While `flatMap` is supposed to preserve the element type of the transformed iterator, splitting the lines in this way could introduce `null` references.
-Because we require [explicit typing of null references](https://docs.scala-lang.org/scala3/reference/experimental/explicit-nulls.html) (by adding `"-Yexplicit-nulls"` to the compiler options in `build.sbt`), the Scala compiler considers this code incorrect and indicates an error unless we enable this potentially unsafe use of implicit null references.
+Because we require [explicit typing of null references](https://docs.scala-lang.org/scala3/reference/other-new-features/explicit-nulls.html) (by adding `"-Yexplicit-nulls"` to the compiler options in `build.sbt`), the Scala compiler considers this code incorrect and indicates an error unless we enable this potentially unsafe use of implicit null references.
 
 *To keep null safety in place as widely as possible, it is best to keep this import local to the block(s) performing IO code.
 In some cases, it is more convenient to use the* `.nn` *extension method to disable null safety for a single expression, e.g.,*
@@ -523,14 +521,14 @@ System.err.nn.println("D'oh!")
 ```
 
 By default, the Java virtual machine converts the `SIGPIPE` error signal to an `IOException`.
-In Scala, `print` and `println` print to stdout, which is is an instance of `PrintStream`.
+In Scala, `print` and `println` print to stdout, which is an instance of `PrintStream`.
 This class converts any `IOException` to a boolean flag accessible through its `checkError()` method.
-(See also [this discussion](https://stackoverflow.com/questions/62658078/jvm-not-killed-on-sigpipe) for more details.)
+(See also [this Stack Overflow discussion on JVM SIGPIPE handling](https://stackoverflow.com/questions/62658078/jvm-not-killed-on-sigpipe) for more details.)
 
 Therefore, to use a Scala (or Java) command-line application in a UNIX pipeline as an upstream component that produces an unbounded (potentially infinite) output sequence, we have to monitor this flag when printing to stdout and, if necessary, terminate execution.
 
 For example, this program reads one line at a time and prints the line count along with the line read.
-After printing, it checks whether an error occured and, if necessary, terminates execution by exiting the program:
+After printing, it checks whether an error occurred and, if necessary, terminates execution by exiting the program:
 
 ```scala
 var count = 0
@@ -575,7 +573,7 @@ Unsurprisingly, as is the case for many common tasks or concerns not addressed b
 For example, we can use Li Haoyi's [mainargs](https://github.com/com-lihaoyi/mainargs) library by declaring this dependency in our build configuration
 
 ```scala
-"com.lihaoyi" %% "mainargs" % "0.6.3",
+"com.lihaoyi" %% "mainargs" % "0.7.8",
 ```
 
 and
@@ -592,7 +590,7 @@ def main(args: Array[String]): Unit = ParserForMethods(this).runOrExit(args.toIn
 @main
 def run(
     @arg(short = 'c', doc = "size of the sliding word cloud") cloudSize: Int = 10,
-    @arg(short = 'l', doc = "minimum word length to be considere") minLength: Int = 6,
+    @arg(short = 'l', doc = "minimum word length to be considered") minLength: Int = 6,
     @arg(short = 'w', doc = "size of the sliding FIFO queue") windowSize: Int = 1000,
     @arg(short = 's', doc = "number of steps between word cloud updates") everyKSteps: Int = 10,
     @arg(short = 'f', doc = "minimum frequency for a word to be included in the cloud") minFrequency: Int = 3) =
@@ -726,7 +724,7 @@ To use log4s minimally, the following steps are required:
 
   ```scala
   "org.log4s" %% "log4s" % "1.10.0",
-  "org.slf4j" % "slf4j-simple" % "1.7.30"
+  "org.slf4j" % "slf4j-simple" % "2.0.20"
   ```
 
 - If you require a more verbose (lower severity) log level than the default of `INFO`, such as `DEBUG`, add a configuration file `src/main/resources/simplelogger.properties` with contents:
@@ -899,5 +897,5 @@ Further reading:
 - Robert W. Sebesta, *Concepts of Programming Languages* (12th ed., Pearson) — broad survey of imperative, procedural, and other language paradigms.
 - Donald E. Knuth, *The Art of Computer Programming* (Vols. 1–4, Addison-Wesley) — deep treatment of algorithms and data structures from an imperative perspective.
 - [Scala 3 official documentation](https://docs.scala-lang.org/scala3/book/) — authoritative reference for the Scala language used throughout this chapter.
-- [ScalaTest documentation](https://www.scalatest.org/) — reference for the testing framework used in the examples.
+- [MUnit documentation](https://scalameta.org/munit/) — reference for the primary Scala testing framework used in the course.
 - Gamma et al., *Design Patterns: Elements of Reusable Object-Oriented Software* (Addison-Wesley, 1994) — the canonical catalog of patterns that arise as simple scripts evolve into larger designs.
