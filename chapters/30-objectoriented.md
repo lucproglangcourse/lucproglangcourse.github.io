@@ -3,6 +3,13 @@
 In this chapter, we recap the object-oriented programming paradigm with examples in Scala.
 As discussed, we take object-oriented code to mean code that includes definitions of domain models, i.e., basic domain- or application-specific abstractions, or uses object-oriented frameworks (as opposed to general-purpose object-oriented libraries).
 
+:::{note} NFR Design Forces
+- **Testability:** Can we substitute a recording observer for console output?
+- **Reliability:** Does the observer receive a stable snapshot or an alias to mutable state?
+- **Maintainability:** Which interface lets the window logic and output evolve separately?
+- **Constant-space scalability:** Does introducing an observer preserve the window bound, and who controls the lifetime of snapshots?
+:::
+
 ## Core elements
 
 The object-oriented paradigm is characterized by **modeling computation in terms of objects**.
@@ -402,6 +409,15 @@ FoldTreeBuilder / MutableTreeBuilder  ← implementation details (low-level prov
 The key insight: `common.Main` depends only on the *abstraction* `TreeBuilder`, not on any concrete implementation.
 The concrete `fold.Main` object is the only place where the two sides are connected ("injected").
 This arrangement means we can swap in a different implementation—or a test double—without changing `common.Main` at all.
+
+:::{tip} NFR Scorecard
+For the `SlidingWindow` refactoring:
+
+- **Testability — Strong.** A recording observer lets tests compare the emitted windows without using the console.
+- **Reliability — Conditional.** Immutable snapshots protect observers from later queue mutations, but types alone do not enforce the queue invariant or emission order.
+- **Maintainability — Strong.** The observer interface separates the window policy from its output, and the type checker checks implementations against that interface.
+- **Constant-space scalability — Strong for window state.** The fixed-capacity queue stays bounded; a recording observer deliberately retains output and has a different space bound.
+:::
 
 ## Practice
 

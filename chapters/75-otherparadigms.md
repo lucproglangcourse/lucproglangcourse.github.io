@@ -16,6 +16,13 @@ In this chapter, we survey six additional paradigms that complement the core par
 | **Event-driven** | Which handler responds when this event occurs? |
 | **Constraint** | Which variable assignments satisfy all stated constraints? |
 
+:::{note} NFR Design Forces
+- **Testability:** Can we drive a graph, event handler, or constraint model with controlled inputs?
+- **Reliability:** Which dependencies, message shapes, or legal values can we state explicitly?
+- **Maintainability:** Which decisions become easier to change, and which move into the execution model?
+- **Constant-space scalability:** What accumulates behind a slow consumer or inside a growing search?
+:::
+
 ## Declarative Programming
 
 Declarative programming shifts the programmer's focus from *how* to compute a result step by step to *what* result is desired. The runtime or query engine—rather than explicit loops written by the programmer—chooses the execution strategy. Both functional ([](40-functional.md)) and logic ([](70-logic.md)) programming sit on the declarative side of the spectrum, alongside domain-specific languages for queries, markup, and document transformation.
@@ -218,6 +225,15 @@ solve(X, Y) :-
 ```
 
 Constraint solvers excel at scheduling, routing, and combinatorial optimization problems where imperative search code would be brittle, though debugging performance can require understanding how constraints propagate and which variable-labeling heuristic is used.
+
+:::{tip} NFR Scorecard
+Compare the examples rather than assigning one rating to every paradigm in the survey:
+
+- **Testability — Strong for isolated constraints.** Small models can be checked against known solutions; event-driven behavior also needs tests that control delivery order.
+- **Reliability — Conditional for streams.** Well-typed events do not guarantee timely delivery, and overload needs an explicit policy.
+- **Maintainability — Conditional for aspects.** Centralizing a cross-cutting policy helps edits but can make its points of application less visible.
+- **Constant-space scalability — Conditional for streams; challenging for search.** Bound buffering and in-flight work in a pipeline; a solver's retained state may grow with the model and search strategy.
+:::
 
 ## Practice
 

@@ -11,6 +11,13 @@ Arguably, this definition of the imperative paradigm may be closer to a definiti
 For pedagogical reasons, we will still discuss those capabilities the next chapter as part of the object-oriented paradigm.
 :::
 
+:::{note} NFR Design Forces
+- **Testability:** Can we check the window updates without driving the console?
+- **Reliability:** What does the type of a counter tell us, and what must we know about its range and update order?
+- **Maintainability:** Where would we change the window policy without changing input or output?
+- **Constant-space scalability:** What must remain in memory after each word is processed?
+:::
+
 ## Core elements
 
 The imperative paradigm is characterized by *commands that change a program's state*.
@@ -885,6 +892,15 @@ for word <- words do
 **Goal:** How can we test the sequence of windows without touching the console or retaining the whole input in production? The queue uses $O(n)$ space bounded by `capacity`, regardless of the number of words processed. The input reader holds one line at a time, so this is a bound on the window state, not on the size of an arbitrarily long line or word.
 
 In the [object-oriented refactoring](#making-command-line-applications-testable), we'll satisfy the same specification and window-state bound while separating the update logic from the console. In chapter [](40-functional.md), we'll complete the progression with a [functional implementation](#functional-sliding-window).
+
+:::{tip} NFR Scorecard
+For the imperative sliding-window CLI:
+
+- **Testability — Challenging.** Testing the integrated loop independently of console I/O requires a seam the example does not yet provide.
+- **Reliability — Conditional.** Types distinguish words from counts, but the loop must still enforce capacity and update the queue in the right order.
+- **Maintainability — Conditional.** The control flow is explicit; changes to window policy still touch code alongside I/O.
+- **Constant-space scalability — Strong for window state.** A fixed capacity bounds the number of retained words, not their byte size or the size of a buffered line.
+:::
 
 ## Practice
 
