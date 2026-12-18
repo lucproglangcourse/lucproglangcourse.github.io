@@ -82,22 +82,29 @@ requests](https://help.github.com/articles/using-pull-requests) with improvement
 ## Online Scala resources
 
 :::{note}
-The resources below vary in Scala version coverage. Resources marked [Scala 3] target current Scala; others may use Scala 2 syntax. For current Scala 3 documentation, start with the [official Scala 3 book](https://docs.scala-lang.org/scala3/book/) and [Scala 3 tour](https://docs.scala-lang.org/scala3/). [Scala 3]
+This course targets **Scala 3.9.0 LTS**. Start with the official Scala 3 documentation below; older Scala 2 resources are grouped separately at the end of this list because their syntax and tooling assumptions may differ.
 :::
 
-- [Scala Exercises by 47 Degrees (interactive tutorial, recommended)](https://www.scala-exercises.org)
-- [SIGCSE Scala workshop](http://scalaworkshop.com/html)
-- [The Neophyte's Guide to Scala](http://danielwestheide.com/scala/neophytes.html)
-- [Twitter Scala School](http://twitter.github.io/scala_school/) *(Scala 2; syntax may differ from Scala 3)*
-- [Scala resources from an Applied Text Analysis course](http://ata-s12.utcompling.com/links)
-- [Scala documentation site](http://docs.scala-lang.org)
-- [A Scala Tutorial for Java programmers](https://www.scala-lang.org/docu/files/ScalaTutorial.pdf) *(Scala 2, 2006; for current equivalents use the official Scala 3 tour)*
-- [Scala API documentation](https://www.scala-lang.org/api/current/#package)
-- [Scala style guide](https://docs.scala-lang.org/style)
-- [Scala Cookbook (recommended)](http://scalacookbook.com/)
+### Current Scala 3 resources
+
+- [Scala 3 Book](https://docs.scala-lang.org/scala3/book/) — primary introductory guide to Scala 3
+- [Scala 3 Documentation & Language Reference](https://docs.scala-lang.org/scala3/) — official guides, tour, and reference
+- [Scala 3 API Documentation](https://www.scala-lang.org/api/current/) — standard library Scaladoc
+- [Scala CLI Documentation](https://scala-cli.virtuslab.org/) — directives (`//> using`) and single-file workflows built into the unified `scala` command
+- [Scala Style Guide](https://docs.scala-lang.org/style/) — naming, formatting, and idiomatic style conventions
+- [MUnit Documentation](https://scalameta.org/munit/) — primary unit and property-based testing library used in the course
+- [SIGCSE Scala Workshop](https://scalaworkshop.cs.luc.edu/) — hands-on Scala exercises
+- [Scala Cookbook](https://scalacookbook.com/) — practical recipes for common tasks
+- [Cats Documentation](https://typelevel.org/cats/) and [Cats Cheat Sheet](https://typelevel.org/cats/cheatsheet.html) — typeclass abstractions (`Functor`, `Monoid`, `Monad`, etc.) for Scala (advanced)
 - [parboiled2 parser generator](https://github.com/sirthias/parboiled2)
-- [Cats documentation](https://typelevel.org/cats/) — typeclass abstractions (Functor, Monoid, Monad, etc.) for Scala (advanced)
-- [Cats Cheat Sheet](https://typelevel.org/cats/cheatsheet.html) — quick reference for Cats typeclasses and combinators (advanced)
+
+### Historical Scala 2 tutorials (syntax may differ from Scala 3)
+
+- [Scala Exercises by 47 Degrees](https://www.scala-exercises.org) *(largely Scala 2.13)*
+- [The Neophyte's Guide to Scala](https://danielwestheide.com/scala/neophytes.html) *(Scala 2)*
+- [Twitter Scala School](https://twitter.github.io/scala_school/) *(Scala 2)*
+- [A Scala Tutorial for Java programmers](https://www.scala-lang.org/docu/files/ScalaTutorial.pdf) *(Scala 2, 2006; prefer the official Scala 3 Book)*
+- [Scala resources from an Applied Text Analysis course](http://ata-s12.utcompling.com/links) *(Scala 2)*
 
 ## Resources on program representation and interpretation
 

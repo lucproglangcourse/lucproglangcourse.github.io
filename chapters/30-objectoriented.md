@@ -300,20 +300,25 @@ Unlike Java interfaces (prior to Java 8), Scala traits can have method implement
 The [Thin Cake idiom](http://www.warski.org/blog/2014/02/using-scala-traits-as-modules-or-the-thin-cake-pattern/) shows how traits can help us achieve our design goals.
 
 :::{note}
-**The diamond problem and Scala's linearisation**
+**The diamond problem and Scala's linearization**
 
-When a class mixes in multiple traits that define the same method, the question arises: which implementation is used? This is the classical *diamond problem* of multiple inheritance. Scala resolves it through *C3 linearisation*: traits are ordered from right to left in the `extends`/`with` clause, with the class itself last. The first definition found in this order wins.
+When a class mixes in multiple traits that define the same method, the question arises: which implementation is used? This is the classical *diamond problem* of multiple inheritance. Scala resolves it through *C3 linearization*: traits are ordered from right to left in the `extends` clause, with the class itself last. The first definition found in this order wins.
 
 ```scala
-trait A { def greet(): String = "Hello from A" }
-trait B extends A { override def greet() = "Hello from B" }
-trait C extends A { override def greet() = "Hello from C" }
+trait A:
+  def greet(): String = "Hello from A"
 
-class D extends A with B with C
+trait B extends A:
+  override def greet(): String = "Hello from B"
+
+trait C extends A:
+  override def greet(): String = "Hello from C"
+
+class D extends A, B, C
 println(D().greet())  // "Hello from C" — C is rightmost, wins
 ```
 
-For the full rules, see the [Scala 3 documentation on trait linearisation](https://docs.scala-lang.org/scala3/reference/other-new-features/trait-parameters.html).
+For the full rules, see the [Scala 3 documentation on trait parameters and linearization](https://docs.scala-lang.org/scala3/reference/other-new-features/trait-parameters.html).
 :::
 
 :::{note}

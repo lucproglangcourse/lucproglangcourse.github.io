@@ -109,12 +109,16 @@ Using partial functions with `collect`, `orElse`, and `andThen` gives a powerful
   - `(define y 5)` (by convention immutable)
 * - Recursion
   - `int fact(int n){ return n==0?1:n*fact(n-1); }`
-  - `def fact(n:Int):Int = if (n==0) 1 else n*fact(n-1)`
+  - `def fact(n: Int): Int = if n == 0 then 1 else n * fact(n - 1)`
   - `fact 0 = 1; fact n = n*fact(n-1)`
   - `(define (fact n) (if (= n 0) 1 (* n (fact (- n 1)))))`
 * - Pattern matching
   - Not built-in
-  - `x match { case 0 => 1; case n => n*fact(n-1) }`
+  - ```scala
+    x match
+      case 0 => 1
+      case n => n * fact(n - 1)
+    ```
   - `fact 0 = 1; fact n = n*fact (n-1)`
   - Not built-in (simulate with cond)
 * - Lazy evaluation
