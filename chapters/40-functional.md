@@ -49,7 +49,7 @@ Unlike a sequence of `if`-`else` checks, pattern matching is:
 - **Composable**: patterns can be nested.
 
 :::{note}
-**Partial functions and \`\`collect\`\`**
+**Partial functions and `collect`**
 
 A *partial function* of type `PartialFunction[A, B]` is a function that is only defined for *some* inputs of type `A`.
 In Scala, a `match` expression with fewer cases than possible inputs is, in effect, a partial function.
@@ -93,8 +93,11 @@ Using partial functions with `collect`, `orElse`, and `andThen` gives a powerful
   - Haskell
   - Scheme
 * - First-class function
-  - `Function<Integer,Integer> f = x -> x+1;`
-  - `val f = (x:Int) => x+1`
+  - ```java
+    IntUnaryOperator f =
+      x -> x + 1;
+    ```
+  - `val f = (x: Int) => x + 1`
   - `f x = x+1`
   - `(define f (lambda (x) (+ x 1)))`
 * - Higher-order function
@@ -127,8 +130,11 @@ Using partial functions with `collect`, `orElse`, and `andThen` gives a powerful
   - Default in Haskell
   - Not default; can simulate with thunks
 * - Closure
-  - `Function<Integer,Integer> f = (x) -> x + y;`
-  - `val f = (x:Int) => x + y`
+  - ```java
+    IntUnaryOperator f =
+      x -> x + y;
+    ```
+  - `val f = (x: Int) => x + y`
   - `f = \x -> x + y`
   - `(define f (lambda (x) (+ x y)))`
 ```
