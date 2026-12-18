@@ -135,7 +135,7 @@ These are useful additional sbt plugins; see the [sbt plugin documentation](http
 
 - Create a GitHub account if you don't already have one.
 - Get the [GitHub Student Developer Pack](https://education.github.com/pack/join) using your official `@luc.edu` address. This gives you access to GitHub Copilot (free for verified students), additional CI/CD minutes, and a range of third-party developer tools at no cost. See the [current benefit list](https://education.github.com/pack) for up-to-date details, as benefits change regularly.
-- Find and follow a few practitioners you respect. For example, I follow [these developers](https://github.com/klaeufer?tab=following). You'll probably recognize a number of them.
+- Find and follow a few practitioners you respect. For example, see [Konstantin Läufer's GitHub following list](https://github.com/klaeufer?tab=following). You'll probably recognize a number of them.
 - Review the [GitHub guide to contributing to open source](https://opensource.guide/how-to-contribute/) to understand the community-based development process.
 - For credit toward class participation, create some meaningful [GitHub issues](https://guides.github.com/features/issues) and/or [GitHub pull requests](https://help.github.com/articles/using-pull-requests) for one or more of our [course examples](https://github.com/lucproglangcourse). (Make sure to navigate to the original repos as these forks do not have their own issue trackers). These can be functional or nonfunctional enhancements, requests for clarification, etc.
 - To enhance your visibility in the professional community, start doing the same for some open-source projects you are interested in.
