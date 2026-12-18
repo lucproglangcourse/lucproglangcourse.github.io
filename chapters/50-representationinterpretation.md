@@ -147,37 +147,37 @@ We write *M* for the *memory store* (also called *state* or *store*), a map from
 
 We think of the state of the program (memory store), which we write $M$, as a map that associates identifiers with variable objects.
 
-We write $(e, M) \downarrow r$ to mean "expression $e$ evaluates to integer value $r$ in store $M$." The big-step evaluation rules are:
+We write $(e, M) \Downarrow r$ to mean "expression $e$ evaluates to integer value $r$ in store $M$." The big-step evaluation rules are:
 
 $$
-\text{(E-Const)}\quad (c, M) \downarrow c
+\text{(E-Const)}\quad (c, M) \Downarrow c
 \qquad\qquad
-\text{(E-Var)}\quad \frac{M(x) = v}{(x, M) \downarrow v.\text{get}}
+\text{(E-Var)}\quad \frac{M(x) = v}{(x, M) \Downarrow v.\text{get}}
 $$
 
 $$
-\text{(E-Plus)}\quad \frac{(e_1, M) \downarrow r_1 \qquad (e_2, M) \downarrow r_2}{(e_1 + e_2, M) \downarrow r_1 + r_2}
+\text{(E-Plus)}\quad \frac{(e_1, M) \Downarrow r_1 \qquad (e_2, M) \Downarrow r_2}{(e_1 + e_2, M) \Downarrow r_1 + r_2}
 \qquad\qquad
-\text{(E-Minus)}\quad \frac{(e_1, M) \downarrow r_1 \qquad (e_2, M) \downarrow r_2}{(e_1 - e_2, M) \downarrow r_1 - r_2}
+\text{(E-Minus)}\quad \frac{(e_1, M) \Downarrow r_1 \qquad (e_2, M) \Downarrow r_2}{(e_1 - e_2, M) \Downarrow r_1 - r_2}
 $$
 
-In contrast to expression evaluation, statement execution does not yield a value; its consequence is the resulting memory store $M'$. We write $(S, M) \downarrow M'$ to mean "executing statement $S$ in store $M$ terminates in store $M'$":
+In contrast to expression evaluation, statement execution does not yield a value; its consequence is the resulting memory store $M'$. We write $(S, M) \Downarrow M'$ to mean "executing statement $S$ in store $M$ terminates in store $M'$":
 
 $$
-\text{(S-Assign)}\quad \frac{(e, M) \downarrow r}{(x = e, M) \downarrow M'}
+\text{(S-Assign)}\quad \frac{(e, M) \Downarrow r}{(x = e, M) \Downarrow M'}
 \quad\text{where } M'(x).\text{get} = r \text{ and } M'(y) = M(y) \text{ for } y \neq x
 $$
 
 $$
-\text{(S-Seq)}\quad \frac{(S_1, M) \downarrow M' \qquad (S_2, M') \downarrow M''}{(S_1; S_2, M) \downarrow M''}
+\text{(S-Seq)}\quad \frac{(S_1, M) \Downarrow M' \qquad (S_2, M') \Downarrow M''}{(S_1; S_2, M) \Downarrow M''}
 $$
 
 $$
-\text{(S-While-False)}\quad \frac{(e, M) \downarrow 0}{(\text{while } (e)\; S, M) \downarrow M}
+\text{(S-While-False)}\quad \frac{(e, M) \Downarrow 0}{(\text{while } (e)\; S, M) \Downarrow M}
 $$
 
 $$
-\text{(S-While-True)}\quad \frac{(e, M) \downarrow r \quad (r \neq 0) \qquad (S, M) \downarrow M' \qquad (\text{while } (e)\; S, M') \downarrow M''}{(\text{while } (e)\; S, M) \downarrow M''}
+\text{(S-While-True)}\quad \frac{(e, M) \Downarrow r \quad (r \neq 0) \qquad (S, M) \Downarrow M' \qquad (\text{while } (e)\; S, M') \Downarrow M''}{(\text{while } (e)\; S, M) \Downarrow M''}
 $$
 
 Note that the connection between the various statements is that they share a single store: in `x = 2; y = x + 1`, the second reference to `x` reflects the effect of the first assignment because both statements operate on the shared store $M$.
@@ -367,36 +367,36 @@ A **record** extends this model with a third capability:
 
 We now distinguish three big-step judgments over the memory store $M$:
 
-- **R-value evaluation:** $(e, M) \downarrow v$ — expression $e$ evaluates to R-value $v$ (an integer or record) in store $M$.
-- **L-value evaluation:** $(L, M) \downarrow_L \ell$ — L-value expression $L$ evaluates to mutable cell $\ell$ in store $M$.
-- **Statement execution:** $(S, M) \downarrow M'$ — executing statement $S$ in store $M$ terminates in store $M'$.
+- **R-value evaluation:** $(e, M) \Downarrow v$ — expression $e$ evaluates to R-value $v$ (an integer or record) in store $M$.
+- **L-value evaluation:** $(L, M) \downarrow \ell$ — L-value expression $L$ evaluates to mutable cell $\ell$ in store $M$.
+- **Statement execution:** $(S, M) \Downarrow M'$ — executing statement $S$ in store $M$ terminates in store $M'$.
 
 **Evaluating L-values:** A variable evaluates to its cell in $M$; a field selection $e.f$ evaluates $e$ to a record $r$ and looks up field $f$:
 
 $$
-\text{(L-Var)}\quad \frac{M(x) = \ell}{(x, M) \downarrow_L \ell}
+\text{(L-Var)}\quad \frac{M(x) = \ell}{(x, M) \downarrow \ell}
 \qquad\qquad
-\text{(L-Field)}\quad \frac{(e, M) \downarrow r \qquad r.\text{lookup}(f) = \ell}{(e.f, M) \downarrow_L \ell}
+\text{(L-Field)}\quad \frac{(e, M) \Downarrow r \qquad r.\text{lookup}(f) = \ell}{(e.f, M) \downarrow \ell}
 $$
 
 **Evaluating R-values:** Constants evaluate to themselves; reading an L-value evaluates it to cell $\ell$ and calls $\ell.\text{get}$; arithmetic operates on integer R-values:
 
 $$
-\text{(R-Const)}\quad (c, M) \downarrow c
+\text{(R-Const)}\quad (c, M) \Downarrow c
 \qquad\qquad
-\text{(R-LVal)}\quad \frac{(L, M) \downarrow_L \ell}{(L, M) \downarrow \ell.\text{get}}
+\text{(R-LVal)}\quad \frac{(L, M) \downarrow \ell}{(L, M) \Downarrow \ell.\text{get}}
 $$
 
 $$
-\text{(R-Plus)}\quad \frac{(e_1, M) \downarrow v_1 \qquad (e_2, M) \downarrow v_2}{(e_1 + e_2, M) \downarrow v_1 + v_2}
+\text{(R-Plus)}\quad \frac{(e_1, M) \Downarrow v_1 \qquad (e_2, M) \Downarrow v_2}{(e_1 + e_2, M) \Downarrow v_1 + v_2}
 \qquad\qquad
-\text{(R-Minus)}\quad \frac{(e_1, M) \downarrow v_1 \qquad (e_2, M) \downarrow v_2}{(e_1 - e_2, M) \downarrow v_1 - v_2}
+\text{(R-Minus)}\quad \frac{(e_1, M) \Downarrow v_1 \qquad (e_2, M) \Downarrow v_2}{(e_1 - e_2, M) \Downarrow v_1 - v_2}
 $$
 
 **Executing statements:** Assignment evaluates the left-hand side $L$ to cell $\ell$ and the right-hand side $e$ to R-value $v$, then updates $\ell.\text{set}(v)$. Sequence and `while` rules remain identical to Section 7.4:
 
 $$
-\text{(S-Assign-LVal)}\quad \frac{(L, M) \downarrow_L \ell \qquad (e, M) \downarrow v}{(L = e, M) \downarrow M'}
+\text{(S-Assign-LVal)}\quad \frac{(L, M) \downarrow \ell \qquad (e, M) \Downarrow v}{(L = e, M) \Downarrow M'}
 \quad\text{where } M'(\ell) = v \text{ and } M'(y) = M(y) \text{ for } y \neq \ell
 $$
 
