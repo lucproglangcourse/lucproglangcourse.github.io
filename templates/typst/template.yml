@@ -47,10 +47,6 @@ options:
   - id: cover_doi
     type: string
     description: Publication DOI printed on the title page
-  - id: bibliography_file
-    type: file
-    required: true
-    description: Local bibliography including sources cited only in the preface
   - id: kind
     type: string
     description: The "kind" of the content, e.g. "Original Research" - shown as the title of the margin content on the first page
