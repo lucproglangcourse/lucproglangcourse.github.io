@@ -70,7 +70,11 @@ The following figure by Kazman relates unit operations (high-level generalizatio
 *Kazman et al.*: unit operations and the quality factors they improve.
 :::
 
-As we will see throughout the course, programming language features directly support or hinder the satisfaction of NFRs. Static type systems improve reliability by catching errors at compile time. Immutability and pure functions improve testability by eliminating hidden state. Built-in concurrency primitives improve scalability. The language design chapters will repeatedly refer back to these requirements as motivation for language features.
+**Static and dynamic qualities.** Maintainability concerns the structure of the program; latency, throughput, and peak memory concern its behavior under a workload. Some qualities span both perspectives: reliability is about what happens in execution, but a compiler can rule out some execution failures before the program runs. Conversely, a load test measures a dynamic property for the workloads tested; it does not prove a bound for all inputs. Whether a property concerns execution is a different question from when or how we check it.
+
+Language features help us meet NFRs without guaranteeing them outright. A type checker can reject incompatible arguments before execution and help us find callers affected by an interface change. A runtime bounds check prevents an invalid memory access by rejecting the operation; it does not make the index correct. A return type such as `Either` can make expected failures explicit, but callers still need a recovery policy. Keeping I/O out of a pure transformation makes it easier to test; it does not make the transformation correct or cheap to run.
+
+Chapters 4–10 return to four design forces: **testability**, **reliability**, **maintainability**, and **constant-space scalability**. The last asks whether the amount of *live working storage* stays bounded as input grows, stating what is held fixed (for example, window capacity) and what is counted (for example, buffered input or retained output). Each chapter asks what its techniques guarantee, what they merely make easier, and what evidence we still need. Chapter [](50-representationinterpretation.md) takes up the distinction between type checks, memory safety, and runtime resource bounds.
 
 ## Overview of a lightweight development process
 
@@ -182,6 +186,8 @@ When consulting any popularity or performance index, ask: *What is the data sour
 2. **Apply SOLID to a smell.** Identify a concrete code smell (such as a god class or duplicated conditional logic) from a past project and explain which SOLID principle it violates and what refactoring addresses it without changing observable behavior.
 3. **Evaluate a language index.** Pick one programming language popularity index (such as PYPL or TIOBE), inspect its published methodology, and list two biases that could skew its ranking for a systems or data-engineering team.
 4. **Compare paradigm fits.** Choose a small problem—such as validating configuration files or scheduling tasks—and sketch how an imperative, object-oriented, and functional approach would each organize state and control.
+
+5. **Separate a requirement from its evidence.** Choose a dynamic NFR for a command-line application. Identify a language feature or static analysis that could help satisfy it. What does that mechanism establish, and what would you still need to test, measure, or prove?
 
 ## Where we go next
 
