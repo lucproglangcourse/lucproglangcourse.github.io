@@ -12,6 +12,7 @@ This is the official course syllabus for the most recent section(s) of this cour
 ```{include} syllabi/2026FallAndBeyond.md
 ```
 
+(detailed-course-outline)=
 ## Detailed Course Outline
 
 ```{include} detailedoutline.md

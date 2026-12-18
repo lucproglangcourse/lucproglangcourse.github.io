@@ -45,12 +45,11 @@ The presentation covers three main arguments: the promise of statically typed fu
 
 ## Course outline
 
-Here is a more detailed course outline (subject to revision).
+We begin with software engineering context and AI-assisted programming, then study the imperative, object-oriented, and functional paradigms. Along the way, we examine how language features and design choices affect correctness, testability, and resource consumption.
 
-The course begins with context and background (software engineering practices, language paradigms), then surveys the major paradigms in depth: imperative, object-oriented, functional, logic, and concurrent. We then "look under the hood" at program representation and interpretation. A final chapter surveys additional paradigms (reactive, dataflow, AOP) before concluding with cross-cutting principles.
+We then look under the hood at program representation and interpretation before exploring concurrent, logic, and other programming paradigms.
 
-```{include} detailedoutline.md
-```
+The [detailed weekly outline](#detailed-course-outline) is in the Course Syllabus appendix.
 
 ## Bloom's taxonomy
 
