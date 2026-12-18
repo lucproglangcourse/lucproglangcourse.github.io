@@ -14,7 +14,7 @@ numbering:
 
 This open textbook introduces programming language paradigms, program representation and interpretation, and concurrent programming as practical tools for software engineers. You'll trace how the same problem evolves across imperative, object-oriented, functional, and concurrent designs, look under the hood at operational semantics and type systems, and practice using AI assistants critically against explicit specifications and external oracles.
 
-The book grew out of [COMP 371/471: Programming Languages](https://catalog.luc.edu/course-descriptions/comp/) in the [Department of Computer Science](https://www.luc.edu/cs/) at [Loyola University Chicago](https://www.luc.edu/). It is written for advanced undergraduate and graduate students, practicing software engineers, and independent learners with a background in imperative and object-oriented programming.
+The book grew out of [COMP 371/471: Programming Languages](https://catalog.luc.edu/search/?search=comp+371) in the [Department of Computer Science](https://www.luc.edu/cs/) at [Loyola University Chicago](https://www.luc.edu/). It is written for advanced undergraduate and graduate students, practicing software engineers, and independent learners with a background in imperative and object-oriented programming.
 
 ```{tip}
 **Working Draft.** This open textbook is continuously updated. Contributions, corrections, and suggestions are *highly welcome!*
@@ -81,7 +81,7 @@ Releases
 
 This book combines original writing and programming with strategic use of AI assistants via intentional prompting. AI assistance is not a verification step; examples are checked against compilers, build configurations, and tests so readers can reproduce the corresponding results.
 
-We may also share selected prompts and analyses, similar to related work on ChatGPT and systems programming: see <https://doi.org/10.6084/m9.figshare.22257274>. If you spot an error in the book or an example, please [open an issue](https://github.com/lucproglangcourse/lucproglangcourse.github.io/issues).
+We may also share selected prompts and analyses; see [related work on ChatGPT and systems programming](https://figshare.com/articles/preprint/Conversations_with_ChatGPT_about_C_Programming_An_Ongoing_Study/22257274). If you spot an error in the book or an example, please [open an issue](https://github.com/lucproglangcourse/lucproglangcourse.github.io/issues).
 
 ## Reusing these materials
 
