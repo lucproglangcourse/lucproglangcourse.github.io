@@ -17,7 +17,7 @@ This ebook already has a strong pedagogical spine—using Scala to trace a singl
 3. What Should Be Removed
 
 • Administrative Front-Matter Chapters: Fold Build Status, How to Contribute, and AI Disclosure into a standard Preface. Remove empty genindex / search stub pages from the PDF build.
-• Inline .. todo:: Admonitions & Appendix 3.16: Strip all purple Todo boxes (like "add suitable htop screenshot" and Trello links) from student-facing releases.
+• DONE Inline .. todo:: Admonitions & Appendix 3.16: Strip all purple Todo boxes (like "add suitable htop screenshot" and Trello links) from student-facing releases.
 • Redundant Course Outline: The weekly outline appears twice—once in 3.1.5 and verbatim again in the Syllabus (3.15.2). Keep it in one place.
 • Stale Java/Akka Baggage: Remove Java-only code listings where a Scala 3 version exists (or move Java comparisons strictly to the Examples Across Languages tables). Drop Akka Streams / RxScala references in favor of modern Scala 3 concurrency (Future, Ox/virtual threads, or Cats Effect/fs2).
 • Raw Whiteboard Photo (p. 96): Replace the low-contrast whiteboard photo of the type-system quadrants with a clean TikZ, Mermaid, or Graphviz diagram.
