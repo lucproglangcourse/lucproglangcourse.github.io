@@ -844,12 +844,37 @@ Recognizing the importance of *testability* as a static nonfunctional requiremen
 While we could use other command-line tools to set up automatic testing of the end-to-end functionality of our applications, we would also like to unit-test the logical functionality of our applications in isolation from input/output code.
 
 A key barrier to achieving this goal is the tangling (interweaving) of logical functionality and input/output in our code, i.e., there is a lack of separation of these two concerns.
-In this version of the sliding-word example, one loop reads words, updates the queue, and prints the current window. The window holds at most three words, oldest first:
+To see how different paradigms resolve this tension, we will carry a single *sliding-window* application across Chapters 4, 5, and 6.
+
+(sliding-window-specification)=
+### Shared sliding-window specification
+
+Keeping a single behavioral specification fixed across all three implementations gives us an *external oracle* against *requirement drift* (see [](15-ai.md)): we want to change the programming paradigm, not the problem being solved.
+
+For a positive window `capacity` (for example, `3`), the application consumes a sequence of whitespace-separated words and emits the updated window after each word. With input `asdf`, `qwer`, `oiui`, `zxcv`:
+
+| Incoming word | Expected window |
+|---|---|
+| `asdf` | `asdf` |
+| `qwer` | `asdf, qwer` |
+| `oiui` | `asdf, qwer, oiui` |
+| `zxcv` | `qwer, oiui, zxcv` |
+
+Every implementation must satisfy the same contract:
+
+- `capacity` must be positive (`capacity > 0`); invalid capacities are rejected consistently.
+- Each incoming word produces exactly one emitted window (so empty input produces no windows).
+- Each window contains at most `capacity` words in arrival order (oldest first), preserving duplicate words.
+- Previously emitted snapshots never change as later words arrive.
+- Production processing can handle an indefinite input stream using $O(n)$ space for window state (where $n$ is `capacity`)—that is, constant space with respect to the number of input words—without retaining the entire input or output history.
+
+In this imperative version of the sliding-word example, one loop reads words, updates a mutable queue, and prints the current window:
 
 ```scala
 val words = scala.io.Source.stdin.getLines()
   .flatMap(_.split("\\s+")).filter(_.nonEmpty)
 val capacity = 3
+require(capacity > 0, "window capacity must be positive")
 val window = scala.collection.mutable.Queue.empty[String]
 
 for word <- words do
@@ -859,9 +884,9 @@ for word <- words do
   println(window.mkString(" "))
 ```
 
-**Goal:** How can we test the sequence of windows without touching the console or retaining the whole input in production? The queue uses space bounded by the window capacity, regardless of the number of words processed. The input reader holds one line at a time, so this is a bound on the window state, not on the size of an arbitrarily long line or word.
+**Goal:** How can we test the sequence of windows without touching the console or retaining the whole input in production? The queue uses $O(n)$ space bounded by `capacity`, regardless of the number of words processed. The input reader holds one line at a time, so this is a bound on the window state, not on the size of an arbitrarily long line or word.
 
-In the [object-oriented refactoring](#making-command-line-applications-testable), we'll keep the behavior and the bound on window state but separate the update logic from the console.
+In the [object-oriented refactoring](#making-command-line-applications-testable), we'll satisfy the same specification and window-state bound while separating the update logic from the console. In chapter [](40-functional.md), we'll complete the progression with a [functional implementation](#functional-sliding-window).
 
 ## Summary and further reading
 

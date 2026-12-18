@@ -431,6 +431,139 @@ for n <- nums do
 
 `scanLeft` is useful whenever you need a *history* of accumulated values, such as computing a running balance, cumulative word counts, or prefix sums for range queries.
 
+(functional-sliding-window)=
+### Case study: the sliding window in a functional style
+
+Let us now complete our three-paradigm progression by revisiting the [shared sliding-window specification](#sliding-window-specification) from chapter [](20-imperative.md) and its [object-oriented refactoring](#making-command-line-applications-testable) from chapter [](30-objectoriented.md). Keeping the exact same behavioral contract as an external oracle ensures that we are comparing paradigms rather than quietly changing the problem (*requirement drift* from chapter [](15-ai.md)).
+
+#### Represent the window as an immutable value and define a pure transition
+
+Instead of mutating a `Queue` in place, we represent the window as an immutable `Vector[String]` and define a pure state-transition function that computes the next window from the previous window and the incoming word:
+
+```scala
+/** Advances the window by one word, keeping at most capacity words. */
+def nextWindow(capacity: Int)(
+  window: Vector[String],
+  word: String
+): Vector[String] =
+  require(capacity > 0, "window capacity must be positive")
+  (window :+ word).takeRight(capacity)
+```
+
+Because `Vector` is immutable, every returned window is automatically a stable snapshot: subsequent transitions cannot alter an earlier window.
+
+#### Why `foldLeft` is not enough
+
+A natural first attempt is to fold `nextWindow` across the input words starting from an empty window:
+
+```scala
+val sample = List("asdf", "qwer", "oiui", "zxcv")
+val finalWindow = sample.foldLeft(Vector.empty[String])(nextWindow(3))
+// Vector("qwer", "oiui", "zxcv")
+```
+
+This compiles and computes the right *final* state, yet it **fails our specification**. The contract requires one emitted window for every incoming word, not just the last window at the end of the stream. Accepting `foldLeft` here would be a textbook case of requirement drift.
+
+#### Produce intermediate windows with `scanLeft`
+
+Because we need every intermediate state, we replace `foldLeft` with `scanLeft`:
+
+```scala
+val withSeed = sample.scanLeft(Vector.empty[String])(nextWindow(3))
+// List(
+//   Vector(),
+//   Vector("asdf"),
+//   Vector("asdf", "qwer"),
+//   Vector("asdf", "qwer", "oiui"),
+//   Vector("qwer", "oiui", "zxcv")
+// )
+```
+
+Notice one subtle detail: `scanLeft` always emits its initial accumulator (`Vector()`) before processing any input word. On an empty input, `scanLeft` would still emit `List(Vector())`, violating our requirement that each incoming word yields exactly one output. Dropping that single seed element restores exact compliance:
+
+```scala
+val windows = sample.scanLeft(Vector.empty[String])(nextWindow(3)).drop(1)
+```
+
+#### Stream incrementally with `Iterator`
+
+Running `scanLeft` on a strict `List` materializes a new `List` containing *all* windows at once. For an unbounded stream of $m$ words, that would consume $O(m \cdot n)$ space (where $n$ is `capacity`) and violate our scalability requirement.
+
+Switching the input and output type to `Iterator` keeps the exact same declarative pipeline while evaluating lazily—producing one window on demand as each word is consumed:
+
+```scala
+/** Lazily maps words to sliding windows of at most capacity words. */
+def slidingWindows(
+  capacity: Int,
+  words: Iterator[String]
+): Iterator[Vector[String]] =
+  require(capacity > 0, "window capacity must be positive")
+  words
+    .scanLeft(Vector.empty[String])(nextWindow(capacity))
+    .drop(1) // Omit the initial empty seed so empty input yields no windows.
+```
+
+Because `Iterator.scanLeft` and `Iterator.drop(1)` are lazy with respect to `words`, no input word is read until the caller pulls from the returned iterator.
+
+#### Push console I/O to the boundary and simplify testing
+
+Console I/O now sits cleanly at the outer edge of the program:
+
+```scala
+val words = scala.io.Source.stdin.getLines()
+  .flatMap(_.split("\\s+")).filter(_.nonEmpty)
+
+slidingWindows(3, words).foreach(window => println(window.mkString(" ")))
+```
+
+Testing no longer needs an `OutputObserver` trait or a mutable recording buffer. We simply pass a finite iterator in and compare the resulting values:
+
+```scala
+val observed = slidingWindows(3, Iterator("asdf", "qwer", "oiui", "zxcv")).toVector
+assert(observed == Vector(
+  Vector("asdf"),
+  Vector("asdf", "qwer"),
+  Vector("asdf", "qwer", "oiui"),
+  Vector("qwer", "oiui", "zxcv")
+))
+```
+
+#### Immutability and scalability
+
+Producing a new immutable `Vector` on every word can sound incompatible with constant-space streaming, so it is worth separating several distinct concepts:
+
+- **Creating** a new value does not by itself force the program to **retain** previous values.
+- Persistent immutable collections like `Vector` use **structural sharing** so derived values reuse untouched internal nodes.
+- **Materializing** an entire history (as `List.scanLeft` or `.toVector` in a test does) retains every emitted window in memory.
+- **Consuming** an `Iterator` incrementally (as `foreach(println)` does) drops references to older windows immediately so the garbage collector can reclaim them.
+
+| Implementation | Retained window state | Retains output history? |
+|---|---|---|
+| Imperative queue | $O(n)$ | No |
+| OO queue with console observer | $O(n)$ | No |
+| OO queue with recording observer | $O(n)$, plus recorded snapshots | Yes |
+| Functional scan over a strict collection | $O(n)$, plus accumulated results | Yes |
+| Functional scan over an iterator | $O(n)$, assuming incremental consumption | No |
+
+Here $n$ is the window capacity. For any fixed capacity, retained window state is $O(1)$ with respect to the number of input words—provided the consumer processes the iterator incrementally rather than materializing it.
+
+Retained space is still distinct from *allocation rate* and *CPU cost*. Even with bounded live memory, constructing a new `Vector` per word allocates more short-lived objects than mutating a ring buffer in place. Functional composition improves modularity, snapshot safety, and testability, while an in-place mutable structure can still win on raw allocation overhead in tight inner loops.
+
+#### Comparing the three designs
+
+| Dimension | Imperative | Object-oriented | Functional |
+|---|---|---|---|
+| State | Explicit mutable variables | Encapsulated mutable state | Immutable values |
+| Progression | Loop | Method invocation | State transition |
+| Output | Direct side effect | Injected observer | Produced values |
+| Testing | Console or integration test | Recording observer | Input/output comparison |
+| Separation of concerns | Limited | Explicit abstractions | Function composition |
+| Primary abstraction | Command | Object | Function |
+
+> Functional programming does not eliminate state. It changes how we represent, transform, and reason about state.
+
+Representing computation as explicit transitions over immutable values is also the bridge to our next chapters: we will formalize state transitions directly in operational semantics ([](50-representationinterpretation.md)) and rely on immutable values to avoid shared-state hazards in concurrent programs ([](60-concurrency.md)).
+
 ### Reification: making concepts first-class values
 
 :::{note}

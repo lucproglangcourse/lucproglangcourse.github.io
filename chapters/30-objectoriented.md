@@ -107,7 +107,7 @@ many mainstream languages, often blended with imperative and functional features
 (making-command-line-applications-testable)=
 ## Making command-line applications testable
 
-The sliding-word script in chapter [](20-imperative.md) reads from the console, mutates a queue, and prints after each update. We can keep the same loop and move the decisions about where words come from and where windows go to the caller. An output observer is a port: it says what the processor can ask for without saying how the request is fulfilled.
+The sliding-word script in chapter [](20-imperative.md) satisfies the [shared sliding-window specification](#sliding-window-specification), but it reads from the console, mutates a queue, and prints after each update in one tangled loop. We can keep the same loop and move the decisions about where words come from and where windows go to the caller. An output observer is a port: it says what the processor can ask for without saying how the request is fulfilled.
 
 ```scala
 /** Receives stable snapshots of the current window, oldest word first. */
@@ -402,7 +402,9 @@ This arrangement means we can swap in a different implementation—or a test dou
 
 The object-oriented paradigm extends the imperative model by organizing code around objects — bundles of state and behavior — that communicate through method invocation (message passing). Encapsulation, inheritance, and polymorphism enable the definition of reusable domain models and frameworks, and are the building blocks of many widely used languages and ecosystems.
 
-Scala's combination of classes, traits, case classes, and higher-order capabilities makes it well suited for idiomatic OO design, including clean separation of interface from implementation, dependency injection via the Thin Cake pattern, and progressive refinement of abstractions. Design principles such as SOLID — and in particular the Dependency Inversion Principle — guide the construction of maintainable, modular systems. The endpoint of this chapter, reached by applying these principles, prepares the ground for the functional paradigm ([](40-functional.md)), where abstraction is taken further through higher-order functions and algebraic data types.
+Scala's combination of classes, traits, case classes, and higher-order capabilities makes it well suited for idiomatic OO design, including clean separation of interface from implementation, dependency injection via the Thin Cake pattern, and progressive refinement of abstractions. Design principles such as SOLID — and in particular the Dependency Inversion Principle — guide the construction of maintainable, modular systems.
+
+Look back at our testable `SlidingWindow` design from earlier in this chapter: we successfully separated the processing logic from its input and output mechanisms, yet the implementation still relies on mutable queue state and testing still requires an observer that records successive results. Could we instead express the computation directly as a transformation from a sequence of input words to a sequence of output windows? That question leads into the functional paradigm ([](40-functional.md)), where we revisit the [sliding-window case study](#functional-sliding-window) using immutable state transitions, higher-order functions, and algebraic data types.
 
 Further reading:
 
