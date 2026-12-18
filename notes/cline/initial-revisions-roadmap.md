@@ -1,4 +1,4 @@
-This ebook has a strong pedagogical spine: it uses Scala to connect programming paradigms to engineering trade-offs and gives students a framework for AI-assisted programming. The MyST/Typst migration fixed the book structure, and the sliding-window running example now spans the imperative, object-oriented, and functional chapters. The remaining priorities include modernizing Scala tooling and references, improving the semantics and concurrency chapters, and unifying the narrative voice.
+This ebook has a strong pedagogical spine: it uses Scala 3.9.0 LTS to connect programming paradigms to engineering trade-offs and gives students a framework for AI-assisted programming. The MyST/Typst migration fixed the book structure, the sliding-window running example spans the imperative, object-oriented, and functional chapters, and the Scala tooling and resource appendices are aligned with Scala 3.9.0 LTS. The remaining priorities include improving the semantics and concurrency chapters and running a dedicated external-link audit.
 
 1. What Works
 
@@ -12,7 +12,7 @@ This ebook has a strong pedagogical spine: it uses Scala to connect programming 
 • DONE PDF hierarchy: The MyST/Typst export has an unnumbered Preface, followed by Overview as Chapter 1 and the remaining chapters at the top level.
 • Inconsistent chapter depth: Chapters 3 (AI), 4 (Imperative), and 6 (Functional) read like textbook chapters. Chapters 8 (Concurrent) and 10 (Other Paradigms) still rely more heavily on lists and need worked examples.
 • DONE Language transition in Chapters 4–6: Keep short Python and Java bridges and explicit semantic contrasts, but teach the sliding-window refactoring and the imperative-to-functional comparisons in Scala 3. The later SOS treatment is separate.
-• Legacy tooling and external links: Audit Travis CI, Akka references, and version-specific REPL output. The Typst PDF includes hyperlink annotations, including for the former “concise reference” example. Checking that destinations still resolve and improving link text for print readers are separate tasks.
+• DONE Legacy tooling alignment (external-link audit pending): Replaced Travis CI, removed the Scala 3.2.0 REPL banner and obsolete scoverage caveat, aligned Chapters 4–6 and the software/resources appendices on Scala 3.9.0 LTS (unified `scala` CLI, `sbt` slash syntax, MUnit, current `mainargs`/`slf4j-simple`). The Typst PDF includes hyperlink annotations, including for the former “concise reference” example. Repo-wide external destination checks and Akka/RxScala concurrency updates remain separate tasks.
 
 3. What Should Be Removed
 

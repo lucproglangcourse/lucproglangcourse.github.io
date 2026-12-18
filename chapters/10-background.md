@@ -104,9 +104,9 @@ A successful development process usually comprises these minimal elements:
 
 - [continuous integration](https://www.martinfowler.com/articles/continuousIntegration.html)
 
-The [process tree](https://github.com/lucproglangcourse/processtree-scala) example illustrates continuous integration using various hosted services:
+The [process tree](https://github.com/lucproglangcourse/processtree-scala) example illustrates continuous integration and automated quality checks using hosted services such as:
 
-- [Travis CI](https://travis-ci.org/LoyolaChicagoCode/processtree-scala): continuous integration
+- [GitHub Actions](https://docs.github.com/en/actions): continuous integration and automated test runs on every push and pull request
 - [Codecov](https://codecov.io/gh/LoyolaChicagoCode/processtree-scala): test coverage
 - [Codacy](https://www.codacy.com/app/laufer/processtree-scala): automated code review
 
