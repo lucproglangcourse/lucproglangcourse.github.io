@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this textbook, please cite the archived edition below."
+title: "Programming Language Paradigms in Scala 3: Designing Reliable, Testable, and Scalable Systems"
+authors:
+  - family-names: Läufer
+    given-names: Konstantin
+    affiliation: Loyola University Chicago
+    orcid: https://orcid.org/0000-0002-7548-0876
+doi: 10.6084/m9.figshare.35388376
+url: https://lucproglangcourse.github.io/
+repository-code: https://github.com/lucproglangcourse/lucproglangcourse.github.io
+preferred-citation:
+  type: book
+  title: "Programming Language Paradigms in Scala 3: Designing Reliable, Testable, and Scalable Systems"
+  authors:
+    - family-names: Läufer
+      given-names: Konstantin
+      affiliation: Loyola University Chicago
+      orcid: https://orcid.org/0000-0002-7548-0876
+  edition: Spring 2027
+  publisher:
+    name: Figshare
+  year: 2026
+  month: 12
+  doi: 10.6084/m9.figshare.35388376
+  url: https://figshare.com/articles/book/Programming_Language_Paradigms_in_Scala_3_Designing_Reliable_Testable_and_Scalable_Systems/35388376
