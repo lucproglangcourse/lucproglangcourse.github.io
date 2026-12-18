@@ -5,22 +5,33 @@ To this end, we need to talk about the toolchain required to do so, as well as t
 
 ## Programming language toolchains
 
-We will start with an overview of the phases of programming language [compilation](https://en.wikipedia.org/wiki/Compiler)/[interpretation](<https://en.wikipedia.org/wiki/Interpreter_(computing)>) toolchain:
+Turning human-readable source text into executing behavior requires a pipeline of transformations—either a [compiler](https://en.wikipedia.org/wiki/Compiler) (translating ahead of time to machine code or bytecode) or an [interpreter](<https://en.wikipedia.org/wiki/Interpreter_(computing)>) (evaluating the structured representation directly). The **abstract syntax tree (AST)** serves as the clean architectural boundary between the *front end* (understanding source syntax) and the *back end* (analyzing, optimizing, and executing the program):
 
-- source code (string stored in file)
-- *lexical analysis*
-- sequence of tokens
-- *syntax analysis (parsing)*
-- abstract syntax tree \<- interface between front end and back end
-- *static checks*
-- *optimization*
-- transformed abstract syntax tree
-- *code generation*
-- machine code or byte code
-- *execution* on physical hardware, virtual hardware, or virtual machine
-- alternative: *direct interpretation of abstract syntax trees*
+```text
+  source text
+       |
+       v
+  [ Lexer ] ----------> token stream
+                             |
+                             v
+  [ Parser ] ---------> Abstract Syntax Tree (AST)  <-- front/back boundary
+                             |
+               +-------------+-------------+
+               |                           |
+               v                           v
+      [ Direct Interpreter ]      [ Static Checks ]
+                                           |
+                                           v
+                                  [ Optimizer ] ---> transformed AST
+                                           |
+                                           v
+                                  [ Code Generator ] ---> machine / bytecode
+                                           |
+                                           v
+                                  [ Execution (CPU / VM) ]
+```
 
-Reference: [Mogensen](http://hjemmesider.diku.dk/~torbenm/Basics/)
+For a systematic textbook treatment of each stage, see Torben Mogensen's [Introduction to Compiler Design](http://hjemmesider.diku.dk/~torbenm/Basics/).
 
 ### Cross-compilation
 
@@ -55,61 +66,31 @@ The following example shows cross-compilation of a small C program on a developm
 
 ## Compiler front-end concepts and techniques
 
-In this section, we will discuss the key front-end stages, lexical analysis and syntax analysis, and related concepts and techniques.
+The compiler front end transforms raw character streams into structured abstract syntax trees in two cooperating stages: *lexical analysis* and *syntax analysis*.
 
 ### Lexical analysis
 
-- regular expressions, NFA, DFA (Mogensen ch. 2)
-- [regular expressions](https://learning.oreilly.com/library/view/an-introduction-to/9781492082569)
-- [regular expressions in Java](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html)
+A *lexer* (or scanner) groups raw characters into meaningful *tokens* (identifiers, integer literals, keywords, operators) while discarding whitespace and comments. Token patterns are formally specified with *regular expressions* and compiled into finite automata—first a nondeterministic finite automaton (NFA) and then a deterministic finite automaton (DFA) for linear-time scanning (see Mogensen, ch. 2; [An Introduction to Regular Expressions](https://learning.oreilly.com/library/view/an-introduction-to/9781492082569); and the JVM [`java.util.regex.Pattern` API](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html), which Scala's `.r` string helper builds on).
 
 ### Syntax analysis
 
-- context-free grammars, EBNF, parsing (Mogensen ch. 3)
-- [parser generator](https://en.wikipedia.org/wiki/Compiler-compiler)
-- [JavaCC](https://javacc.github.io/javacc/)
-- [scala-bison](https://github.com/djspiewak/scala-bison)
+A *parser* checks whether the token stream obeys the language's *context-free grammar* (typically written in BNF or Extended BNF) and constructs the corresponding AST (Mogensen, ch. 3). Historically, teams have often generated parsers from external grammar files using [parser generators](https://en.wikipedia.org/wiki/Compiler-compiler) such as ANTLR, [JavaCC](https://javacc.github.io/javacc/), or [scala-bison](https://github.com/djspiewak/scala-bison).
 
 ### Alternative front-end approaches
 
-- [parser combinators](https://en.wikipedia.org/wiki/Parser_combinator)
+In functional and multiparadigm languages like Scala, parsers can also be written directly inside the host language as composable libraries—avoiding a separate code-generation step:
 
-- Scala parser combinators
-
-  - [Horstmann ch. 20](https://learning.oreilly.com/library/view/scala-for-the/9780134540627/ch20.html)
-  - [Odersky et al. ch. 33](https://learning.oreilly.com/library/view/programming-in-scala/9780981531687/combinator-parsing.html)
-  - [API documentation](https://scala.github.io/scala-parser-combinators/api/latest/)
-  - [Getting-started guide](https://github.com/scala/scala-parser-combinators/blob/main/docs/Getting_Started.md)
-  - [simple expression combinator parser example](https://github.com/lucproglangcourse/expressions-scala/blob/master/src/main/scala/CombinatorParser.scala)
-
-- [parsing expression grammars](https://en.wikipedia.org/wiki/Parsing_expression_grammar)
-
-- [From EBNF to PEG](http://ceur-ws.org/Vol-928/0324.pdf)
-
-- Parboiled 2 PEG library
-
-  - [parboiled2 documentation](https://github.com/sirthias/parboiled2)
-  - [parboiled2 JSON parser example](https://github.com/sirthias/parboiled2/blob/master/examples/src/main/scala/org/parboiled2/examples/JsonParser.scala)
+- **[Parser combinators](https://en.wikipedia.org/wiki/Parser_combinator):** Small parsers for tokens and expressions are combined using higher-order functions (sequencing, alternation, repetition). For Scala's library, see the [Scala Parser Combinators getting-started guide](https://github.com/scala/scala-parser-combinators/blob/main/docs/Getting_Started.md), its [API documentation](https://scala.github.io/scala-parser-combinators/api/latest/), [Horstmann ch. 20](https://learning.oreilly.com/library/view/scala-for-the/9780134540627/ch20.html), [Odersky et al. ch. 33](https://learning.oreilly.com/library/view/programming-in-scala/9780981531687/combinator-parsing.html), and our companion [simple expression combinator parser](https://github.com/lucproglangcourse/expressions-scala/blob/master/src/main/scala/CombinatorParser.scala).
+- **[Parsing expression grammars (PEGs)](https://en.wikipedia.org/wiki/Parsing_expression_grammar):** PEGs replace ambiguous unordered choice with prioritized ordered choice, eliminating shift/reduce ambiguity (see [From EBNF to PEG](http://ceur-ws.org/Vol-928/0324.pdf)). In Scala, [parboiled2](https://github.com/sirthias/parboiled2) compiles PEG rules written in Scala into fast parsers (see its [JSON parser example](https://github.com/sirthias/parboiled2/blob/master/examples/src/main/scala/org/parboiled2/examples/JsonParser.scala)).
 
 ## Programming language semantics
 
-Semantics, a formalization of the *meaning* of programs in a particular language, includes *static* and *dynamic* semantics.
+Syntax tells us which programs are well-formed; *semantics* formalizes what those programs *mean*. Semantics is divided into two complementary layers:
 
-- [static semantics](https://en.wikipedia.org/wiki/Programming_language#Semantics) (compile-time)
+- **[Static semantics](https://en.wikipedia.org/wiki/Programming_language#Semantics) (compile-time):** Rules checked before execution, including *type checking* (ensuring operations receive compatible operands) and *dataflow/control-flow analysis* (detecting uninitialized variables, unreachable code, or null-safety violations).
+- **[Dynamic semantics](https://en.wikipedia.org/wiki/Semantics_of_programming_languages) (run-time):** Rules describing what happens when a program runs. Three classical frameworks exist: *operational semantics* (defining execution via state transitions—the approach behind our interpreters), *denotational semantics* (mapping programs to mathematical functions), and *axiomatic semantics* (specifying pre- and postconditions via Hoare logic).
 
-  - flow analysis
-  - typing
-
-- [dynamic semantics](https://en.wikipedia.org/wiki/Semantics_of_programming_languages) (run-time)
-
-  - denotational
-  - operational, e.g. our interpreters
-  - axiomatic
-
-The Interpreter pattern is related to the discussion of dynamic semantics.
-
-- <http://c2.com/cgi/wiki?InterpreterPattern>
-- <https://en.wikipedia.org/wiki/Interpreter_pattern>
+In object-oriented design, implementing dynamic semantics directly over an AST corresponds to the [Interpreter pattern](https://en.wikipedia.org/wiki/Interpreter_pattern) (see also the [C2 wiki discussion](http://c2.com/cgi/wiki?InterpreterPattern)).
 
 ## Case study: a simple imperative language
 
@@ -161,38 +142,45 @@ We first formalize the intuitive execution semantics of the toy language. The po
 We write *M* for the *memory store* (also called *state* or *store*), a map from identifiers to variable objects. We use this term consistently throughout the chapter.
 :::
 
-- `v.get` returns the current value of the variable (written `v.get()` in the rule slides below)
-- `v.set(i: Int)` changes the current value of the variable to `i` (written `v.set(r)` in the rule slides)
+- `v.get` returns the current value of the variable
+- `v.set(i: Int)` changes the current value of the variable to `i`
 
-We think of the state of the program (memory store), which we write `M`, as a map that associates identifiers with variable objects.
+We think of the state of the program (memory store), which we write $M$, as a map that associates identifiers with variable objects.
 
-The rules for evaluating expressions are quite simple.
+We write $(e, M) \downarrow r$ to mean "expression $e$ evaluates to integer value $r$ in store $M$." The big-step evaluation rules are:
 
-- Evaluating constant `c`. Every constant evaluates to itself.
-- Evaluating a variable whose name is `x`: Retrieve the variable object (say `v`) associated with `x` from the memory store `M`, by using `M(x)`. The required result is computed by invoking `v.get()`.
-- Evaluating `e1 + e2`: Evaluate `e1` first, say to yield value `r1`. Evaluate `e2` next, say to yield value `r2`. The required result is the numeric value `r1 + r2`.
-- Evaluating `e1 - e2`: Evaluate `e1` first, say to yield value `r1`. Evaluate `e2` next, say to yield value `r2`. The required result is the numeric value `r1 - r2`.
+$$
+\text{(E-Const)}\quad (c, M) \downarrow c
+\qquad\qquad
+\text{(E-Var)}\quad \frac{M(x) = v}{(x, M) \downarrow v.\text{get}}
+$$
 
-The evaluation rules are written out precisely in the following picture.
+$$
+\text{(E-Plus)}\quad \frac{(e_1, M) \downarrow r_1 \qquad (e_2, M) \downarrow r_2}{(e_1 + e_2, M) \downarrow r_1 + r_2}
+\qquad\qquad
+\text{(E-Minus)}\quad \frac{(e_1, M) \downarrow r_1 \qquad (e_2, M) \downarrow r_2}{(e_1 - e_2, M) \downarrow r_1 - r_2}
+$$
 
-```{image} images/evaluation.png
-```
+In contrast to expression evaluation, statement execution does not yield a value; its consequence is the resulting memory store $M'$. We write $(S, M) \downarrow M'$ to mean "executing statement $S$ in store $M$ terminates in store $M'$":
 
-The rules for executing statements is as follows. In contrast to expression evaluation, statement execution does not yield a result. The primary consequence of executing a statement is the side effect on the store, ie. changes in the values of variables.
+$$
+\text{(S-Assign)}\quad \frac{(e, M) \downarrow r}{(x = e, M) \downarrow M'}
+\quad\text{where } M'(x).\text{get} = r \text{ and } M'(y) = M(y) \text{ for } y \neq x
+$$
 
-- Executing an assignment statement: Consider the assignment statement `x = e`. Here `e` is an expression. The steps are as follows: First, evaluate the expression `e` to yield a result, say `r`. Next, retrieve the variable object (say `v`) associated with `x` from the memory store `M`, by using `M(x)`. Perform `v.set(r)` to change the value of the variable object.
-- Executing a sequence of statements `S1; S2`: Execute `S1` first. When that terminates, execute `S2`.
-- Executing `while (e) do S`: Evaluate the condition `e` to yield a result `r`. If `r` is zero, the execution terminates. Otherwise, execute `S` and repeat the process.
+$$
+\text{(S-Seq)}\quad \frac{(S_1, M) \downarrow M' \qquad (S_2, M') \downarrow M''}{(S_1; S_2, M) \downarrow M''}
+$$
 
-The execution rules are given in the following pictures:
+$$
+\text{(S-While-False)}\quad \frac{(e, M) \downarrow 0}{(\text{while } (e)\; S, M) \downarrow M}
+$$
 
-```{image} images/execution1.png
-```
+$$
+\text{(S-While-True)}\quad \frac{(e, M) \downarrow r \quad (r \neq 0) \qquad (S, M) \downarrow M' \qquad (\text{while } (e)\; S, M') \downarrow M''}{(\text{while } (e)\; S, M) \downarrow M''}
+$$
 
-```{image} images/execution2.png
-```
-
-Note that the connection between the various statements is that they share a single store, ie. in the sequence of statements `x = 2; y = x + 1`, the second reference to `x` reflects the effect of the first assignment because of the (shared) store between the two assignment statements.
+Note that the connection between the various statements is that they share a single store: in `x = 2; y = x + 1`, the second reference to `x` reflects the effect of the first assignment because both statements operate on the shared store $M$.
 
 ### The interpreter program
 
@@ -256,7 +244,7 @@ exec(program, store)
 assert(store("x").get == 2 && store("y").get == 3)
 ```
 
-Notice how each `case` in `eval` and `exec` corresponds directly to one inference rule in the slides above. As in chapter [](40-functional.md), we could also formulate a purely functional store (`Map[String, Int]`) where `exec` returns an updated `Store` rather than mutating `Cell` instances in place.
+Notice how each `case` in `eval` and `exec` corresponds directly to one inference rule above. As in chapter [](40-functional.md), we could also formulate a purely functional store (`Map[String, Int]`) where `exec` returns an updated `Store` rather than mutating `Cell` instances in place.
 
 The full project implementation is available in the [misc-scala imperative interpreter](https://github.com/lucproglangcourse/misc-scala/tree/master/src/main/scala/imperative) repository.
 A companion version based on F-algebras with explicit runtime error handling is available in [simpleimperative-algebraic-scala](https://github.com/lucproglangcourse/simpleimperative-algebraic-scala).
@@ -312,19 +300,19 @@ In the C language, such things are known as structs. In familiar object-oriented
 - records are objects
 - fields are public member variables
 
-The record type definitions in the previous example would look as follows in Java, and the rest of program would look the same:
+The record type definitions in the previous example correspond to mutable classes in Scala 3:
 
-```
-class StudentCourseRecord {
-    public int firstExamScore;
-    public int secondExamScore;
-    public int totalScore;
-}
+```scala
+class StudentCourseRecord(
+  var firstExamScore: Int = 0,
+  var secondExamScore: Int = 0,
+  var totalScore: Int = 0
+)
 
-class StudentSemRecord {
-    public StudentCourseRecord course1;
-    public StudentCourseRecord course2;
-}
+class StudentSemRecord(
+  var course1: StudentCourseRecord | Null = null,
+  var course2: StudentCourseRecord | Null = null
+)
 ```
 
 Formally, we proceed via the following BNF grammars. To simplify life for us, we will ignore type information. In this BNF grammar, we are a little bit more careful to separate L(eft) values and R(ight) values. L-values are those that can appear on the left hand side of an assignment statement, and R-values are those that appear on the right hand side of an assignment.
@@ -370,52 +358,156 @@ We first formalize the intuitive execution semantics of the toy language. As bef
 
 Recall that we viewed variables as objects with two capabilities:
 
-- `get` returns the current value of the variable
-- `set(x: Int)` changes the current value of the variable to `x`
+- `get` returns the current R-value of the variable
+- `set(v: Value)` changes the current value of the variable to `v`
 
-Records are thought of in a similar light.
+A **record** extends this model with a third capability:
 
-```{image} images/records1.png
-```
+- `lookup(f: String)` returns the L-value (mutable cell) of field `f`
 
-As before, we think of the state of the program, which we write S, as a map that associates identifiers with variable objects. Furthermore, as before, we distinguish evaluation and execution. In evaluation, there are two subcases, evaluating to an L-value and evaluating to an R-value.
+We now distinguish three big-step judgments over the memory store $M$:
 
-```{image} images/records2.png
-```
+- **R-value evaluation:** $(e, M) \downarrow v$ — expression $e$ evaluates to R-value $v$ (an integer or record) in store $M$.
+- **L-value evaluation:** $(L, M) \downarrow_L \ell$ — L-value expression $L$ evaluates to mutable cell $\ell$ in store $M$.
+- **Statement execution:** $(S, M) \downarrow M'$ — executing statement $S$ in store $M$ terminates in store $M'$.
 
-There are two ways of having L-values. One is via variables and the second is via field selection.
+**Evaluating L-values:** A variable evaluates to its cell in $M$; a field selection $e.f$ evaluates $e$ to a record $r$ and looks up field $f$:
 
-- The L-value associated with a variable name is the associated variable object.
-- The L-value associated with a selection e.f is obtained by first evaluating the expression e to an R-value, say r. Next, lookup on the record r with field name f is used to get the desired L-value.
+$$
+\text{(L-Var)}\quad \frac{M(x) = \ell}{(x, M) \downarrow_L \ell}
+\qquad\qquad
+\text{(L-Field)}\quad \frac{(e, M) \downarrow r \qquad r.\text{lookup}(f) = \ell}{(e.f, M) \downarrow_L \ell}
+$$
 
-These evaluation rules are written out precisely in the following picture.
+**Evaluating R-values:** Constants evaluate to themselves; reading an L-value evaluates it to cell $\ell$ and calls $\ell.\text{get}$; arithmetic operates on integer R-values:
 
-```{image} images/records3.png
-```
+$$
+\text{(R-Const)}\quad (c, M) \downarrow c
+\qquad\qquad
+\text{(R-LVal)}\quad \frac{(L, M) \downarrow_L \ell}{(L, M) \downarrow \ell.\text{get}}
+$$
 
-Our earlier rules for evaluating R-values are presented again below.
+$$
+\text{(R-Plus)}\quad \frac{(e_1, M) \downarrow v_1 \qquad (e_2, M) \downarrow v_2}{(e_1 + e_2, M) \downarrow v_1 + v_2}
+\qquad\qquad
+\text{(R-Minus)}\quad \frac{(e_1, M) \downarrow v_1 \qquad (e_2, M) \downarrow v_2}{(e_1 - e_2, M) \downarrow v_1 - v_2}
+$$
 
-- Evaluating an L-value. In our setup, every L-value (say l) is a variable object that is obtained from the store M. Execute l.get() to compute the return value. This rule subsumes the earlier case for variables.
-- Evaluating e1 + e2: Evaluate e1 first, say to yield value v1. Evaluate e2 next, say to yield value v2. The required result is v1 + v2.
-- Evaluating e1 - e2: Evaluate e1 first, say to yield value v1. Evaluate e2 next, say to yield value v2. The required result is v1 - v2.
-- Evaluating constant c. Every constant evaluates to itself.
+**Executing statements:** Assignment evaluates the left-hand side $L$ to cell $\ell$ and the right-hand side $e$ to R-value $v$, then updates $\ell.\text{set}(v)$. Sequence and `while` rules remain identical to Section 7.4:
 
-```{image} images/records4.png
-```
-
-The rules for executing statements are as follows. They are similar to the ones seen before. The primary consequence of executing a statement still is the side effect on the store, ie. changes in the values of variables.
-
-- Executing an assignment statement L = e. Here L is an L-valued expression and e is an R-valued expression. The steps are as follows. First, evaluate the expression L to yield an L-value, say l. Next, evaluate the expression e to yield an R-value, say v. Next, use l.set(v) to change the value of the variable object.
-- Executing a sequence of statements "S1; S2" and a "while" loop are as before.
-
-The execution rules are given in the following pictures:
-
-```{image} images/records5.png
-```
+$$
+\text{(S-Assign-LVal)}\quad \frac{(L, M) \downarrow_L \ell \qquad (e, M) \downarrow v}{(L = e, M) \downarrow M'}
+\quad\text{where } M'(\ell) = v \text{ and } M'(y) = M(y) \text{ for } y \neq \ell
+$$
 
 ### Implementation
 
-The complete source code for the simple imperative language with records is available in the [misc-scala records interpreter](https://github.com/lucproglangcourse/misc-scala/tree/master/src/main/scala/records) repository.
+The Scala 3.9.0 LTS interpreter below implements `evalL`, `evalR`, and `exec` directly from the rules above:
+
+```scala
+object RecordsInterpreter:
+  /** Runtime values: integers or records mapping field names to mutable cells. */
+  enum Value derives CanEqual:
+    case IntVal(n: Int)
+    case RecVal(fields: Map[String, Cell])
+
+  /** Mutable cell holding a runtime value; provides L-value identity. */
+  final class Cell(private var value: Value):
+    def get: Value = value
+    def set(next: Value): Unit = value = next
+
+  type Store = Map[String, Cell]
+
+  /** L-value expressions that evaluate to a mutable Cell. */
+  enum LVal:
+    case Var(name: String)
+    case Field(target: Expr, field: String)
+
+  /** R-value expressions that evaluate to a runtime Value. */
+  enum Expr:
+    case NewRecord(fields: List[String])
+    case Read(lval: LVal)
+    case Const(n: Int)
+    case Plus(left: Expr, right: Expr)
+    case Minus(left: Expr, right: Expr)
+
+  /** Statements that update cells in the shared store. */
+  enum Stmt:
+    case Assign(target: LVal, expr: Expr)
+    case Seq(first: Stmt, second: Stmt)
+    case While(guard: Expr, body: Stmt)
+
+  /** Evaluates an L-value expression to its mutable cell (L-Var, L-Field). */
+  def evalL(lval: LVal, store: Store): Cell = lval match
+    case LVal.Var(x) => store(x)
+    case LVal.Field(e, f) =>
+      evalR(e, store) match
+        case Value.RecVal(fields) => fields(f)
+        case Value.IntVal(n)      => sys.error(s"Expected record for .$f, found $n")
+
+  /** Evaluates an R-value expression to a Value (R-Const, R-LVal, R-Plus, R-Minus). */
+  def evalR(expr: Expr, store: Store): Value = expr match
+    case Expr.NewRecord(fs) =>
+      Value.RecVal(fs.map(f => f -> Cell(Value.IntVal(0))).toMap)
+    case Expr.Read(lv) => evalL(lv, store).get
+    case Expr.Const(c) => Value.IntVal(c)
+    case Expr.Plus(e1, e2) =>
+      (evalR(e1, store), evalR(e2, store)) match
+        case (Value.IntVal(a), Value.IntVal(b)) => Value.IntVal(a + b)
+        case _                                  => sys.error("Expected Int operands for +")
+    case Expr.Minus(e1, e2) =>
+      (evalR(e1, store), evalR(e2, store)) match
+        case (Value.IntVal(a), Value.IntVal(b)) => Value.IntVal(a - b)
+        case _                                  => sys.error("Expected Int operands for -")
+
+  /** Executes a statement against the shared store (S-Assign-LVal, S-Seq, S-While). */
+  def exec(stmt: Stmt, store: Store): Unit = stmt match
+    case Stmt.Assign(lv, e) =>
+      val cell = evalL(lv, store)
+      val v = evalR(e, store)
+      cell.set(v)
+    case Stmt.Seq(s1, s2) =>
+      exec(s1, store)
+      exec(s2, store)
+    case Stmt.While(e, body) =>
+      evalR(e, store) match
+        case Value.IntVal(0) => ()
+        case Value.IntVal(_) =>
+          exec(body, store)
+          exec(stmt, store)
+        case Value.RecVal(_) => sys.error("Expected Int guard in while")
+```
+
+Tracing the `StudentSemRecord` aliasing assignment `r.course2 = r.course1` makes reference semantics concrete—updating `r.course1.firstExamScore` is immediately visible through `r.course2`:
+
+```scala
+import RecordsInterpreter.*
+import LVal.*, Expr.*, Stmt.*
+
+val store: Store = Map("r" -> Cell(Value.IntVal(0)))
+val courseFields = List("firstExamScore", "secondExamScore", "totalScore")
+val semFields = List("course1", "course2")
+
+val program = Seq(
+  Assign(Var("r"), NewRecord(semFields)),
+  Seq(
+    Assign(Field(Read(Var("r")), "course1"), NewRecord(courseFields)),
+    Seq(
+      Assign(Field(Read(Field(Read(Var("r")), "course1")), "firstExamScore"), Const(25)),
+      Seq(
+        Assign(Field(Read(Var("r")), "course2"), Read(Field(Read(Var("r")), "course1"))),
+        Assign(Field(Read(Field(Read(Var("r")), "course1")), "firstExamScore"), Const(30))
+      )
+    )
+  )
+)
+
+exec(program, store)
+val aliased = evalR(Read(Field(Read(Field(Read(Var("r")), "course2")), "firstExamScore")), store)
+assert(aliased == Value.IntVal(30))
+```
+
+The complete project implementation for the simple imperative language with records is available in the [misc-scala records interpreter](https://github.com/lucproglangcourse/misc-scala/tree/master/src/main/scala/records) repository.
 
 ## Type systems
 
