@@ -104,90 +104,60 @@ It allows modeling of real-world entities and systems through interacting object
 Despite paradigm shifts (functional, reactive, declarative), OOP remains dominant in
 many mainstream languages, often blended with imperative and functional features.
 
+(making-command-line-applications-testable)=
 ## Making command-line applications testable
 
-Marking the beginning of our transition to the object-oriented paradigm, we had to define a new abstractions (type)
-to make the [sliding queue application](https://github.com/lucproglangcourse/consoleapp-java) testable.
-In particular, we defined an `Observer` for decoupling the applications "business logic" from the decision whether to print recurring updates to the console (for production use) or to store them in a data structure (for testing).
+The sliding-word script in chapter [](20-imperative.md) reads from the console, mutates a queue, and prints after each update. We can keep the same loop and move the decisions about where words come from and where windows go to the caller. An output observer is a port: it says what the processor can ask for without saying how the request is fulfilled.
 
-```java
-interface OutputObserver extends Consumer<Queue<String>> {}
+```scala
+/** Receives stable snapshots of the current window, oldest word first. */
+trait OutputObserver:
+  /** Handles one snapshot after an input word has been processed. */
+  def accept(window: Vector[String]): Unit
+
+/** Processes each stream with a fresh queue of fixed positive capacity. */
+final class SlidingWindow(capacity: Int, output: OutputObserver):
+  require(capacity > 0, "window capacity must be positive")
+
+  /** Consumes the input once and emits exactly one snapshot per word. */
+  def process(words: Iterator[String]): Unit =
+    val window = scala.collection.mutable.Queue.empty[String]
+    for word <- words do
+      if window.size == capacity then
+        val _ = window.dequeue()
+      window.enqueue(word)
+      // A retained snapshot must not change when the queue is updated again.
+      output.accept(window.toVector)
 ```
 
-A [consumer](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html) (in Java) is an object with a single `accept` method that takes one argument and performs an action on it without returning a value:
+If you know Java, a `Consumer<List<String>>` also specifies a single `accept` operation. In Python, you could pass a callable and invoke it with a tuple snapshot. The design transfers: **the caller supplies what to do with each window**. In Scala a lambda can implement the trait because `accept` is its only abstract method.
 
-```java
-@FunctionalInterface
-public interface Consumer<T> {
-  void accept(T t); // performs an action on its argument; returns nothing
-}
+For the console, supply the same input and formatting as before:
+
+```scala
+val words = scala.io.Source.stdin.getLines()
+  .flatMap(_.split("\\s+")).filter(_.nonEmpty)
+val printWindow: OutputObserver = window => println(window.mkString(" "))
+new SlidingWindow(3, printWindow).process(words)
 ```
 
-Assuming that we have instance variables `input` of type `Iterator<String>` representing the input stream, `queue` of type `Queue<String>` representing the sliding queue, and output of type `OutputObserver` representing the output behavior, we can now factor the main logic of our application out to a `process` method without arguments.
+For the test, supply a finite iterator and a recording observer. Check the whole sequence, not just the final state: this catches both incorrect eviction and missing updates.
 
-```java
-public void process() {
-  input.forEachRemaining(word -> {
-    queue.add(word); // the oldest item automatically gets evicted
-    output.accept(queue); // send updated queue to output handler
-  });
-}
+```scala
+val recorded = scala.collection.mutable.ArrayBuffer.empty[Vector[String]]
+val recordWindow: OutputObserver = window =>
+  val _ = recorded += window
+
+new SlidingWindow(3, recordWindow).process(Iterator("asdf", "qwer", "oiui", "zxcv"))
+assert(recorded.toVector == Vector(
+  Vector("asdf"),
+  Vector("asdf", "qwer"),
+  Vector("asdf", "qwer", "oiui"),
+  Vector("qwer", "oiui", "zxcv")
+))
 ```
 
-By having factored the application's main logic out in this way, we can now invoke this logic in two different scenarios:
-
-- For production use as a main program, we pass a stream representing stdin and an observer instance whose `accept` method brings back the original behavior of printing the argument.
-
-  ```java
-  final OutputObserver outputToConsole =
-  value -> {
-    System.out.println(value);
-    // terminate on I/O error such as SIGPIPE
-    if (System.out.checkError()) {
-      System.exit(1);
-    }
-  };
-  ```
-
-- For testing, we pass a stream representing our hardcoded test data and an observer instance whose test method stores the argument in a data structure, which we can inspect to verify the correct sequence of output values.
-
-  ```java
-  private static class OutputToList implements OutputObserver {
-
-    final List<Queue<String>> result = new ArrayList<>();
-
-    @Override
-    public void accept(final Queue<String> value) {
-      final var snapshot = new LinkedList<>(value);
-      result.add(snapshot);
-    }
-  }
-  ```
-
-  A typical test would then look like this:
-
-  ```java
-  public void testSlidingWindowNonempty() {
-    final var sut = new SlidingQueue(3);
-    final var input = Stream.of("asdf", "qwer", "oiui", "zxcv");
-    final var outputToList = new OutputToList();
-    sut.process(input, outputToList);
-    final var result = outputToList.result;
-    assertEquals(4, result.size());
-    assertEquals(List.of("asdf"), result.get(0));
-    assertEquals(List.of("asdf", "qwer"), result.get(1));
-    assertEquals(List.of("asdf", "qwer", "oiui"), result.get(2));
-    assertEquals(List.of("qwer", "oiui", "zxcv"), result.get(3));
-  }
-  ```
-
-Let's take a moment to reflect by comparing the original straight-line, scripting-style version of the sliding queue application with this version.
-The original version was not as testable because of the interweaving of I/O with the application's logical functionality.
-The current version meets our functional requirements, i.e., behaves in the same interactive way as the original version, but additionally meets our nonfunctional testability and scalability requirements.
-This sounds great, but where is the catch?
-
-Basically, the price of reconciling these forces pulling us in different directions is a significantly more complex design involving custom object-oriented abstractions, such as the `OutputObserver`.
-The endpoint of this journey thereby marks our transition to the object-oriented paradigm.
+The processor still holds at most `capacity` words and hands off one snapshot at a time. Copying the window costs time and space proportional to its size per update; the console observer doesn't retain those snapshots. The test deliberately does, so we can assert on them after processing. We paid for testability with one named abstraction and explicit dependencies, not by accumulating the entire stream in production.
 
 :::{note}
 The test shown above only checks whether the total output is correct after processing the entire input given.
@@ -254,9 +224,10 @@ In an object-oriented language, we commonly use a combination of design patterns
 - [VisitorExpressions.java](https://github.com/LoyolaChicagoCode/misc-java/blob/master/src/main/java/vexpressions/VisitorExpressions.java): the same expression hierarchy with the Visitor pattern, separating traversal (evaluation, printing) from the data structure itself.
 - [Tree.java](https://github.com/lucoodevcourse/misc-java/tree/master/src/main/java/treesearch/Tree.java): a generic binary tree with search, illustrating recursive structure and generic types in Java.
 
-## Object-oriented Scala as a "better Java"
+(object-oriented-scala-as-a-better-java)=
+## From familiar object-oriented languages to Scala
 
-Scala offers various improvements over Java, including:
+Some Scala features have close counterparts in Java or Python; others express familiar designs in a different way. Here are the Scala features we'll build on:
 
 - [unified types](https://docs.scala-lang.org/scala3/book/first-look-at-types.html)
 - [standalone higher-order functions (lambdas)](https://docs.scala-lang.org/scala3/book/taste-functions.html)
@@ -266,7 +237,7 @@ Scala offers various improvements over Java, including:
 - [traits](https://docs.scala-lang.org/scala3/book/domain-modeling-oop.html): generalization of interfaces and restricted form of abstract classes, can be combined/stacked
 - package structure decoupled from folder hierarchy
 - [null safety](https://docs.scala-lang.org/scala3/reference/other-new-features/explicit-nulls.html): ensuring at compile-time that an expression cannot be null
-- [multiversal equality](https://docs.scala-lang.org/scala3/book/ca-multiversal-equality.html): making sure apples are compared only with other apples
+- [multiversal equality](https://docs.scala-lang.org/scala3/book/ca-multiversal-equality.html): optionally checking at compile time which types can be compared for equality
 - [higher-kinded types](https://earldouglas.com/posts/higher-kinded.html) (advanced topic)
 
 :::{note}
@@ -285,7 +256,7 @@ These additions narrow the gap between Java and Scala, though Scala's trait syst
 
 We will study these features as we encounter them.
 
-The following examples illustrate the use of Scala as a "better Java" and the transition to some of the above-mentioned improvements:
+The following examples show how Scala expresses familiar object-oriented designs and where it offers different choices:
 
 - <https://github.com/lucproglangcourse/iterators-scala>
 - <https://github.com/lucproglangcourse/shapes-oo-scala>

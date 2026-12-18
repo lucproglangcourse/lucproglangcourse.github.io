@@ -223,24 +223,19 @@ This means `for` comprehensions work with *any* type that provides `flatMap`/`ma
 
 ### Examples
 
-We recall this example of looping over all items in a finite collection or iterator using mutable state:
+Recall the average-length example from chapter [](20-imperative.md). We keep the language and the nonempty input the same; what changes is how we express the accumulation.
 
-```java
-final Iterator<String> incoming = ...;
-var sum = 0;
-var count = 0;
+```scala
+val incoming = Iterator("hello", "world", "what", "up")
+var sum = 0
+var count = 0
 
-incoming.forEachRemaining(s -> {
-  sum += s.length();
-  count += 1;
-});
+for s <- incoming do
+  sum += s.length
+  count += 1
 
-final var result = (float) sum / count;
+val result = sum.toDouble / count // 4.0
 ```
-
-*What does this code compute?*
-
-Specifically, if `incoming` were `Iterator("hello", "world", "what", "up")`, the result would be `4.0`.
 
 Let's now explore the functional equivalent using an immutable *tuple* to hold the state instead of mutable variables.
 This function takes the old state `(sum, count)` and the next string, and returns the values for sum and count after processing the next string:
@@ -261,56 +256,44 @@ val step3 = step(step2, "what")   // (14, 3)
 val step4 = step(step3, "up")     // (16, 4)
 ```
 
-But this is not yet as general as our loop in the Java example above.
-To get to that level, we can use a *fold* to successively apply the `step` function to each string in the iterator, starting with the initial state `(0, 0)`:
+The four calls above are specific to this input. For an arbitrary nonempty input, a *fold* applies `step` for us. Each alternative below starts with a fresh `incoming` iterator:
 
 ```scala
-val (sum, count) = incoming.foldLeft(0, 0)(step)
-val result = sum.toFloat / count
+val (sum, count) = incoming.foldLeft((0, 0))(step)
+val result = sum.toDouble / count
 ```
 
 Without a separate definition of `step`, we can also use a *pattern-matching lambda* directly in the `foldLeft` call:
 
 ```scala
-val (sum, count) = incoming.foldLeft(0, 0):
+val (sum, count) = incoming.foldLeft((0, 0)):
   case ((sum, count), next) =>
     (sum + next.length, count + 1)
 ```
 
 As noted previously, you cannot "un-fuse" this loop equivalent, i.e., compute sum and count separately, because the iterator is stateful and you can iterate through it only once.
-On the other hand, if `incoming` is a collection (always finite) instead of an iterator (potentially unbounded), you can use `map` and `sum`, a specialized fold, for a terser equivalent:
+On the other hand, if `incoming` is a finite, reusable collection, you can use `map` and `sum`, a specialized fold, for a terser equivalent:
 
 ```scala
 val sum = incoming.map(s => s.length).sum
 val count = incoming.size
-val result = sum.toFloat / count
+val result = sum.toDouble / count
 ```
 
-This is equivalent to two consecutive loops, one for `map` and one for `sum`.
+On a strict collection, `map` builds an intermediate collection before `sum` traverses it. The fold avoids that intermediate collection.
 
 It is also common to have unbounded loops until a condition is met, e.g., reading lines from standard input until end-of-file (EOF):
 
-```java
-final var input = new Scanner(System.in);
-
-System.out.print("enter next expression: ");
-while (input.hasNextLine()) {
-  final var line = input.nextLine();
-  processExpr(line)
-  System.out.print("enter next expression: ");
-}
+```scala
+val lines = scala.io.Source.stdin.getLines()
+while lines.hasNext do
+  println(lines.next())
 ```
 
-In Scala, we can use an *immutable* equivalent using `Iterator` with `continually` and `takeWhile`:
+We can give the iteration to `foreach` instead. The iterator is still stateful and printing is still a side effect; the change is that the library handles the iteration:
 
 ```scala
-Iterator continually:
-  print("enter next expression: ")
-  StdIn.readLine()
-.takeWhile: line =>
-  line != null
-.foreach: line =>
-  processExpr(line)
+scala.io.Source.stdin.getLines().foreach(line => println(line))
 ```
 
 ### Other important operations on collections and iterators
@@ -492,48 +475,30 @@ Reification is a recurring theme as programming languages gain expressive power:
 
 ### Dealing with successive failures
 
-Trying successive choices until either one succeeds or there is none left and we have to give up.
-Nested `try`-`catch` statements are often used to achieve this:
-
-```java
-AuthorizeRequestStrategy authorizeRequest = null;
-try {
-  logger.debug("looking for access token");
-  ...
-  logger.debug("found access token");
-  authorizeRequest = (request) -> request.addHttpHeaders(authHeader);
-} catch (final FileNotFoundException ex) {
-  try {
-    logger.debug("looking for API key in environment");
-    final var apiKey = sys.env("API_KEY");
-    logger.debug("found API key");
-    authorizeRequest = (request) -> request.addQueryStringParameter("key", apiKey);
-  } catch (final NoSuchElementException ex) {
-    logger.debug("no authorization information found, exiting");
-    System.exit(401);
-  }
-}
-```
-
-Immutable equivalent using successive `Try` blocks, flat-chained using `orElse`:
+Suppose we have two strings for a numeric setting. Use the primary value if it parses, try the backup only if parsing the primary fails, and use `10` if neither parses. We can express that policy with nested exception handlers:
 
 ```scala
-val authorizeRequest = Try:
-   logger.debug("looking for access token in property file")
-   ...
-   logger.debug("found access token")
-   val authHeader = KeyAuthorization -> s"Bearer $accessToken"
-   (request: WSRequest) => request.addHttpHeaders(authHeader)
- .orElse
-  Try:
-   logger.debug("looking for API key in environment")
-   val apiKey = sys.env("API_KEY")
-   logger.debug("found API key")
-   (request: WSRequest) => request.addQueryStringParameters("key" -> apiKey)
- .getOrElse:
-   logger.debug("no authorization information found, exiting")
-   sys.exit(401)
+val primary = "unset"
+val backup = "15"
+
+val limit =
+  try primary.toInt
+  catch
+    case _: NumberFormatException =>
+      try backup.toInt
+      catch
+        case _: NumberFormatException => 10
 ```
+
+Or we can make each parsing attempt a value and compose the attempts with `orElse`. The second `Try` is evaluated only if the first fails:
+
+```scala
+import scala.util.Try
+
+val limit = Try(primary.toInt).orElse(Try(backup.toInt)).getOrElse(10)
+```
+
+Both versions produce `15`. Here we keep each `Try` narrowly scoped to parsing: it captures nonfatal exceptions more generally, not just `NumberFormatException`. If we only care whether the string is a valid integer, `primary.toIntOption.orElse(backup.toIntOption).getOrElse(10)` states that policy without exceptions in the example.
 
 The more familiar one becomes with the various predefined building blocks, the more quickly and productively one can put together at least an initial solution to a problem.
 Earlier versions of the [process tree](https://github.com/lucproglangcourse/processtree-scala) example illustrates this style, while later versions reflect greater emphasis on code quality, especially testability and avoidance of code duplication.

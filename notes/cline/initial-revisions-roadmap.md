@@ -1,4 +1,4 @@
-This ebook has a strong pedagogical spine: it uses Scala to connect programming paradigms to engineering trade-offs and gives students a framework for AI-assisted programming. The MyST/Typst migration fixed the book structure. The remaining priorities are to carry the running example through the functional chapter, prune legacy Java and Akka material, and unify the narrative voice.
+This ebook has a strong pedagogical spine: it uses Scala to connect programming paradigms to engineering trade-offs and gives students a framework for AI-assisted programming. The MyST/Typst migration fixed the book structure. The remaining priorities include carrying the sliding-window example through the functional chapter, updating legacy concurrency material, and unifying the narrative voice.
 
 1. What Works
 
@@ -11,7 +11,7 @@ This ebook has a strong pedagogical spine: it uses Scala to connect programming 
 
 • DONE PDF hierarchy: The MyST/Typst export has an unnumbered Preface, followed by Overview as Chapter 1 and the remaining chapters at the top level.
 • Inconsistent chapter depth: Chapters 3 (AI), 4 (Imperative), and 6 (Functional) read like textbook chapters. Chapters 8 (Concurrent) and 10 (Other Paradigms) still rely more heavily on lists and need worked examples.
-• Java and Scala in the main narrative: The sliding queue still uses Java, and the SOS discussion uses Java-style variable operations. Make Scala 3 the primary language for the running examples while preserving useful language comparisons.
+• DONE Language transition in Chapters 4–6: Keep short Python and Java bridges and explicit semantic contrasts, but teach the sliding-window refactoring and the imperative-to-functional comparisons in Scala 3. The later SOS treatment is separate.
 • Legacy tooling and external links: Audit Travis CI, Akka references, and version-specific REPL output. The Typst PDF includes hyperlink annotations, including for the former “concise reference” example. Checking that destinations still resolve and improving link text for print readers are separate tasks.
 
 3. What Should Be Removed
@@ -19,7 +19,7 @@ This ebook has a strong pedagogical spine: it uses Scala to connect programming 
 • DONE Administrative front matter: The PDF uses a single Preface with contributor guidance and AI disclosure; it has no standalone build-status, index, or search chapters.
 • DONE Inline TODO admonitions and TODO appendix: Removed from the course content; the work is tracked in GitHub issues #70–#74.
 • DONE Redundant course outline: Overview summarizes the chapter sequence and links to the sole detailed weekly outline in the Course Syllabus appendix.
-• Stale Java/Akka Baggage: Remove Java-only code listings where a Scala 3 version exists (or move Java comparisons strictly to the Examples Across Languages tables). Drop Akka Streams / RxScala references in favor of modern Scala 3 concurrency (Future, Ox/virtual threads, or Cats Effect/fs2).
+• Legacy concurrency material: Review Akka Streams and RxScala references separately. Keep Java or Python examples where the comparison teaches something; don't require either language to follow the Scala running examples.
 • Whiteboard photo in Chapter 7 (Program Representation and Interpretation): Replace the low-contrast photo in “Type systems” with an accessible diagram.
 
 4. What Should Be Added
