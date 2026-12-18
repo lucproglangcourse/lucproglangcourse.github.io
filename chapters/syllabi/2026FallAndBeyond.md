@@ -121,7 +121,7 @@
 
   Please note that in this class, software may be used to audio-record class lectures to provide equal access to students with disabilities. Students approved for this accommodation use recordings for their personal study only and recordings may not be shared with other people or used in any way against the faculty member, other lecturers, or students whose classroom comments are recorded as part of the class activity. Recordings are deleted at the end of the semester.
 
-  For more information about registering with the SAC or questions or concerns regarding the implementation of approved accommodations, please contact the SAC at 773-508-3700 or <mailto:SAC@luc.edu>. Students are also welcome to visit the SAC on the first floor of Sullivan Center, Suite 117, to share questions or concerns with one of our accessibility specialists.
+  For more information about registering with the SAC or questions or concerns regarding the implementation of approved accommodations, please contact the SAC at 773-508-3700 or [SAC@luc.edu](mailto:SAC@luc.edu). Students are also welcome to visit the SAC on the first floor of Sullivan Center, Suite 117, to share questions or concerns with one of our accessibility specialists.
 
   (Please see also [luc.edu/sac/faculty](https://luc.edu/sac/faculty).)
 
@@ -129,7 +129,7 @@
 
   As an instructor, I also have an obligation under Illinois law to report disclosures of or suspected instances of child abuse or neglect (<https://luc.edu/hr/legal-notices/mandatedreportingofchildabuseandneglect>).
 
-  The University maintains such reporting requirements to ensure that any student who experiences sexual/gender-based violence receives accurate information about available resources and support. Such reports **will not generate a report to law enforcement** (no student will ever be forced to file a report with the police). Additionally, the University's resources and supports are available to all students even if a student chooses that they do not want any other action taken. If you have any questions about this policy, you are encouraged to contact the OEC at <mailto:equity@luc.edu> or 773-508-7766.
+  The University maintains such reporting requirements to ensure that any student who experiences sexual/gender-based violence receives accurate information about available resources and support. Such reports **will not generate a report to law enforcement** (no student will ever be forced to file a report with the police). Additionally, the University's resources and supports are available to all students even if a student chooses that they do not want any other action taken. If you have any questions about this policy, you are encouraged to contact the OEC at [equity@luc.edu](mailto:equity@luc.edu) or 773-508-7766.
 
   If you ever wish to speak with a **confidential** resource regarding gender-based violence, I encourage you to call The Line at 773-494-3810. The Line is staffed by confidential advocates from 8:30am-5pm M-F and 24 hours on the weekend when school is in session. Advocates can provide support, talk through your options (medical, legal, LUC reporting, safety planning, etc.), and connect you with resources as needed -- without generating a report or record with the OEC. More information about The Line can be found at [luc.edu/wellness](https://luc.edu/wellness).
 

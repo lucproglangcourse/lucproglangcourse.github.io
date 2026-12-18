@@ -291,38 +291,35 @@ Two of the six possible schedules produce different final values:
 When analyzing race conditions, we might be tempted to enumerate the different possible interleavings.
 While it seems reasonable for this example, this quickly becomes impractical because of the combinatorial explosion for larger number of threads with more steps. (Please see the CDER chapter for more details.)
 
-To appreciate this combinatorial explosion, let’s count the possible interleavings for the case of $k$ threads with $n$ steps each. We recall the binomial coefficient $i$ choose $j$ defined as
+To appreciate this combinatorial explosion, let’s count the possible interleavings for the case of $k$ threads with $n$ steps each. We recall the binomial coefficient "$i$ choose $j$", written $C(i, j)$, defined as
 
 $$
-\binom{i}{j} = \frac{i!}{j!(i-j)!} \text{ for } 0 \leq j \leq i
+C(i, j) = \frac{i!}{j!(i-j)!} \quad \text{for } 0 \leq j \leq i
 $$
 
-In our case, there are $kn$ steps, of which the first thread chooses $n$; there are $\binom{kn}{n}$ possibilities for this.
+In our case, there are $kn$ steps, of which the first thread chooses $n$; there are $C(kn, n)$ possibilities for this.
 This leaves $(k-1)n$ steps, of which the second thread chooses $n$, and so on.
 At the end, there are $n$ steps left, which are the only choice for the last thread.
 The total number of choices is the product of choices for each thread:
 
 $$
-\binom{kn}{n} \binom{(k-1)n}{n} \dots \binom{2n}{n} \binom{n}{n} =
-\frac{(kn)!}{n!(kn-n)!} \frac{((k-1)n)!}{n!((k-1)n-n)!} \dots \frac{(2n)!}{n!(2n-n)!} \frac{(n)!}{n!(n-n)!}
+C(kn, n) \cdot C((k-1)n, n) \cdots C(2n, n) \cdot C(n, n) =
+\frac{(kn)!}{n!(kn-n)!} \cdot \frac{((k-1)n)!}{n!((k-1)n-n)!} \cdots \frac{(2n)!}{n!(2n-n)!} \cdot \frac{n!}{n!(n-n)!}
 $$
 
 Here the second factor in each denominator cancels out against the numerator of the next top-level factor and the second factor in the last denominator is $1$, leaving
 
 $$
-\frac{(kn)!}{{n!}^k}
+\frac{(kn)!}{(n!)^k}
 $$
 
-As the number of threads and/or their number of steps grow beyond two, the number interleavings gets very large.
+As the number of threads and/or their number of steps grow beyond two, the number of interleavings gets very large:
 
-$$
-\begin{matrix}
-n / k  & k = 2 & k = 3 & k = 4 \\
-n = 2 & 6  & 90 & 2520 \\
-n = 3 & 20 & 1680 & 369600 \\
-n = 4 & 70 & 34650 & 63063000
-\end{matrix}
-$$
+| Steps per thread ($n$) | $k = 2$ threads | $k = 3$ threads | $k = 4$ threads |
+|---|---|---|---|
+| $n = 2$ | 6 | 90 | 2,520 |
+| $n = 3$ | 20 | 1,680 | 369,600 |
+| $n = 4$ | 70 | 34,650 | 63,063,000 |
 
 Therefore, we cannot attempt to comprehend, let alone enumerate, all possible interleavings. Instead, we need to think in terms of constraints, e.g., f1 always happens before s1, and f2 always happens before s2.
 

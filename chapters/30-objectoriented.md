@@ -261,8 +261,8 @@ The following examples show how Scala expresses familiar object-oriented designs
 - <https://github.com/lucproglangcourse/iterators-scala>
 - <https://github.com/lucproglangcourse/shapes-oo-scala>
 - <https://github.com/lucproglangcourse/expressions-scala>
-- <https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/orgchart.sc>
-- <https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/orgchartGeneric.sc>
+- [orgchart.sc](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/orgchart.sc)
+- [orgchartGeneric.sc](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/orgchartGeneric.sc)
 
 ## Modularity and dependency injection
 
@@ -332,7 +332,7 @@ We will rely on the following examples for this section:
 - <https://github.com/lucproglangcourse/iterators-scala>
 
 First, to achieve testability, we can define the desired functionality, such as `common.IO`, as its own trait instead of a concrete class or part of some other trait such as `common.Main`.
-Such traits are *providers* of some functionality, while building blocks that use this functionality are *clients*, such as\`\`common.Main\`\` (on the production side) and `PrintSpec` (on the testing side).
+Such traits are *providers* of some functionality, while building blocks that use this functionality are *clients*, such as `common.Main` (on the production side) and `PrintSpec` (on the testing side).
 Specifically, in the process tree example, we use `PrintSpec` to test `common.IO` in isolation, independently of `common.Main`.
 
 To avoid code duplication in the presence of the design dimensions mentioned above, we can again leverage Scala traits as building blocks.

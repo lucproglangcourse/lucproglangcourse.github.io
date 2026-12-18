@@ -17,7 +17,7 @@ The imperative paradigm is characterized by *commands that change a program's st
 A program in this style specifies *how* to achieve a desired result, step by step,
 through a sequence of statements that manipulate named mutable state.
 
-This paradigm is closely tied to and naturally supported by the von Neumann machine architecture, where a processor fetches instructions and data from a memory, operates on the data, and writes the results back into memory. Computation is accomplished by making small incremental changes in the global memory. For more details, see also [this reference](https://unoapi.org/05-parallel/parallel.html#von-neumann-machines-and-their-limits).
+This paradigm is closely tied to and naturally supported by the von Neumann machine architecture, where a processor fetches instructions and data from a memory, operates on the data, and writes the results back into memory. Computation is accomplished by making small incremental changes in the global memory. For more details, see [von Neumann machines and their limits](https://unoapi.org/05-parallel/parallel.html#von-neumann-machines-and-their-limits).
 
 ### Named Mutable State
 
@@ -479,7 +479,7 @@ We can read the standard input as lines using this iterator:
 val lines = scala.io.Source.stdin.getLines()
 ```
 
-This gives you an iterator of strings with each item representing one line. When the iterator has no more items, you are done reading all the input. (See also this [concise reference](https://alvinalexander.com/scala/how-to-open-read-text-files-in-scala-cookbook-examples).)
+This gives you an iterator of strings with each item representing one line. When the iterator has no more items, you are done reading all the input. (See also [Alvin Alexander's Scala Cookbook guide to reading text files](https://alvinalexander.com/scala/how-to-open-read-text-files-in-scala-cookbook-examples).)
 
 ### The role of EOF (end of file)
 
@@ -607,7 +607,7 @@ In addition, the generated code can handle a `--help` option, which prints a UNI
 $ ./target/universal/stage/bin/myapp -- --help
 run
   -c --cloud-size <int>     size of the sliding word cloud
-  -l --min-length <int>     minimum word length to be considere
+  -l --min-length <int>     minimum word length to be considered
   -w --window-size <int>    size of the sliding FIFO queue
   -s --every-ksteps <int>   number of steps between word cloud updates
   -f --min-frequency <int>  minimum frequency for a word to be included in the cloud
@@ -622,7 +622,7 @@ $ ./target/universal/stage/bin/myapp -- -c 3 -l 2 -w 5
 ### Determining whether an app is running interactively
 
 In some cases, it's convenient to determine programmatically whether our command-line app is running interactively, i.e., reading from the console, or running in batch mode, where its standard input has been redirected from a file.
-For example, if our app running interactively, we might automatically want to prompt the user for console input.
+For example, if our app is running interactively, we might automatically want to prompt the user for console input.
 
 We can use this technique to determine whether stdin is coming from the console.
 
