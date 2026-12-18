@@ -219,16 +219,23 @@ solve(X, Y) :-
 
 Constraint solvers excel at scheduling, routing, and combinatorial optimization problems where imperative search code would be brittle, though debugging performance can require understanding how constraints propagate and which variable-labeling heuristic is used.
 
-## Summary and further reading
+## Practice
 
-Beyond the core paradigms covered in earlier chapters, declarative, reactive, aspect-oriented, dataflow, event-driven, and constraint programming offer specialized models tailored to particular problem structures. Declarative languages (SQL, HTML, XSLT) separate *what* from *how*, sharing philosophical roots with functional ([](40-functional.md)) and logic ([](70-logic.md)) programming. Reactive programming adds composable stream transformations to event-driven systems; dataflow schedules work by data availability; AOP modularizes cross-cutting concerns; and constraint programming strengthens logic programming with domain-specific solvers.
+1. **Contrast pull vs. push streams.** Compare our pull-based `Iterator.scanLeft` sliding window from chapter [](40-functional.md) with a push-based reactive stream. What happens in each model when the producer emits words ten times faster than the consumer can print them?
+2. **Replace an aspect with explicit composition.** Take the `LoggingAspect` example and rewrite the same cross-cutting logging behavior in Scala 3 using either a stackable trait (chapter [](30-objectoriented.md)) or a higher-order function wrapper (chapter [](40-functional.md)). Compare what becomes more explicit and what becomes more verbose.
+3. **Sketch a dataflow graph.** Draw an ASCII dataflow graph for computing `(a + b) * (c - d)` and identify which operations can fire in parallel as soon as their inputs arrive.
+4. **Add a constraint in `clpfd`.** Extend the SWI-Prolog `solve(X, Y)` example to three variables `X, Y, Z in 1..9` with `all_different([X, Y, Z])` and `X + Y + Z #= 15`. Explain how constraint propagation reduces the search space before `label/1` runs.
 
-In practice, modern applications routinely blend paradigms. A Scala 3 service, for instance, may combine OO domain modeling, functional data transformations, backpressured reactive streams, and structured concurrency—making paradigm literacy essential for choosing the right abstraction for each part of a system.
+## Where we go next
 
-Further reading:
+Beyond the core paradigms covered in earlier chapters, declarative, reactive, aspect-oriented, dataflow, event-driven, and constraint programming offer specialized models tailored to particular problem structures. Declarative languages (SQL, HTML, XSLT) separate *what* from *how*, sharing roots with functional ([](40-functional.md)) and logic ([](70-logic.md)) programming; reactive programming adds composable stream transformations to event-driven systems; dataflow schedules work by data availability; AOP modularizes cross-cutting concerns; and constraint programming strengthens logic programming with domain-specific solvers.
 
-- Martin Fowler, *Domain-Specific Languages* (Addison-Wesley, 2010) — comprehensive guide to internal and external DSL design and implementation.
-- Stephen Blackheath and Anthony Jones, *Functional Reactive Programming* (Manning, 2016) — approachable introduction to FRP concepts and their application.
-- [ReactiveX documentation](https://reactivex.io/) — reference for the Rx family of reactive programming libraries (RxJS, RxJava, and others).
-- [SWI-Prolog CLP(FD) documentation](https://www.swi-prolog.org/man/clpfd.html) — constraint logic programming over finite domains.
-- [FS2](https://fs2.io/), [Cats Effect](https://typelevel.org/cats-effect/), and [ZIO](https://zio.dev/) — functional, backpressured streaming and structured concurrency in Scala 3.
+In practice, modern applications routinely blend paradigms—combining OO domain modeling, functional data transformations, backpressured reactive streams, and structured concurrency. In chapter [](78-summary.md), we step back to synthesize all five course learning outcomes, compare paradigms side by side, and highlight cross-cutting themes across the entire book.
+
+## Further reading
+
+- **Martin Fowler, *Domain-Specific Languages* (Addison-Wesley, 2010).** Comprehensive guide to internal and external DSL design and implementation.
+- **Stephen Blackheath and Anthony Jones, *Functional Reactive Programming* (Manning, 2016).** Approachable introduction to FRP concepts and their application.
+- **[ReactiveX documentation](https://reactivex.io/).** Reference for the Rx family of reactive programming libraries (RxJS, RxJava, and others).
+- **[SWI-Prolog CLP(FD) documentation](https://www.swi-prolog.org/man/clpfd.html).** Constraint logic programming over finite domains.
+- **[FS2](https://fs2.io/), [Cats Effect](https://typelevel.org/cats-effect/), and [ZIO](https://zio.dev/).** Functional, backpressured streaming and structured concurrency in Scala 3.

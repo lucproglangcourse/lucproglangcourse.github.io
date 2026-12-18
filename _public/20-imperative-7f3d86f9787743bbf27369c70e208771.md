@@ -886,16 +886,23 @@ for word <- words do
 
 In the [object-oriented refactoring](#making-command-line-applications-testable), we'll satisfy the same specification and window-state bound while separating the update logic from the console. In chapter [](40-functional.md), we'll complete the progression with a [functional implementation](#functional-sliding-window).
 
-## Summary and further reading
+## Practice
 
-The imperative paradigm is the foundational model of computation, directly reflecting the von Neumann machine architecture. Its core ideas — named mutable state, sequencing, branching, iteration, and procedural abstraction — appear in virtually every programming language and provide the baseline against which other paradigms are defined.
+1. **Trace false carryover.** Compare `var`, type inference, and integer division (`/`) across Python, Java, and Scala 3.9.0 on a short running-average script. Identify one case where familiar syntax compiles or runs with a different meaning.
+2. **Run a single-file CLI script.** Create a standalone `.scala` file with `//> using scala 3.9.0` and `@main` that reads words from standard input and prints the word-frequency histogram sorted by descending count. Run it with `scala run`.
+3. **Check constant-space behavior.** Modify the imperative sliding-window script to take `capacity` as a command-line argument (rejecting nonpositive values) and test it on an input stream with empty lines, extra whitespace, and repeated words against the [shared sliding-window specification](#sliding-window-specification).
+4. **Diagnose a testability bottleneck.** Explain why you cannot unit-test the tangled imperative sliding-window loop in isolation without redirecting `System.in` and `System.out`, and list the minimal seams you would need to introduce.
 
-Working with built-in types and the Scala REPL or scripting tools offers a low-friction entry point into practical programming. As applications grow, concerns such as testability, constant-space complexity, and the separation of logic from I/O motivate the richer abstractions explored in the object-oriented ([](30-objectoriented.md)) and functional ([](40-functional.md)) chapters. The journey from a straight-line script to a testable, memory-efficient application already hints at these richer paradigms.
+## Where we go next
 
-Further reading:
+The imperative paradigm is the foundational model of computation, directly reflecting the von Neumann machine architecture. Its core ideas—named mutable state, sequencing, branching, iteration, and procedural abstraction—appear in virtually every programming language and provide the baseline against which other paradigms are defined.
 
-- Robert W. Sebesta, *Concepts of Programming Languages* (12th ed., Pearson) — broad survey of imperative, procedural, and other language paradigms.
-- Donald E. Knuth, *The Art of Computer Programming* (Vols. 1–4, Addison-Wesley) — deep treatment of algorithms and data structures from an imperative perspective.
-- [Scala 3 official documentation](https://docs.scala-lang.org/scala3/book/) — authoritative reference for the Scala language used throughout this chapter.
-- [MUnit documentation](https://scalameta.org/munit/) — reference for the primary Scala testing framework used in the course.
-- Gamma et al., *Design Patterns: Elements of Reusable Object-Oriented Software* (Addison-Wesley, 1994) — the canonical catalog of patterns that arise as simple scripts evolve into larger designs.
+Working with built-in types, the Scala 3.9.0 LTS REPL, and single-file scripts offers a low-friction entry point into practical programming. As applications grow, nonfunctional requirements such as testability, constant-space complexity, and separation of logic from I/O motivate custom abstractions. In chapter [](30-objectoriented.md), we decouple the sliding-window logic from console I/O using object-oriented traits and dependency inversion.
+
+## Further reading
+
+- **Robert W. Sebesta, *Concepts of Programming Languages* (12th ed., Pearson).** Broad survey of imperative, procedural, and other language paradigms.
+- **Donald E. Knuth, *The Art of Computer Programming* (Vols. 1–4, Addison-Wesley).** Deep treatment of algorithms and data structures from an imperative perspective.
+- **[Scala 3 Book](https://docs.scala-lang.org/scala3/book/).** Authoritative reference for the Scala 3 language features used throughout this chapter.
+- **[MUnit documentation](https://scalameta.org/munit/).** Reference for the primary Scala testing framework used in the course.
+- **Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software* (Addison-Wesley, 1994).** The canonical catalog of patterns that arise as simple scripts evolve into larger designs.
