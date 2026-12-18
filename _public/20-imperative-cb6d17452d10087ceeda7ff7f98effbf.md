@@ -4,6 +4,8 @@ In this chapter, we discuss the *imperative programming paradigm* with examples 
 To differentiate this from the object-oriented paradigm in practice, we define imperative code to mean code that uses a language's mutable named state (variables) and control-flow constructs (conditionals, loops, procedural abstraction) along with its built-in types, including primitive types and built-in type abstractions for strings, collections, input/output, and other general-purpose building blocks.
 By contrast, we define object-oriented code to mean code that includes definitions of domain models or other new application-specific abstractions, or uses object-oriented frameworks (as opposed to lower-level, general-purpose object-oriented libraries).
 
+**Building on what you already know.** You may have learned to program in Python, Java, or another language. We'll start with familiar ideas—loops, assignment, and mutable state—and see how Scala expresses them. The Python and Java comparisons are optional; the running examples are in Scala. After using Scala in imperative and object-oriented styles, we'll keep the language fixed as we shift to functional programming. That way we can see which changes come from the paradigm rather than the syntax.
+
 :::{note}
 Arguably, this definition of the imperative paradigm may be closer to a definition of the *scripting style* because most imperative languages do provide mechanisms for introducing new type abstractions.
 For pedagogical reasons, we will still discuss those capabilities the next chapter as part of the object-oriented paradigm.
@@ -133,94 +135,58 @@ By using Scala like a scripting language (such as Python or Ruby), one can solve
 
 ### Examples
 
-In Java, a typical program to loop over all items in an iterator using mutable state would look like this:
-
-```java
-final Iterator<String> incoming = ...; // e.g., from a List or Scanner
-var sum = 0;
-var count = 0;
-
-while (incoming.hasNext()) {
-  final var s = incoming.next();
-  sum += s.length();
-  count += 1;
-}
-
-final var result = (float) sum / count;
-```
-
-Or more elegantly, using the `forEachRemaining` method, which combines `hasNext` and `next` and binds the next element to the argument `s` of the lambda (anonymous function):
-
-```java
-// Java lambdas cannot capture mutable local variables directly;
-// use a one-element array as a mutable container.
-final int[] sum = {0}, count = {0};
-incoming.forEachRemaining(s -> {
-  sum[0] += s.length();
-  count[0] += 1;
-});
-final var result = (float) sum[0] / count[0];
-```
-
-*What does this code compute?*
-
-:::{note} Answer
-Both the while-loop and the `forEachRemaining` versions compute the *average string length* of the incoming elements: the total number of characters across all strings divided by the number of strings.
-:::
-
-The Scala equivalent using mutable state is:
+Suppose we want the average length of the strings in a nonempty input. Here's the Scala version first. The loop keeps a running total and a count, so it doesn't have to save the strings. We use simple ASCII strings so the examples agree on what counts as one character.
 
 ```scala
-val incoming = scala.io.Source.stdin.getLines() // Scala equivalent of Java's Scanner
+val incoming = Iterator("hello", "world", "what", "up")
 var sum = 0
 var count = 0
 
-incoming.foreach: s =>
+for s <- incoming do
   sum += s.length
   count += 1
 
-val result = sum.toFloat / count
+val result = sum.toDouble / count // 4.0
 ```
 
-Note that you cannot "un-fuse" this loop equivalent because the iterator over the input elements is stateful and you can iterate through it only once.
-We'll take closer look at iterators and collections in chapter [](40-functional.md).
+In Python, the same loop uses `for ... in` and `len`:
 
-To solve more interesting problems, we can combine these basic constructs with built-in structures and behaviors.
+```python
+incoming = iter(("hello", "world", "what", "up"))
+total = 0
+count = 0
+for s in incoming:
+    total += len(s)
+    count += 1
+result = total / count
+```
 
-In Java, we can use a `Scanner` with a custom delimiter to split input into words.
+In Java, we can drive the iterator explicitly with `hasNext()` and `next()`:
 
 ```java
-final Iterator<String> incoming =
-  new Scanner(System.in).useDelimiter("(?U)[^\\p{Alpha}0-9']+");
-final Map<String, Integer> freq = new HashMap<>();
-
-incoming.forEachRemaining(s -> {
-  final var word = s.toLowerCase();
-  if (!word.isEmpty()) {
-    freq.put(word, freq.getOrDefault(word, 0) + 1);
-  }
-});
-
-for (var entry : freq.entrySet()) {
-  System.out.println(entry.getKey() + ": " + entry.getValue());
+final var incoming = java.util.List.of("hello", "world", "what", "up").iterator();
+var sum = 0;
+var count = 0;
+while (incoming.hasNext()) {
+  sum += incoming.next().length();
+  count += 1;
 }
+final var result = (double) sum / count;
 ```
 
-*What does this code compute?*
+The algorithm transfers unchanged; the declarations don't. Scala infers the type of both `val` and `var`: `val` prevents reassignment and `var` allows it. Java's `var` asks for type inference; `final` separately prevents reassignment. Unlike ordinary Python assignment, Scala's inferred type is checked at compile time: `sum` starts as an `Int` and cannot later hold a string. Also note the explicit conversion before dividing: `/` on two `Int` values in Scala truncates, unlike Python's `/`.
 
-:::{note} Answer
-This code computes a *word-frequency histogram*: it reads all whitespace/punctuation-separated tokens from standard input, converts each to lower case, and counts how many times each distinct word appears. The result is a map from word to count.
-:::
+All three versions consume a one-pass iterator. If you tried to compute the count in a second pass over the same iterator, it would already be exhausted. We'll revisit this in chapter [](40-functional.md).
 
-The Scala equivalent, using mutable collections, is:
+For a *word-frequency histogram*, we can keep a mutable map instead of two counters. Like a Python dictionary or a Java map, it lets us update the count for one word at a time:
 
 ```scala
-val lines = scala.io.Source.stdin.getLines
+val lines = scala.io.Source.stdin.getLines()
 val words = lines.flatMap(l => l.split("(?U)[^\\p{Alpha}0-9']+"))
 val freq = scala.collection.mutable.Map.empty[String, Int]
 
-for w <- words do
-  val word = w.toLowerCase
+for w <- words if w.nonEmpty do
+  val word = w.toLowerCase(java.util.Locale.ROOT)
   freq(word) = freq.getOrElse(word, 0) + 1
 
 for (word, count) <- freq do
@@ -878,27 +844,24 @@ Recognizing the importance of *testability* as a static nonfunctional requiremen
 While we could use other command-line tools to set up automatic testing of the end-to-end functionality of our applications, we would also like to unit-test the logical functionality of our applications in isolation from input/output code.
 
 A key barrier to achieving this goal is the tangling (interweaving) of logical functionality and input/output in our code, i.e., there is a lack of separation of these two concerns.
-In the following example, updating the queue is part of the core logic of the application, but it is tangled with the input/output code that reads from the input and prints to the output:
+In this version of the sliding-word example, one loop reads words, updates the queue, and prints the current window. The window holds at most three words, oldest first:
 
-```java
-input.forEachRemaining(word -> {
-  queue.add(word); // the oldest item automatically gets evicted
-  System.out.println(queue);
-  // terminate on I/O error such as SIGPIPE
-  if (System.out.checkError()) {
-    System.exit(1);
-  }
-});
+```scala
+val words = scala.io.Source.stdin.getLines()
+  .flatMap(_.split("\\s+")).filter(_.nonEmpty)
+val capacity = 3
+val window = scala.collection.mutable.Queue.empty[String]
+
+for word <- words do
+  if window.size == capacity then
+    val _ = window.dequeue()
+  window.enqueue(word)
+  println(window.mkString(" "))
 ```
 
-**Goal:** How can we make our code testable *without* sacrificing the important dynamic nonfunctional requirement of a constant-space memory footprint?
+**Goal:** How can we test the sequence of windows without touching the console or retaining the whole input in production? The queue uses space bounded by the window capacity, regardless of the number of words processed. The input reader holds one line at a time, so this is a bound on the window state, not on the size of an arbitrarily long line or word.
 
-The following example goes through several evolutions of a simple example to illustrate the design tradeoffs involved in reconciling these conflicting forces, using suitable software design patterns.
-
-> <https://github.com/lucproglangcourse/consoleapp-java>
-
-Upon reflection, this journey also leads us away from simple, straight-line imperative or scripting code toward a more complex design involving higher-order parametrization and custom abstractions, which are hallmarks of object-oriented and functional programming.
-The endpoint of this journey thereby marks our transition to the object-oriented paradigm.
+In the [object-oriented refactoring](#making-command-line-applications-testable), we'll keep the behavior and the bound on window state but separate the update logic from the console.
 
 ## Summary and further reading
 
