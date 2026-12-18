@@ -1,19 +1,17 @@
-# Both exports use the same MyST project and parsed code examples.
+# Site and book use the same MyST project. Serialize combined builds because
+# both exports write to the shared _build directory.
 MYST = myst build --strict --ci --max-size-webp 2
 
-.PHONY: all site html latex latexpdf
-all: html latexpdf
+.NOTPARALLEL:
+.PHONY: all site html pdf
+all: html pdf
 
 site:
 	$(MYST) --site
 
-html: site
+html:
 	$(MYST) --html
 	node redirects.mjs
 
-latex: site
-	$(MYST) --tex
-	node book.mjs
-
-latexpdf: latex
-	latexmk -cd -pdf -interaction=nonstopmode -halt-on-error _build/latex/proglang.tex
+pdf:
+	node build-pdf.mjs

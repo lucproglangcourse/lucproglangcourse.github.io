@@ -1,0 +1,10 @@
+The site already builds with standalone MyST. The remaining cleanup is the LaTeX PDF pipeline, the LaTeX-only preface directives, and an unused bibliography whose sources are already linked in the notes. The redirect script preserves published bookmarks; it does not depend on Sphinx and should stay.
+
+### Implementation plan
+
+1. **Remove obsolete tooling.** Drop the TeX export, `latexmk` targets, TeX Live CI step, and `book.mjs` postprocessor. Remove the unused `chapters/refs.bib` registration and file, while preserving the DOI links in the notes. Keep the legacy redirects and standalone presentation.
+2. **Port the sibling’s Typst build.** Adapt its licensed book template and PDF wrapper for this course. Use the installed code fonts in order: **JuliaMono → JuliaMono Nerd Font → DejaVu Sans Mono**. Keep the preface unnumbered, Overview as Chapter 1, and historical syllabi on the website only. Write the PDF to `_build/typst/proglang.pdf` without changing the public download filename. MyST supports a local Typst export template, and Typst tries the configured font families in order for each glyph. ([mystmd.org](https://mystmd.org/guide/documents-exports?utm_source=openai))
+3. **Update local and CI builds.** Document `make html` and `make pdf`, and split Pages and PDF into independent workflows so a PDF failure does not block the site. Preserve the existing publishing rules: pushes to `main` or version tags publish Pages, and only version tags publish the PDF.
+4. **Verify from clean outputs.** Run strict MyST builds and inspect the logs as well as the exit codes. Check HTML navigation, redirects and anchor destinations; then check PDF pagination, US Letter dimensions, embedded code fonts, chapter links, and representative Scala and Unicode examples. Test the preferred JuliaMono build and the locally available fallback. Validate the workflow configuration and run `git diff --check`.
+
+No files were changed and no builds were run in Plan mode. Please **toggle to Act mode** so I can implement and verify the migration.
