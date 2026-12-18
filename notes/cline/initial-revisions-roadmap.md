@@ -1,4 +1,4 @@
-This ebook has a strong pedagogical spine: it uses Scala 3.9.0 LTS to connect programming paradigms to engineering trade-offs and gives students a framework for AI-assisted programming. The MyST/Typst migration fixed the book structure, the sliding-window running example spans the imperative, object-oriented, and functional chapters, and the Scala tooling and resource appendices are aligned with Scala 3.9.0 LTS. The remaining priorities include improving the semantics and concurrency chapters and running a dedicated external-link audit.
+This ebook has a strong pedagogical spine: it uses Scala 3.9.0 LTS to connect programming paradigms to engineering trade-offs and gives students a framework for AI-assisted programming. The core revision batches (PRs 1–6) are complete: book structure, the three-paradigm sliding-window spine, Scala 3.9.0 LTS tooling/resources, the Chapter 7 SOS-to-Scala bridge and ASCII diagrams, the Chapter 8 concurrency worked examples, and the Chapter 10/11 comparative synthesis. Optional follow-ups remain a repo-wide external-link audit, additional self-contained listings (such as ProcessTree), standardized COMP 471 Deep Dive callouts, end-of-chapter Bloom exercises, and domain-themed examples.
 
 1. What Works
 
@@ -10,7 +10,7 @@ This ebook has a strong pedagogical spine: it uses Scala 3.9.0 LTS to connect pr
 2. What Sucks (Structural & Pedagogical Friction)
 
 • DONE PDF hierarchy: The MyST/Typst export has an unnumbered Preface, followed by Overview as Chapter 1 and the remaining chapters at the top level.
-• Inconsistent chapter depth (partially done): Chapters 3 (AI), 4 (Imperative), 6 (Functional), and 8 (Concurrent) now read like textbook chapters with worked Scala 3.9.0 examples. Chapter 10 (Other Paradigms) still relies more heavily on lists and needs synthesis.
+• DONE Inconsistent chapter depth: Chapters 3 (AI), 4 (Imperative), 6 (Functional), 8 (Concurrent), and 10 (Other Paradigms) now have consistent textbook depth, worked examples, ASCII diagrams, and comparative synthesis (aligned with Chapter 11 Summary).
 • DONE Language transition in Chapters 4–6: Keep short Python and Java bridges and explicit semantic contrasts, but teach the sliding-window refactoring and the imperative-to-functional comparisons in Scala 3. The later SOS treatment is separate.
 • DONE Legacy tooling alignment (external-link audit pending): Replaced Travis CI, removed the Scala 3.2.0 REPL banner and obsolete scoverage caveat, aligned Chapters 4–6 and the software/resources appendices on Scala 3.9.0 LTS (unified `scala` CLI, `sbt` slash syntax, MUnit, current `mainargs`/`slf4j-simple`). The Typst PDF includes hyperlink annotations, including for the former “concise reference” example. Repo-wide external destination checks and Akka/RxScala concurrency updates remain separate tasks.
 
