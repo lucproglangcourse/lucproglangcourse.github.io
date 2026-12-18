@@ -1,4 +1,4 @@
-This ebook has a strong pedagogical spine: it uses Scala to connect programming paradigms to engineering trade-offs and gives students a framework for AI-assisted programming. The MyST/Typst migration fixed the book structure. The remaining priorities include carrying the sliding-window example through the functional chapter, updating legacy concurrency material, and unifying the narrative voice.
+This ebook has a strong pedagogical spine: it uses Scala to connect programming paradigms to engineering trade-offs and gives students a framework for AI-assisted programming. The MyST/Typst migration fixed the book structure, and the sliding-window running example now spans the imperative, object-oriented, and functional chapters. The remaining priorities include modernizing Scala tooling and references, improving the semantics and concurrency chapters, and unifying the narrative voice.
 
 1. What Works
 
@@ -24,7 +24,7 @@ This ebook has a strong pedagogical spine: it uses Scala to connect programming 
 
 4. What Should Be Added
 
-• Self-Contained Code Listings: Currently, key examples (like the full ConsoleApp evolution, ProcessTree, and the SOS interpreter) live behind GitHub links (misc-scala, simpleimperative-algebraic-scala). Inline the core 30–50 lines of each so students can read the book offline without chasing repositories.
+• Self-Contained Code Listings (partially done): The imperative, object-oriented, and functional sliding-window evolution is now self-contained across Chapters 4–6. Remaining key examples (such as ProcessTree and the SOS interpreter) still live behind GitHub links and need inline core listings.
 • A Bridge from SOS Rules to Scala Code: Section 3.7.4 shows blue slide screenshots of operational semantics rules and then jumps to a GitHub link. Adding the actual eval(expr: Expr, store: Store): Int pattern-matching function right below the rules will cement how ADTs and structural recursion implement formal semantics.
 • Grad-Student Callout Boxes: You already mark advanced sections (3.6.6, 3.6.7) for grad students. Standardize a "COMP 471 / Deep Dive" admonition across all chapters (e.g., subtyping variance in OO, monad transformers/typeclasses in FP, small-step vs. big-step SOS in Semantics, and memory models/happens-before in Concurrency).
 • End-of-Chapter Exercises: Add 3–5 short conceptual and coding exercises per chapter (tagged by Bloom's taxonomy levels from Section 3.1.6).
