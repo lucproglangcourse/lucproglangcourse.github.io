@@ -5,36 +5,92 @@ numbering:
 
 # Lecture Notes: Theory (and Practice) of Programming Languages
 
-COMP 371/471 | [Department of Computer Science](http://luc.edu/cs) | [Loyola University Chicago](http://luc.edu)
-
-You have reached the home of the Programming Languages course (COMP 371/471) in the Computer Science Department of Loyola University Chicago.
+<!-- Start of PDF preface excerpt -->
 
 *Welcome! Willkumme! ¡Bienvenidos/as! Benvenuti/e!*
 
-:::{warning}
-These notes are still being written, so expect a few rough edges. But we're getting closer!
-:::
+**Why do programming languages look so different—and how does a paradigm shape the way we think about a problem?**
 
-Course version {course-version}`Unknown`
+This open textbook introduces programming language paradigms, program representation and interpretation, and concurrent programming as practical tools for software engineers. You'll trace how the same problem evolves across imperative, object-oriented, functional, and concurrent designs, look under the hood at operational semantics and type systems, and practice using AI assistants critically against explicit specifications and external oracles.
+
+The book grew out of [COMP 371/471: Programming Languages](https://catalog.luc.edu/course-descriptions/comp/) in the [Department of Computer Science](https://www.luc.edu/cs/) at [Loyola University Chicago](https://www.luc.edu/). It is written for advanced undergraduate and graduate students, practicing software engineers, and independent learners with a background in imperative and object-oriented programming.
+
+```{tip}
+**Working Draft.** This open textbook is continuously updated. Contributions, corrections, and suggestions are *highly welcome!*
+Please submit [issues](https://github.com/lucproglangcourse/lucproglangcourse.github.io/issues)
+and [pull requests](https://github.com/lucproglangcourse/lucproglangcourse.github.io/pulls).
+```
+
+## Why study programming languages?
+
+**Knowing one language lets you build software. Knowing several paradigms changes how you see the problem.**
+
+There are several reasons to study programming languages deeply:
+
+- **Thinking in paradigms:** Knowing multiple programming *paradigms* helps you frame more problems in cleaner, more reliable ways.
+- **Choosing better abstractions:** Knowing multiple *languages* helps you pick designs that satisfy nonfunctional requirements such as testability, safety, and constant-space scalability.
+- **Looking under the hood:** Understanding abstract syntax, operational semantics, and type systems demystifies compilers, interpreters, and runtimes.
+- **Working critically with AI:** Generating plausible code and verifying that it matches a specification without *requirement drift* or *paradigm drift* are different skills—and strong paradigm literacy is what lets you tell them apart.
+
+### What you'll explore
+
+- **Single-problem evolution across paradigms.** Follow a concrete sliding-window stream processor from an imperative script, through a testable object-oriented refactoring, to a pure lazy functional pipeline and concurrent multi-producer designs.
+- **Software engineering and AI-assisted programming.** Treat specifications, tests, and static types as external oracles that anchor correctness.
+- **Program representation and interpretation.** Connect grammars, abstract syntax trees, structured operational semantics (SOS), and type systems directly to working interpreter code.
+- **Concurrency, logic, and other paradigms.** Contrast shared-memory locking, lock-free immutable updates, single-owner confinement, futures, Prolog/constraint solvers, and reactive/dataflow models.
+
+### How we use languages and tools
+
+**Scala 3.9.0 LTS** is our primary implementation language because it spans imperative, object-oriented, functional, and concurrent styles within one statically typed language. Early chapters include optional Python and Java bridges to connect with prior coursework, and later chapters use paradigm-defining languages such as Prolog, SQL, and AspectJ where they illuminate ideas best.
+
+### Where to begin
+
+- Start with {ref}`chapter-overview` for the learning outcomes, course outline, and Bloom's taxonomy mapping.
+- Revisit {ref}`chapter-summary` to compare paradigms side by side and see how they combine in practice.
+- See {ref}`appendix-software` for cloud (Scastie, GitHub Codespaces) and local Scala 3.9.0 LTS setup options.
+- Consult {ref}`appendix-syllabus` for the detailed weekly outline and course policies.
 
 ## Build status and repository
 
-[HTML build status](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/main.yml) · [PDF build status](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/pdf.yml)
+Latest version
 
-GitHub Actions builds these MyST Markdown notes and publishes them to GitHub Pages on pushes to `main` and version tags.
+: {course-version}`Unknown`
 
-- [Course website](https://lucproglangcourse.github.io)
-- [Latest PDF](https://github.com/lucproglangcourse/lucproglangcourse.github.io/releases/latest/download/proglang.pdf)
-- [Book source code](https://github.com/lucproglangcourse/lucproglangcourse.github.io)
+Build status
 
-## How to Contribute
+: [GitHub Actions](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions)
 
-Your contributions are *highly welcome!*
-Please submit [issues](https://github.com/lucproglangcourse/lucproglangcourse.github.io/issues) and [pull requests](https://github.com/lucproglangcourse/lucproglangcourse.github.io/pulls).
++++ {"no-pdf": true}
+
+[![HTML build](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/main.yml/badge.svg)](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/main.yml)
+[![PDF build](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/pdf.yml/badge.svg)](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/pdf.yml)
+
++++
+
+Repository
+
+: [github.com/lucproglangcourse/lucproglangcourse.github.io](https://github.com/lucproglangcourse/lucproglangcourse.github.io)
+
+Releases
+
+: The latest PDF is available at
+  [GitHub Releases](https://github.com/lucproglangcourse/lucproglangcourse.github.io/releases/latest/download/proglang.pdf)
 
 ## AI Disclosure
 
-This text contains a mix of original writing and programming with strategic use of ChatGPT via intentional prompting.
-Some examples will be available in our repository with an appropriate build configurations and tests.
-We may also make some prompts and analyses available, similar to what my colleagues have done for their recent ongoing study of ChatGPT and Systems Programming.
-See also <https://doi.org/10.6084/m9.figshare.22257274>.
+This book combines original writing and programming with strategic use of AI assistants via intentional prompting. AI assistance is not a verification step; examples are checked against compilers, build configurations, and tests so readers can reproduce the corresponding results.
+
+We may also share selected prompts and analyses, similar to related work on ChatGPT and systems programming: see <https://doi.org/10.6084/m9.figshare.22257274>. If you spot an error in the book or an example, please [open an issue](https://github.com/lucproglangcourse/lucproglangcourse.github.io/issues).
+
+## Reusing these materials
+
+Original textbook content, code examples, and build infrastructure in this repository are made available under the [MIT License](https://opensource.org/license/mit). Third-party materials retain their respective licenses.
+
+### How to cite this book
+
+Läufer, Konstantin. *COMP 371/471: Theory (and Practice) of Programming Languages*. Working Draft. Figshare, December 2026.
+
+<!-- Keep the reserved DOI as text so MyST does not fetch citation metadata before publication. -->
+DOI: `10.6084/m9.figshare.35388376`
+
+For updates, see the [online edition](https://lucproglangcourse.github.io/).

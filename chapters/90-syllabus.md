@@ -1,3 +1,4 @@
+(appendix-syllabus)=
 # Appendix: Course Syllabus
 
 This is the official course syllabus for the most recent section(s) of this course.
