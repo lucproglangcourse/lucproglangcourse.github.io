@@ -1,26 +1,26 @@
-This ebook already has a strong pedagogical spine—using Scala to trace a single problem's evolution across imperative, object-oriented, and functional designs while embedding a genuinely rigorous framework for AI-assisted programming. However, to make it an authoritative, tight textbook for a mixed junior/senior/grad cohort, you need to fix a broken LaTeX structural mapping, prune legacy Java/Akka bloat, and unify the narrative voice.
+This ebook has a strong pedagogical spine: it uses Scala to connect programming paradigms to engineering trade-offs and gives students a framework for AI-assisted programming. The MyST/Typst migration fixed the book structure. The remaining priorities are to carry the running example through the functional chapter, prune legacy Java and Akka material, and unify the narrative voice.
 
 1. What Works
 
 • The "Single-Problem Evolution" Spine: Starting with a straight-line imperative script, hitting the wall of testability and constant-space complexity, introducing OO traits/Dependency Inversion (Thin Cake) to decouple I/O, and finally moving to FP immutability and ADTs is the strongest part of the book. It gives students an engineering reason why paradigms exist rather than treating them as arbitrary syntax.
-• Section 3.3 (Studying PL with AI): This is standout material. Framing AI around plausibility vs. validity, accidental vs. essential difficulty, external oracles, and concrete failure modes (requirement drift, paradigm drift) directly solves the hardest pedagogical problem in modern CS courses.
+• Chapter 3 (Studying Programming Languages with AI): Preserve the distinctions between plausibility and validity and between accidental and essential difficulty, along with the treatment of external oracles, requirement drift, and paradigm drift.
 • NFRs as Design Drivers: Tying language features (static types, immutability, concurrency primitives) directly to nonfunctional requirements (testability, reliability, scalability) elevates the book above a typical syntax manual.
 • Connecting Formalism to Code: Showing Structured Operational Semantics (SOS) alongside an actual interpreter implementation—and bridging ADTs to initial F-algebras (Fix and cata) for graduate students—gives the text real academic depth.
 
 2. What Sucks (Structural & Pedagogical Friction)
 
-• Broken Sphinx-to-LaTeX Hierarchy: Right now, almost the entire book is nested inside Chapter 3 ("Contents"). Chapters 1, 2, 4, and 5 are 1–2 page administrative stubs (Build Status, How to Contribute, Indices, AI Disclosure), while the actual textbook chapters are demoted to sections (3.4, 3.5, 3.6). Fixing that toctree mapping in Sphinx will immediately make the PDF look like a real book.
-• Inconsistent Chapter Depth (The "Stub" Cliff): Sections 3.3 (AI), 3.4 (Imperative), and 3.6 (FP) read like polished textbook chapters. In contrast, 3.8 (Concurrent) and 3.10 (Other Paradigms) suddenly collapse into bulleted lecture slides and raw TODO outlines.
-• Split Personality Between Java and Scala: Because several examples (like the sliding queue and SOS interpreter) still use Java code blocks, students have to context-switch between Java's Consumer<T> / var / HashMap and Scala 3's traits / given / enum. If the thesis is one multiparadigm language (Scala), the primary code examples should be in Scala 3.
-• Legacy Tooling & Dead Links: Citing Travis CI, Akka (with a caveat box explaining why not to use it), and Scala 3.2.0 REPL banners dates the text. Furthermore, in the PDF export, dozens of external links render as unclickable colored words without footnotes or visible URLs (e.g., "see this concise reference" on p. 43), which leaves PDF readers stranded.
+• DONE PDF hierarchy: The MyST/Typst export has an unnumbered Preface, followed by Overview as Chapter 1 and the remaining chapters at the top level.
+• Inconsistent chapter depth: Chapters 3 (AI), 4 (Imperative), and 6 (Functional) read like textbook chapters. Chapters 8 (Concurrent) and 10 (Other Paradigms) still rely more heavily on lists and need worked examples.
+• Java and Scala in the main narrative: The sliding queue still uses Java, and the SOS discussion uses Java-style variable operations. Make Scala 3 the primary language for the running examples while preserving useful language comparisons.
+• Legacy tooling and external links: Audit Travis CI, Akka references, and version-specific REPL output. The Typst PDF includes hyperlink annotations, including for the former “concise reference” example. Checking that destinations still resolve and improving link text for print readers are separate tasks.
 
 3. What Should Be Removed
 
-• Administrative Front-Matter Chapters: Fold Build Status, How to Contribute, and AI Disclosure into a standard Preface. Remove empty genindex / search stub pages from the PDF build.
-• Inline .. todo:: Admonitions & Appendix 3.16: Strip all purple Todo boxes (like "add suitable htop screenshot" and Trello links) from student-facing releases.
-• Redundant Course Outline: The weekly outline appears twice—once in 3.1.5 and verbatim again in the Syllabus (3.15.2). Keep it in one place.
+• DONE Administrative front matter: The PDF uses a single Preface with contributor guidance and AI disclosure; it has no standalone build-status, index, or search chapters.
+• DONE Inline TODO admonitions and TODO appendix: Removed from the course content; the work is tracked in GitHub issues #70–#74.
+• DONE Redundant course outline: Overview summarizes the chapter sequence and links to the sole detailed weekly outline in the Course Syllabus appendix.
 • Stale Java/Akka Baggage: Remove Java-only code listings where a Scala 3 version exists (or move Java comparisons strictly to the Examples Across Languages tables). Drop Akka Streams / RxScala references in favor of modern Scala 3 concurrency (Future, Ox/virtual threads, or Cats Effect/fs2).
-• Raw Whiteboard Photo (p. 96): Replace the low-contrast whiteboard photo of the type-system quadrants with a clean TikZ, Mermaid, or Graphviz diagram.
+• Whiteboard photo in Chapter 7 (Program Representation and Interpretation): Replace the low-contrast photo in “Type systems” with an accessible diagram.
 
 4. What Should Be Added
 
