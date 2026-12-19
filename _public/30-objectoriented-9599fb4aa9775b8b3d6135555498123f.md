@@ -265,9 +265,9 @@ We will study these features as we encounter them.
 
 The following examples show how Scala expresses familiar object-oriented designs and where it offers different choices:
 
-- <https://github.com/lucproglangcourse/iterators-scala>
-- <https://github.com/lucproglangcourse/shapes-oo-scala>
-- <https://github.com/lucproglangcourse/expressions-scala>
+- [iterators-scala](https://github.com/lucproglangcourse/iterators-scala)
+- [shapes-oo-scala](https://github.com/lucproglangcourse/shapes-oo-scala)
+- [expressions-scala](https://github.com/lucproglangcourse/expressions-scala)
 - [orgchart.sc](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/orgchart.sc)
 - [orgchartGeneric.sc](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/orgchartGeneric.sc)
 
@@ -334,9 +334,9 @@ We deliberately call *Thin Cake* an *idiom* as opposed to a pattern because it i
 
 We will rely on the following examples for this section:
 
-- <https://github.com/lucproglangcourse/consoleapp-java-sbt>
-- <https://github.com/lucproglangcourse/processtree-scala>
-- <https://github.com/lucproglangcourse/iterators-scala>
+- [consoleapp-java-sbt](https://github.com/lucproglangcourse/consoleapp-java-sbt)
+- [processtree-scala](https://github.com/lucproglangcourse/processtree-scala)
+- [iterators-scala](https://github.com/lucproglangcourse/iterators-scala)
 
 First, to achieve testability, we can define the desired functionality, such as `common.IO`, as its own trait instead of a concrete class or part of some other trait such as `common.Main`.
 Such traits are *providers* of some functionality, while building blocks that use this functionality are *clients*, such as `common.Main` (on the production side) and `PrintSpec` (on the testing side).
@@ -400,10 +400,10 @@ Applying these ideas to the process tree and iterators examples, we can map the 
 Rather than thinking in a strict binary high/low-level classification, it can be more illuminating to arrange the building blocks along a *continuum* from high-level (closer to application intent) to low-level (closer to implementation mechanics):
 
 ```
-fold.Main / mutable.Main   ← concrete main objects (highest level, wires everything together)
-common.Main                ← application behavior (high-level client)
-TreeBuilder                ← abstraction / contract
-FoldTreeBuilder / MutableTreeBuilder  ← implementation details (low-level providers)
+fold.Main / mutable.Main             ← concrete mains (highest level, wires all)
+common.Main                          ← application behavior (high-level client)
+TreeBuilder                          ← abstraction / contract
+FoldTreeBuilder / MutableTreeBuilder ← concrete details (low-level providers)
 ```
 
 The key insight: `common.Main` depends only on the *abstraction* `TreeBuilder`, not on any concrete implementation.

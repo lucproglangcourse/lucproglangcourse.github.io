@@ -26,7 +26,7 @@ Scastie is an interactive playground for Scala with support for Scala 3 and sbt 
 It allows you to save code snippets to your GitHub account, which you can access later.
 It is not suitable for working on full-fledged Scala projects, however.
 
-To launch, visit <https://scastie.scala-lang.org>.
+To launch, visit [Scastie](https://scastie.scala-lang.org).
 Be sure to
 
 - choose target **Scala 3** and **Scala 3.9.0 LTS** (or the matching Scala 3.9.x LTS release available in Scastie)
@@ -48,7 +48,7 @@ To use Codespaces,
 - Look for the blue "Code" button and open the drop-down menu.
 - Select the Codespaces tab.
 - Create a new Codespace for this repo or open an existing one already linked to this repo.
-- You can also find your existing codespaces at <https://github.com/codespaces>.
+- You can also find your existing codespaces on your [GitHub Codespaces dashboard](https://github.com/codespaces).
 
 For more information, consult the [GitHub Codespaces documentation](https://docs.github.com/en/codespaces).
 

@@ -55,7 +55,10 @@ The following example shows cross-compilation of a small C program on a developm
    main() {
      puts("hello ETL!");
    }
-   [laufer@boole:~/Work/hello] $ ~/Work/OpenWrt-SDK-15.05.1-ramips-rt305x_gcc-4.8-linaro_uClibc-0.9.33.2.Linux-x86_64/staging_dir/toolchain-mipsel_24kec+dsp_gcc-4.8-linaro_uClibc-0.9.33.2/bin/mipsel-openwrt-linux-uclibc-gcc hello.c
+   [laufer@boole:~/Work/hello] $ ~/Work/OpenWrt-SDK-15.05.1-ramips-rt305x_\
+     gcc-4.8-linaro_uClibc-0.9.33.2.Linux-x86_64/staging_dir/\
+     toolchain-mipsel_24kec+dsp_gcc-4.8-linaro_uClibc-0.9.33.2/bin/\
+     mipsel-openwrt-linux-uclibc-gcc hello.c
    ```
 
 2. Now we deploy the resulting executable to the target environment using, say, `scp`.
@@ -381,6 +384,12 @@ A **record** extends this model with a third capability:
 
 - `lookup(f: String)` returns the L-value (mutable cell) of field `f`
 
+:::{important}
+**L-values vs. R-values**
+
+Separating L-values (mutable storage locations such as `x` or `e.f`) from R-values (the values stored in those locations) is what lets an operational semantics model assignment and aliasing cleanly. Both `evalL` and `evalR` mirror this distinction directly in the interpreter below.
+:::
+
 We now distinguish three big-step judgments over the memory store $M$:
 
 - **R-value evaluation:** $(e, M) \Downarrow v$ — expression $e$ evaluates to R-value $v$ (an integer or record) in store $M$.
@@ -464,9 +473,10 @@ object RecordsInterpreter:
     case LVal.Field(e, f) =>
       evalR(e, store) match
         case Value.RecVal(fields) => fields(f)
-        case Value.IntVal(n)      => sys.error(s"Expected record for .$f, found $n")
+        case Value.IntVal(n) =>
+          sys.error(s"Expected record for .$f, found $n")
 
-  /** Evaluates an R-value expression to a Value (R-Const, R-LVal, R-Plus, R-Minus). */
+  /** Evaluates an R-value expression to a Value. */
   def evalR(expr: Expr, store: Store): Value = expr match
     case Expr.NewRecord(fs) =>
       Value.RecVal(fs.map(f => f -> Cell(Value.IntVal(0))).toMap)
@@ -475,13 +485,13 @@ object RecordsInterpreter:
     case Expr.Plus(e1, e2) =>
       (evalR(e1, store), evalR(e2, store)) match
         case (Value.IntVal(a), Value.IntVal(b)) => Value.IntVal(a + b)
-        case _                                  => sys.error("Expected Int operands for +")
+        case _ => sys.error("Expected Int operands for +")
     case Expr.Minus(e1, e2) =>
       (evalR(e1, store), evalR(e2, store)) match
         case (Value.IntVal(a), Value.IntVal(b)) => Value.IntVal(a - b)
-        case _                                  => sys.error("Expected Int operands for -")
+        case _ => sys.error("Expected Int operands for -")
 
-  /** Executes a statement against the shared store (S-Assign-LVal, S-Seq, S-While). */
+  /** Executes a statement against the shared store. */
   def exec(stmt: Stmt, store: Store): Unit = stmt match
     case Stmt.Assign(lv, e) =>
       val cell = evalL(lv, store)
@@ -509,22 +519,25 @@ val store: Store = Map("r" -> Cell(Value.IntVal(0)))
 val courseFields = List("firstExamScore", "secondExamScore", "totalScore")
 val semFields = List("course1", "course2")
 
+val course1 = Field(Read(Var("r")), "course1")
+val course2 = Field(Read(Var("r")), "course2")
+
 val program = Seq(
   Assign(Var("r"), NewRecord(semFields)),
   Seq(
-    Assign(Field(Read(Var("r")), "course1"), NewRecord(courseFields)),
+    Assign(course1, NewRecord(courseFields)),
     Seq(
-      Assign(Field(Read(Field(Read(Var("r")), "course1")), "firstExamScore"), Const(25)),
+      Assign(Field(Read(course1), "firstExamScore"), Const(25)),
       Seq(
-        Assign(Field(Read(Var("r")), "course2"), Read(Field(Read(Var("r")), "course1"))),
-        Assign(Field(Read(Field(Read(Var("r")), "course1")), "firstExamScore"), Const(30))
+        Assign(course2, Read(course1)),
+        Assign(Field(Read(course1), "firstExamScore"), Const(30))
       )
     )
   )
 )
 
 exec(program, store)
-val aliased = evalR(Read(Field(Read(Field(Read(Var("r")), "course2")), "firstExamScore")), store)
+val aliased = evalR(Read(Field(Read(course2), "firstExamScore")), store)
 assert(aliased == Value.IntVal(30))
 ```
 
@@ -638,11 +651,11 @@ In addition, there is a continuum between ordinary APIs and internal DSLs:
 
 Additional information is available in these references:
 
-- <http://c2.com/cgi/wiki?DomainSpecificLanguage>
-- <https://martinfowler.com/bliki/FluentInterface.html>
-- <https://martinfowler.com/bliki/DomainSpecificLanguage.html>
-- <https://martinfowler.com/books/dsl.html>
-- <https://en.wikipedia.org/wiki/Domain-specific_language>
+- [Domain-Specific Language on the C2 Wiki](http://c2.com/cgi/wiki?DomainSpecificLanguage)
+- [Martin Fowler on Fluent Interfaces](https://martinfowler.com/bliki/FluentInterface.html)
+- [Martin Fowler on Domain-Specific Languages](https://martinfowler.com/bliki/DomainSpecificLanguage.html)
+- [Martin Fowler, *Domain-Specific Languages* (book page)](https://martinfowler.com/books/dsl.html)
+- [Domain-specific language (Wikipedia)](https://en.wikipedia.org/wiki/Domain-specific_language)
 - [SE Radio episode 182](http://feedproxy.google.com/~r/se-radio/~3/2VCOnKZ97MU/)
 
 :::{tip} NFR Scorecard

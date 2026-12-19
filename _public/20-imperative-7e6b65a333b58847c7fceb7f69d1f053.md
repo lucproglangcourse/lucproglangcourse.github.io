@@ -562,7 +562,8 @@ We can examine these arguments programmatically, make sure there are the correct
 ```java
 // perform argument validity checking
 if (args.length > 1) {
-  System.err.println("usage: ./target/universal/stage/bin/consoleapp [ last_n_words ]");
+  System.err.println(
+      "usage: ./target/universal/stage/bin/consoleapp [ last_n_words ]");
   System.exit(2);
 }
 // ...
@@ -591,18 +592,27 @@ import mainargs.{main, arg, ParserForMethods, Flag}
 // ...
 
 // external entry point into Scala application
-def main(args: Array[String]): Unit = ParserForMethods(this).runOrExit(args.toIndexedSeq)
+def main(args: Array[String]): Unit =
+  ParserForMethods(this).runOrExit(args.toIndexedSeq)
 
 // internal main method with arguments annotated for parsing
 @main
 def run(
-    @arg(short = 'c', doc = "size of the sliding word cloud") cloudSize: Int = 10,
-    @arg(short = 'l', doc = "minimum word length to be considered") minLength: Int = 6,
-    @arg(short = 'w', doc = "size of the sliding FIFO queue") windowSize: Int = 1000,
-    @arg(short = 's', doc = "number of steps between word cloud updates") everyKSteps: Int = 10,
-    @arg(short = 'f', doc = "minimum frequency for a word to be included in the cloud") minFrequency: Int = 3) =
-
-  logger.debug(f"howMany=$cloudSize minLength=$minLength lastNWords=$windowSize everyKSteps=$everyKSteps minFrequency=$minFrequency")
+  @arg(short = 'c', doc = "size of the sliding word cloud")
+  cloudSize: Int = 10,
+  @arg(short = 'l', doc = "minimum word length to be considered")
+  minLength: Int = 6,
+  @arg(short = 'w', doc = "size of the sliding FIFO queue")
+  windowSize: Int = 1000,
+  @arg(short = 's', doc = "number of steps between word cloud updates")
+  everyKSteps: Int = 10,
+  @arg(short = 'f', doc = "minimum frequency for inclusion in the cloud")
+  minFrequency: Int = 3
+) =
+  logger.debug(
+    f"howMany=$cloudSize minLength=$minLength lastNWords=$windowSize " +
+      f"everyKSteps=$everyKSteps minFrequency=$minFrequency"
+  )
   // ...
 ```
 
@@ -685,9 +695,7 @@ JLine automatically suppresses the prompt when stdin is redirected from a file o
 For most programming languages, platforms, and other ecosystems, there are lists of "awesome" libraries and tools.
 For a particular language, search for "awesome" followed by the name of the language.
 
-In Scala's case, we would come across this here list:
-
-> <https://github.com/lauris/awesome-scala>
+In Scala's case, we would come across the [Awesome Scala](https://github.com/lauris/awesome-scala) curated list.
 
 Within it, we can then look for the desired concern or purpose, such as "command line interfaces", where we find mainargs among several other choices.
 It can be hard to choose a specific library;
@@ -747,13 +755,16 @@ To use log4s minimally, the following steps are required:
     import scala.language.unsafeNulls
     org.log4s.getLogger
   // ...
-  logger.debug(f"howMany = $howMany minLength = $minLength lastNWords = $lastNWords")
+  logger.debug(
+    f"howMany = $howMany minLength = $minLength lastNWords = $lastNWords"
+  )
   ```
 
   This produces informative debugging output such as:
 
   ```bash
-  [main] DEBUG edu.luc.cs.cs371.topwords.TopWords - howMany = 10 minLength = 6 lastNWords = 1000
+  [main] DEBUG edu.luc.cs.cs371.topwords.TopWords - \
+    howMany = 10 minLength = 6 lastNWords = 1000
   ```
 
 ### Reporting progress in console applications
