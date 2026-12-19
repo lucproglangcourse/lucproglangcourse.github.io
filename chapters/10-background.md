@@ -23,43 +23,18 @@ In most cases, we develop software to provide some form of value:
 
 There is usually some tension among these three activities.
 
-The basic categories of requirements are
+Requirements fall into two broad categories: **functional requirements (FRs)** and **nonfunctional requirements (NFRs)**.
 
-- functional (FR)
+A *functional requirement* specifies what the system must do—either as an input–output mapping `y = f(x)` for a batch computation, or as an observable sequence of responses for an interactive or event-based system. Functional requirements define correctness: given valid inputs, does the system produce the right outputs or behaviors?
 
-  - output as function of input: `y = f(x)`
+A *nonfunctional requirement* specifies a quality attribute of `f` itself or of how it executes:
 
-  - or some other description of observable behavior
+- **Testability** is often the most foundational NFR because it enables us to verify automatically whether functional requirements are met. Designing for testability—for example, separating I/O from core domain logic—frequently yields a cleaner, more modular architecture as a side effect.
+- **Performance and scalability** capture how latency, throughput, and memory usage behave under load and as input size $n$ grows (for instance, asymptotic time and space complexity, including whether live working storage remains bounded).
+- **Reliability** describes how predictably the system behaves across edge cases, invalid inputs, and concurrent schedules without crashing or corrupting state.
+- **Maintainability** reflects how easily engineers can understand, modify, and extend the codebase without introducing regressions.
 
-    - batch
-    - interactive/event-based
-
-- nonfunctional (NFR): additional properties of `f`, e.g.
-
-  - testability
-
-    - most important nonfunctional requirement
-    - allows testing whether functional requirements are met
-    - good architecture often happens as a side-effect (APPP pp. 36-38), such as separating I/O from core functionality
-
-  - performance
-
-  - scalability
-
-    - e.g. performance for large data sets: asymptotic order of complexity
-    - (big-Oh) in terms of input size n
-
-  - reliability
-
-  - maintainability
-
-  - static versus dynamic NFRs
-
-Several common questions and issues related to requirements arise:
-
-- *how do requirements relate to the project development lifecycle?*
-- *BUFD versus MVP*
-- *how do testing and refactoring relate to requirements?*
+In practice, requirements are not static documents; they raise recurring process questions—how requirements evolve across the development lifecycle, how much big upfront design (BUFD) to trade off against a minimum viable product (MVP), and how automated testing and refactoring keep a codebase aligned with both FRs and NFRs as it grows.
 
 @kazman1994quality compare six architectural design operations against eight software quality factors. A `+` marks a proposed benefit, `−` a proposed cost, and `+/−` an effect that can go either way; a blank means no significant predictable effect is asserted. For example, abstraction can improve modifiability while costing performance, and replication can improve reliability while making modification harder. These are context-dependent trade-offs, not guarantees. The book's later scorecards ask related questions about testability and constant-space scalability, neither of which is a column in this matrix.
 
@@ -124,18 +99,18 @@ The software development community has identified various principles intended to
 - [SoC](https://en.wikipedia.org/wiki/Separation_of_concerns) (separation of concerns)
 - [SOLID](<https://en.wikipedia.org/wiki/SOLID_(object-oriented_design)>)
 
-The community has also developed a body of [design patterns](https://sourcemaking.com/design_patterns) that represent reusable solutions to recurring problems. Some key design patterns we will rely on in this course include
+The community has also developed a body of [design patterns](https://sourcemaking.com/design_patterns) that represent reusable solutions to recurring problems. Some key Gang-of-Four patterns we will rely on in this course include:
 
-- Iterator
-- Strategy
-- Command
-- Composite
-- Decorator
-- Visitor
-- Abstract Factory
-- Observer
+- **Iterator:** provides a uniform way to traverse elements of a collection or stream one at a time without exposing its underlying representation.
+- **Strategy:** encapsulates a family of interchangeable algorithms behind a common interface so callers can swap behavior at runtime (often simplified to first-class functions in functional languages).
+- **Command:** turns an action or request into a self-contained object that can be queued, logged, passed around, or undone.
+- **Composite:** composes objects into tree structures so that individual leaves and whole subtrees can be treated uniformly—the basis of abstract syntax trees.
+- **Decorator:** attaches additional responsibilities to an object dynamically by wrapping it in another object that shares the same interface.
+- **Visitor:** separates an operation from the object structure it operates on, making it easy to add new operations over a fixed hierarchy (and contrasting directly with algebraic data types and pattern matching).
+- **Abstract Factory:** provides an interface for creating families of related objects without hard-coding their concrete classes.
+- **Observer:** defines a one-to-many dependency so that when a subject's state changes, all registered listeners are notified automatically—a foundation for event-driven and reactive programming.
 
-We will recap these throughout the course as needed.
+We will revisit and compare these patterns with functional and Scala 3 idioms throughout the course.
 
 :::{note}
 Language-specific design patterns are called *idioms*.
