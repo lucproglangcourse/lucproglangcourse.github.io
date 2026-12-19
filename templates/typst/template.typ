@@ -1,4 +1,4 @@
-// MyST book entry point: keep code typography, PDF links, and front matter here.
+// MyST book entry point: keep code typography, PDF links, and bibliography here.
 #import "@preview/marge:0.1.0"
 #import "style.typ": template, chapter-title
 #import "aside_style.typ": aside
@@ -23,16 +23,6 @@
   affiliation: "[-doc.affiliations[0].name-]",
 [# endif #]
 
-// Keep the draft notice separate from the title and subtitle metadata.
-[# if options.draft_label #]
-  draft-label: "[-options.draft_label-]",
-[# endif #]
-[# if options.draft_note #]
-  draft-note: "[-options.draft_note-]",
-[# endif #]
-[# if options.cover_doi #]
-  cover-doi: "[-options.cover_doi-]",
-[# endif #]
 
 // logo for top page
 [# if options.logo #]
@@ -125,6 +115,21 @@
   preface: "[-options.preface-]",
 [# endif #]
 
+// Title-page draft notice and DOI (kept as export options to avoid MyST DOI lookup).
+[# if options.draft_status #]
+  draft-status: "[-options.draft_status-]",
+[# endif #]
+
+[# if options.draft_note #]
+  draft-note: "[-options.draft_note-]",
+[# endif #]
+
+[# if options.book_doi #]
+  doi: "[-options.book_doi-]",
+[# elif doc.doi #]
+  doi: "[-doc.doi-]",
+[# endif #]
+
 )
 
 
@@ -135,15 +140,15 @@
 // follows its claim and its scope stays with the argument.
 #show place.where(float: true): it => it.body
 
-// Normalize MyST's generated link targets, without changing the link labels.
+// MyST uses top captions for formal blocks. Match the admonition title's left
+// inset without restyling the bottom captions of figures, tables, and listings.
+#show figure.caption.where(position: top): set align(left)
+
+// MyST 1.15 emits chapter references as site URLs with the chapter title as link text.
+// Use that shared title as a PDF destination, without a layout-dependent query.
 #show link: it => {
   if type(it.dest) == str and it.dest.starts-with("/chapters/") {
-    // Use the shared chapter title as a PDF destination, without a layout query.
     link(label("course-chapter:" + chapter-title(it.body)), it.body)
-  } else if type(it.dest) == str and (it.dest.starts-with("https://") or it.dest.starts-with("http://") or it.dest.starts-with("mailto:")) {
-    // MyST 1.15 applies markup escapes inside quoted URL strings as well as prose.
-    let dest = it.dest.replace(regex("\\\\([_#@&])"), m => m.captures.first())
-    if dest != it.dest { link(dest, it.body) } else { it }
   } else {
     it
   }
@@ -158,14 +163,13 @@
 // MyST exports the References title as a regular heading even when its web
 // title numbering is disabled. Keep it in the outline without a number.
 #show heading.where(level: 1, body: [References]): set heading(numbering: none)
+#show heading.where(level: 1, body: [Index]): set heading(numbering: none)
 
 [# if parts.preface #]
 // MyST supplies the part body without its document title. Scope the rule so
 // the preface and its subsections stay in the outline without stepping counters.
 #{
   set heading(numbering: none)
-  // Fit the copyable citation and the edition footer on the same page.
-  show raw.where(block: true, lang: "bibtex"): set text(size: 8pt)
   [
 = Preface
 

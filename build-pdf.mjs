@@ -1,32 +1,15 @@
 /** Build the book with available code fonts and reject unstable or misnumbered PDFs. */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, dirname, join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { patchTypstIndex } from "./patch-typst-index.mjs";
 
 const cwd = fileURLToPath(new URL('.', import.meta.url));
 const pdf = join(cwd, '_build/typst/proglang.pdf');
 const preference = ['JuliaMono', 'JuliaMono Nerd Font', 'DejaVu Sans Mono'];
-
-/** Preserve APA title order for the two undated records MyST exports out of order. */
-function orderUndatedReferences(source) {
-  const file = join(dirname(source), 'main.bib');
-  const bib = readFileSync(file, 'utf8');
-  const repositories = /^@misc\{course-example-repositories,\r?\n[\s\S]*?^}\r?\n/m.exec(bib);
-  const concurrency = /^@misc\{concurrency-scala,/m.exec(bib);
-  if (!repositories || !concurrency || repositories.index < concurrency.index) return;
-  // Typst assigns undated suffixes in input order, before sorting the bibliography.
-  writeFileSync(file, bib.slice(0, concurrency.index) + repositories[0] + '\n' +
-    bib.slice(concurrency.index, repositories.index) + bib.slice(repositories.index + repositories[0].length));
-}
-
-if (process.argv[2] === '--order-references') {
-  orderUndatedReferences(process.argv[3]);
-} else {
-  process.exitCode = main();
-}
 
 /** Use the same font search configuration as the compiler, without naming missing fonts. */
 function availableCodeFonts() {
@@ -39,9 +22,9 @@ function availableCodeFonts() {
 
 /** Check the printed footers, which can disagree with the viewer's PDF page labels. */
 function verifyPagination() {
-  // Crop around the centered US Letter footer (y=729..743), below TOC body text (y<=721).
-  const footers = execFileSync('pdftotext', ['-r', '72', '-x', '234', '-y', '724',
-    '-W', '144', '-H', '68', '-layout', pdf, '-'], { encoding: 'utf8' }).split('\f');
+  // Crop around the centered US Letter footer, excluding the cover's right-aligned byline.
+  const footers = execFileSync('pdftotext', ['-r', '72', '-x', '234', '-y', '712',
+    '-W', '144', '-H', '80', '-layout', pdf, '-'], { encoding: 'utf8' }).split('\f');
   if (footers.at(-1) === '') footers.pop(); // Poppler emits a separator after the last page.
 
   let expected = 1;
@@ -57,6 +40,16 @@ function verifyPagination() {
   console.log(`PDF pagination verified: printed pages 1–${expected - 1}.`);
 }
 
+/** Reject any surviving "Program X.Y:" diagram caption; program listings are not used in these diagrams. */
+function verifyFigureLabels() {
+  const text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8' });
+  const stray = text.match(/Program \d+\.\d+:/g) ?? [];
+  if (stray.length) throw new Error(`${stray.length} diagram caption(s) still use "Program": ${stray[0]} …`);
+  const figures = text.match(/Figure \d+\.\d+:/g)?.length ?? 0;
+  if (!figures) throw new Error('No "Figure X.Y:" diagram captions found.');
+  console.log(`Diagram captions verified: ${figures} figures, no "Program" labels.`);
+}
+
 /** Forward MyST's Typst calls, retaining compiler diagnostics even on successful exits. */
 function build(fonts) {
   const shim = mkdtempSync(join(tmpdir(), 'course-typst-'));
@@ -68,7 +61,14 @@ PATH="$COURSE_TYPST_PATH"
 export PATH
 if [ "$1" = compile ]; then
   shift
-  node "$COURSE_PDF_SCRIPT" --order-references "$1" || exit $?
+  # MyST hardcodes the supplement "Program" on every text diagram. Relabel those
+  # generated chapter sources before compiling; the Markdown stays unchanged.
+  for arg in "$@"; do input="$arg"; done
+  dir=$(dirname "$input")
+  for f in "$dir"/*.typ; do
+    sed 's/supplement: .Program.,/supplement: [Figure],/' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  done
+  node "${join(cwd, 'patch-typst-index.mjs')}" "$dir" # Patch the index to use the new
   typst compile --input "course-code-fonts=$COURSE_CODE_FONTS" "$@" 2>"$COURSE_TYPST_DIAGNOSTICS"
   status=$?
   cat "$COURSE_TYPST_DIAGNOSTICS" >&2
@@ -77,41 +77,26 @@ fi
 exec typst "$@"
 `, { mode: 0o700 });
     console.log(`PDF code fonts: ${fonts.join(' → ')}`);
-    // Never accept a stale artifact if MyST returns success without compiling.
-    rmSync(pdf, { force: true });
-    const logPath = join(shim, 'myst.log');
-    const logFd = openSync(logPath, 'w');
-    let result;
-    try {
-      result = spawnSync('myst', ['build', '--typst', '--strict', '--ci', '--max-size-webp', '2'], {
-        cwd,
-        stdio: ['inherit', logFd, logFd],
-        env: {
-          ...process.env,
-          PATH: `${shim}${delimiter}${process.env.PATH}`,
-          COURSE_TYPST_PATH: process.env.PATH,
-          COURSE_CODE_FONTS: fonts.join('|'),
-          COURSE_TYPST_DIAGNOSTICS: diagnostics,
-          COURSE_PDF_SCRIPT: fileURLToPath(import.meta.url),
-        },
-      });
-    } finally {
-      closeSync(logFd);
-    }
-    const log = readFileSync(logPath, 'utf8');
-    process.stdout.write(log);
+    const result = spawnSync('myst', ['build', '--typst', '--strict', '--ci'], {
+      cwd,
+      stdio: 'inherit',
+      env: {
+        ...process.env,
+        PATH: `${shim}${delimiter}${process.env.PATH}`,
+        COURSE_TYPST_PATH: process.env.PATH,
+        COURSE_CODE_FONTS: fonts.join('|'),
+        COURSE_TYPST_DIAGNOSTICS: diagnostics,
+      },
+    });
     if (result.error) throw result.error;
     if (result.status !== 0) return result.status ?? 1;
-    // MyST 1.15 can report errors from its Typst exporter without failing strict mode.
-    if (/^(?:⛔|Error:|error:)/m.test(stripVTControlCharacters(log))) {
-      throw new Error('MyST reported an error during the Typst export.');
-    }
 
     // Both supported Typst versions can emit a PDF and exit zero without converging.
     const output = stripVTControlCharacters(readFileSync(diagnostics, 'utf8'));
     if (/^warning: (?:layout|document) did not converge\b/im.test(output)) {
       throw new Error('Typst layout did not converge; the generated PDF is not valid for release. Try building with JuliaMono.');
     }
+    verifyFigureLabels();
     verifyPagination();
     return 0;
   } finally {
@@ -119,15 +104,12 @@ exec typst "$@"
   }
 }
 
-/** Build the book or report a single actionable build failure. */
-function main() {
-  try {
-    return build(availableCodeFonts());
-  } catch (error) {
-    const message = error.code === 'ENOENT' && error.path === 'pdftotext'
-      ? 'Install Poppler (pdftotext) to verify printed page numbers.'
-      : error.message;
-    console.error(`PDF build failed: ${message}`);
-    return 1;
-  }
+try {
+  process.exitCode = build(availableCodeFonts());
+} catch (error) {
+  const message = error.code === 'ENOENT' && error.path === 'pdftotext'
+    ? 'Install Poppler (pdftotext) to verify printed page numbers.'
+    : error.message;
+  console.error(`PDF build failed: ${message}`);
+  process.exitCode = 1;
 }

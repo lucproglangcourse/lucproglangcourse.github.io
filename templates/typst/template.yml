@@ -9,7 +9,7 @@ files:
   - style.typ
   - aside_style.typ
   - LICENSE
-
+  
 authors:
   - name: Freek Pols
     github: FreekPols
@@ -38,15 +38,6 @@ doc:
   - id: venue
 
 options:
-  - id: draft_label
-    type: string
-    description: Dated draft label shown on the title page
-  - id: draft_note
-    type: string
-    description: One-sentence description of the revision in progress
-  - id: cover_doi
-    type: string
-    description: Publication DOI printed on the title page
   - id: kind
     type: string
     description: The "kind" of the content, e.g. "Original Research" - shown as the title of the margin content on the first page
@@ -58,7 +49,7 @@ options:
     description: An image path that is shown in the front page
   - id: coverposition
     type: number
-    description: Sets the vertical position of the cover
+    description: Sets the vertical position of the cover 
   - id: cover_width
     type: number
     description: Sets the width of the coverfigure
@@ -111,12 +102,12 @@ options:
     description: sets the linespancing (default 0.5 (em))
   - id: justification
     type: boolean
-    description: sets the justifcation
+    description: sets the justifcation 
 
  # theme style
   - id: colortheme
     type: string
-    description: theme color
+    description: theme color 
   - id: colorheadings
     type: string
     description: color of the headings
@@ -125,6 +116,17 @@ options:
   - id: preface
     type: string
     description: a preface which is not included online
+
+# title-page draft notice and DOI
+  - id: draft_status
+    type: string
+    description: draft status and date line shown on the title page
+  - id: draft_note
+    type: string
+    description: brief revision note shown on the title page
+  - id: book_doi
+    type: string
+    description: DOI identifier shown on the title page
 
 parts:
   - id: preface

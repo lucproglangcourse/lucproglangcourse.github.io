@@ -16,41 +16,43 @@ project:
           state: IL
           country: USA
           ror: https://ror.org/04b6x2g63
+  toc:
+    - file: chapters/index.md
+    - pattern: 'chapters/*.md'
+  numbering:
+    title: true
   license:
     content: CC-BY-4.0
     code: MIT
-  # MyST resolves DOI links using these local records before querying doi.org.
-  bibliography: [chapters/refs.bib]
+  bibliography:
+    - chapters/references.bib
   parts:
     preface: preface.md
-  github: https://github.com/lucproglangcourse/lucproglangcourse.github.io
   plugins:
     - version.mjs
-  numbering:
-    title: true
-  toc:
-    - file: chapters/index.md
-    - pattern: 'chapters/[0-9]*.md'
+  github: https://github.com/lucproglangcourse/lucproglangcourse.github.io
   exports:
     - format: typst
-      # The template adds the preface; the site landing page and archives are not chapters.
+      # The template inserts the Preface part as unnumbered front matter.
       toc:
         - file: chapters/index.md
-        - pattern: 'chapters/[0-9]*.md'
+        - pattern: 'chapters/*.md'
       template: ./templates/typst
       output: _build/typst/proglang.typ
-      draft_label: Spring 2027 Edition
-      draft_note: >-
-        This open textbook is continuously updated. Contributions, corrections, and suggestions
-        are welcome.
-      cover_doi: 10.6084/m9.figshare.35388376
       show_pagenumber: true
       papersize: us-letter
+      # Side margins are percentages of page width (1.275 inches each on Letter).
       margin_left: 15
       margin_right: 15
+      # Vertical margins are in centimeters; leave extra room for page numbers.
       margin_top: 2.5
       margin_bottom: 3
+      # In em; verified with the wider margins and all three code fonts.
       linespacing: 0.62
+      # Title-page status notice and reserved DOI (export options avoid MyST DOI lookup).
+      draft_status: "Spring 2027 Edition"
+      draft_note: "This open textbook is continuously updated. Contributions, corrections, and suggestions are welcome."
+      book_doi: "10.6084/m9.figshare.35388376"
 
 site:
   template: book-theme
