@@ -7,6 +7,7 @@
 
 ```{include} chapters/index.md
 :start-at: ## AI Disclosure
+:end-before: For updates, see the
 ```
 
-Course version {course-version}`Unknown`
+Course version {course-version}`Unknown` · For updates, see the [online edition](https://lucproglangcourse.github.io/).

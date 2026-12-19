@@ -5,7 +5,7 @@
   - This is a *on-campus*, face-to-face class involving lectures, group activities, etc.
   - To earn points for group activities or other in-class activities, you are required to participate during class time (in person or remotely) or make up for the work outside of class.
   - If you have a scheduled absence, please ask a classmate to record the session for you and/or share their notes. In addition, some prerecorded videos are available through Panopto or YouTube.
-  - The university's statement about the observation of religious holidays is available [here](https://www.luc.edu/academicaffairs/homenews/honoringstudentreligiousobservances.shtml).
+  - See [Loyola's guidance on student religious observances](https://www.luc.edu/academicaffairs/homenews/honoringstudentreligiousobservances.shtml).
 
 - *Estimated workload: 9 to 12 hours per week including class time.*
 
@@ -32,21 +32,13 @@
 
   - [Läufer and Thiruvathukal's book chapter on concurrency](https://arxiv.org/abs/1705.02899)
 
-  - [Scala tutorials](https://docs.scala-lang.org/tutorials.html)
-
-    - Scala for Java programmers
-    - Getting started with Scala in IntelliJ/sbt
+  - [Scala 3 documentation and language reference](https://docs.scala-lang.org/scala3/)
 
   - [Scala 3 book](https://docs.scala-lang.org/scala3/book/introduction.html)
 
   - [Wampler's Programming Scala book](https://learning.oreilly.com/library/view/programming-scala-3rd/9781492077886)
 
   - [Horstmann's Scala for the Impatient book (selected chapters)](https://learning.oreilly.com/library/view/scala-for-the/9780138033613/)
-
-  - [online Scala exercises by 47 Degrees](https://www.scala-exercises.org/)
-
-    - Scala tutorial
-    - Std Lib
 
   - [Programming with Rust book](https://learning.oreilly.com/library/view/programming-with-rust/9780137889754/)
 
@@ -125,7 +117,7 @@
 
   (Please see also [luc.edu/sac/faculty](https://luc.edu/sac/faculty).)
 
-- *Information about Title IX:* As an instructor, I am a Responsible Campus Partner ("RCP") under Loyola's Comprehensive Policy and Procedures for Addressing Discrimination, Sexual Misconduct, and Retaliation (available at [luc.edu/equity](https://luc.edu/equity). While my goal is for you to be able to engage fully and authentically with our course material through class discussions and written work, I also want to be transparent that as a RCP I am required to report certain disclosures of sexual misconduct (including sexual assault, sexual harassment, intimate partner and/or domestic violence, and/or stalking) to the Office for Equity & Compliance ("OEC"). As the University’s Title IX office, the OEC coordinates the University's response to reports and complaints of sexual misconduct (as well as discrimination of any kind) to ensure students' rights are protected.
+- *Information about Title IX:* As an instructor, I am a Responsible Campus Partner ("RCP") under Loyola's Comprehensive Policy and Procedures for Addressing Discrimination, Sexual Misconduct, and Retaliation (available at [luc.edu/equity](https://luc.edu/equity)). While my goal is for you to be able to engage fully and authentically with our course material through class discussions and written work, I also want to be transparent that as a RCP I am required to report certain disclosures of sexual misconduct (including sexual assault, sexual harassment, intimate partner and/or domestic violence, and/or stalking) to the Office for Equity & Compliance ("OEC"). As the University’s Title IX office, the OEC coordinates the University's response to reports and complaints of sexual misconduct (as well as discrimination of any kind) to ensure students' rights are protected.
 
   As an instructor, I also have an obligation under Illinois law to report disclosures of or suspected instances of child abuse or neglect (<https://luc.edu/hr/legal-notices/mandatedreportingofchildabuseandneglect>).
 

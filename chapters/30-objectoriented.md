@@ -166,11 +166,19 @@ assert(recorded.toVector == Vector(
 
 The processor still holds at most `capacity` words and hands off one snapshot at a time. Copying the window costs time and space proportional to its size per update; the console observer doesn't retain those snapshots. The test deliberately does, so we can assert on them after processing. We paid for testability with one named abstraction and explicit dependencies, not by accumulating the entire stream in production.
 
+```{raw:typst}
+#block(breakable: false)[
+```
+
 :::{note}
-The test shown above only checks whether the total output is correct after processing the entire input given.
-So we still have to test the correct interactive behavior of our sliding queue logic, i.e., every time we consume an input value, we produce an output showing the updated queue.
+The test above checks all snapshots after processing finishes, but not when they were emitted.
+To check interactive behavior, verify that each input triggers an output before the next input is read.
 The [console app](https://github.com/lucproglangcourse/consoleapp-java) and [iterators](https://github.com/lucproglangcourse/iterators-scala) examples illustrate how to set up a mini-framework for testing the interactive correctness of our code.
 :::
+
+```{raw:typst}
+]
+```
 
 (secdomainmodelsoo)=
 ## Defining domain models in object-oriented languages

@@ -55,10 +55,10 @@ The following example shows cross-compilation of a small C program on a developm
    main() {
      puts("hello ETL!");
    }
-   [laufer@boole:~/Work/hello] $ ~/Work/OpenWrt-SDK-15.05.1-ramips-rt305x_\
-     gcc-4.8-linaro_uClibc-0.9.33.2.Linux-x86_64/staging_dir/\
-     toolchain-mipsel_24kec+dsp_gcc-4.8-linaro_uClibc-0.9.33.2/bin/\
-     mipsel-openwrt-linux-uclibc-gcc hello.c
+   [laufer@boole:~/Work/hello] $ sdk=~/Work/OpenWrt-SDK-15.05.1-ramips-rt305x_
+   sdk+=gcc-4.8-linaro_uClibc-0.9.33.2.Linux-x86_64
+   toolchain=toolchain-mipsel_24kec+dsp_gcc-4.8-linaro_uClibc-0.9.33.2
+   "$sdk/staging_dir/$toolchain/bin/mipsel-openwrt-linux-uclibc-gcc" hello.c
    ```
 
 2. Now we deploy the resulting executable to the target environment using, say, `scp`.

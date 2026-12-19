@@ -135,11 +135,15 @@
 // follows its claim and its scope stays with the argument.
 #show place.where(float: true): it => it.body
 
-// MyST 1.15 emits chapter references as site URLs with the chapter title as link text.
-// Use that shared title as a PDF destination, without a layout-dependent query.
+// Normalize MyST's generated link targets, without changing the link labels.
 #show link: it => {
   if type(it.dest) == str and it.dest.starts-with("/chapters/") {
+    // Use the shared chapter title as a PDF destination, without a layout query.
     link(label("course-chapter:" + chapter-title(it.body)), it.body)
+  } else if type(it.dest) == str and (it.dest.starts-with("https://") or it.dest.starts-with("http://") or it.dest.starts-with("mailto:")) {
+    // MyST 1.15 applies markup escapes inside quoted URL strings as well as prose.
+    let dest = it.dest.replace(regex("\\\\([_#@&])"), m => m.captures.first())
+    if dest != it.dest { link(dest, it.body) } else { it }
   } else {
     it
   }
@@ -160,6 +164,8 @@
 // the preface and its subsections stay in the outline without stepping counters.
 #{
   set heading(numbering: none)
+  // Fit the copyable citation and the edition footer on the same page.
+  show raw.where(block: true, lang: "bibtex"): set text(size: 8pt)
   [
 = Preface
 
