@@ -1,13 +1,17 @@
 (chapter-overview)=
 # Overview
 
-In this chapter, we present the course's key learning outcomes, introductory resources, high-level course outline, and Bloom's taxonomy mapping.
+Suppose you write a program to report the most frequent words in a sliding window over a live text stream. On every small test file, the program produces the exact right counts. Then you point it at a multi-gigabyte log stream and it crashes with an out-of-memory error—because the implementation quietly buffered the entire input or retained every past window in memory.
+
+Nothing was wrong with the program's *functional* output on small inputs. The failure came from how the design handled state, evaluation order, and resource bounds. Programming paradigms exist precisely to give us different mental models and language mechanisms for structuring computation so that **correctness**, **testability**, **maintainability**, and **constant-space scalability** are designed in rather than bolted on afterward.
+
+In this chapter, we set out the course's learning outcomes, introductory resources, high-level roadmap, and Bloom's taxonomy mapping.
 
 ## Key learning outcomes
 
-We deliberately chose the learning outcomes for this course to complement other courses in your computer science or software engineering curriculum. Upon entering this course, you will already be familiar with the imperative and object-oriented paradigms, coming from languages such as Java, C++, C#, or Python. Most likely, you will also be familiar with basic machine architecture and memory management using C or C++.
+We deliberately chose the learning outcomes for this course to complement other courses in your computer science or software engineering curriculum. Upon entering this course, you are already familiar with imperative and object-oriented programming in languages such as Java, C++, C#, or Python, as well as basic machine architecture and memory management.
 
-In this course, we will pursue two overarching learning outcomes and three more specific ones:
+In this course, we pursue two overarching learning outcomes and three more specific ones:
 
 - an overview of programming paradigms (see [](10-background.md), [](75-otherparadigms.md))
 - an understanding of the programming language design space (see [](10-background.md), [](80-principles.md))
@@ -15,7 +19,7 @@ In this course, we will pursue two overarching learning outcomes and three more 
 - an understanding of program representation and interpretation/execution (see [](50-representationinterpretation.md))
 - basic competence in concurrent programming (see [](60-concurrency.md))
 
-Given the widespread availability in multi-core hardware ranging from mobile devices to enterprise servers, there is a growing interest in programming paradigms and techniques that will take advantage of this hardware. Functional programming, which de-emphasizes mutable state, in conjunction with suitable concurrency constructs, is particularly useful. We will also "look under the hood" by studying how to represent programs and interpret, execute, or otherwise process those representations.
+Across the semester, we revisit the same sliding-window stream problem in each paradigm so you can compare trade-offs directly rather than in the abstract. Because modern hardware is ubiquitously multi-core—from phones to cloud servers—we pay particular attention to how de-emphasizing mutable state in functional programming pairs naturally with structured concurrency. We also "look under the hood" by representing programs as data structures and writing interpreters that execute them directly from formal operational semantics.
 
 ## Resources
 
