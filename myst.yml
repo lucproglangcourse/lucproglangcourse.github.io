@@ -19,6 +19,9 @@ project:
   toc:
     - file: chapters/index.md
     - pattern: 'chapters/*.md'
+  exclude:
+    - chapters/detailedoutline.md
+    - chapters/keyresources.md
   numbering:
     title: true
   license:
