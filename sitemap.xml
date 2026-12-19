@@ -38,9 +38,6 @@
     <loc>http://pre.render/chapters/summary</loc>
   </url>
   <url>
-    <loc>http://pre.render/chapters/references</loc>
-  </url>
-  <url>
     <loc>http://pre.render/chapters/principles</loc>
   </url>
   <url>
@@ -51,5 +48,11 @@
   </url>
   <url>
     <loc>http://pre.render/chapters/syllabus</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/references</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/bookindex</loc>
   </url>
 </urlset>
