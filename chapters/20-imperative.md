@@ -891,7 +891,7 @@ for word <- words do
 
 **Goal:** How can we test the sequence of windows without touching the console or retaining the whole input in production? The queue uses $O(n)$ space bounded by `capacity`, regardless of the number of words processed. The input reader holds one line at a time, so this is a bound on the window state, not on the size of an arbitrarily long line or word.
 
-In the [object-oriented refactoring](#making-command-line-applications-testable), we'll satisfy the same specification and window-state bound while separating the update logic from the console. In chapter [](40-functional.md), we'll complete the progression with a [functional implementation](#functional-sliding-window).
+In the [object-oriented refactoring](#making-command-line-applications-testable), we'll satisfy the same specification and window-state bound while separating the update logic from the console. Chapter [](40-functional.md) gives a [functional implementation](#functional-sliding-window). Later we revisit the contract as a [Prolog relation](#relational-sliding-window) and compare it with queries, streams, events, and constraints in chapter [](75-otherparadigms.md).
 
 :::{tip} NFR Scorecard
 For the imperative sliding-window CLI:

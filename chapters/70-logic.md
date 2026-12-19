@@ -124,6 +124,60 @@ In the following queries, the variable `X` is used to find all possible values t
 % Output: false.
 ```
 
+(relational-sliding-window)=
+### The sliding window as a relation
+
+Return to the [shared sliding-window specification](#sliding-window-specification): for each incoming word, keep at most the last `Capacity` words in arrival order, including duplicates. Instead of updating a queue, describe how the previous window, the new word, and the next window fit together. There are two cases: append to a window with room; otherwise drop its oldest word before appending.
+
+```prolog
+% Sliding-window relations over finite lists of pretokenized words.
+
+%! next_window(+Capacity, +Previous, ?Word, ?Next) is semidet.
+%  Previous is a proper list; reject a nonpositive capacity or oversized window.
+next_window(Capacity, Previous, Word, Next) :-
+    integer(Capacity),
+    Capacity > 0,
+    length(Previous, Size),
+    ( Size < Capacity,
+      append(Previous, [Word], Next)
+    ; Size =:= Capacity,
+      Previous = [_Oldest | Rest],
+      append(Rest, [Word], Next)
+    ).
+
+%! sliding_windows(+Capacity, +Words, ?Windows) is semidet.
+%  Start empty and relate a finite input list to one snapshot per word.
+sliding_windows(Capacity, Words, Windows) :-
+    integer(Capacity),
+    Capacity > 0,
+    window_history(Words, Capacity, [], Windows).
+
+%! window_history(+Words, +Capacity, +Previous, ?Windows) is semidet.
+%  Previous is the window just before the first remaining input word.
+window_history([], _, _, []).
+window_history([Word | Words], Capacity, Previous, [Next | Windows]) :-
+    next_window(Capacity, Previous, Word, Next),
+    window_history(Words, Capacity, Next, Windows).
+```
+
+```prolog
+?- sliding_windows(3, [asdf, qwer, oiui, zxcv], Windows).
+% Windows = [[asdf], [asdf,qwer], [asdf,qwer,oiui], [qwer,oiui,zxcv]].
+
+?- next_window(3, [asdf, qwer, oiui], zxcv, [qwer, oiui, zxcv]).
+% true.
+
+?- next_window(3, [asdf, qwer, oiui], Word, [qwer, oiui, zxcv]).
+% Word = zxcv.
+
+?- next_window(3, [Oldest, qwer, oiui], zxcv, [qwer, oiui, zxcv]).
+% The query succeeds without binding Oldest.
+```
+
+A bound result becomes a test; a variable in the word position lets unification recover that word. Nothing in the successor reveals the discarded oldest word. The final query supplies the previous list's shape deliberately: with a wholly unbound previous window, `length/2` can generate ever longer lists on backtracking, even though the capacity checks eventually reject each oversized candidate. A relation's meaning does not tell us which call patterns terminate.
+
+An empty input list gives an empty history for positive capacity; a nonpositive capacity fails even on empty input. The history predicate is a **finite test oracle**, not the production stream processor. It receives an entire input list and, when asked to produce the history, retains every snapshot. For incremental processing, a driver could call `next_window/4` per word with a known previous window, emit the result, and discard old snapshots and search state.
+
 ## 8-Queens Example in Prolog
 
 The 8-queens problem is to place 8 queens on a chessboard so that no two queens threaten each other.
@@ -218,7 +272,7 @@ mechanisms for controlling search and determinism.
 :::{tip} NFR Scorecard
 For the Prolog relations and searches in this chapter:
 
-- **Testability — Conditional.** Queries give direct tests of a relation, but a terminating query in one argument mode tells us little about termination in another.
+- **Testability — Conditional.** The window relation checks expected snapshots directly, but a terminating query in one argument mode tells us little about termination in another.
 - **Reliability — Conditional.** Unification enforces agreement between terms; it does not guarantee that a search finds an intended answer in time.
 - **Maintainability — Conditional.** Facts and rules express relations directly, but goal order and cut can affect behavior in ways a declarative reading misses.
 - **Constant-space scalability — Challenging.** Backtracking can retain additional choice points as search depth grows, even when answers are consumed one at a time.
