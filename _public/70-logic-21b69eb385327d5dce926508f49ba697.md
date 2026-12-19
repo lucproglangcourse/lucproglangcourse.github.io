@@ -2,6 +2,13 @@
 
 In this chapter, we introduce the logic programming paradigm, which is based on formal logic. Programs are written as sets of facts and rules, and computation is performed by querying these facts and rules. Prolog is the most well-known logic programming language.
 
+:::{note} NFR Design Forces
+- **Testability:** Which queries check intended answers, and which also check termination or answer order?
+- **Reliability:** Can the same relation behave differently when different arguments are instantiated?
+- **Maintainability:** When does search control obscure the meaning of a rule?
+- **Constant-space scalability:** What must backtracking remember as the search deepens?
+:::
+
 ## Core Elements
 
 The logic programming paradigm is characterized by **computation as logical deduction**.
@@ -207,6 +214,15 @@ Because of these drawbacks, the cut is often described as *"a necessary evil"* o
 *"Prolog’s goto statement"*. More modern logic programming systems (e.g., Mercury,
 constraint logic programming) try to avoid or replace cut with more principled
 mechanisms for controlling search and determinism.
+
+:::{tip} NFR Scorecard
+For the Prolog relations and searches in this chapter:
+
+- **Testability — Conditional.** Queries give direct tests of a relation, but a terminating query in one argument mode tells us little about termination in another.
+- **Reliability — Conditional.** Unification enforces agreement between terms; it does not guarantee that a search finds an intended answer in time.
+- **Maintainability — Conditional.** Facts and rules express relations directly, but goal order and cut can affect behavior in ways a declarative reading misses.
+- **Constant-space scalability — Challenging.** Backtracking can retain additional choice points as search depth grows, even when answers are consumed one at a time.
+:::
 
 ## Practice
 
