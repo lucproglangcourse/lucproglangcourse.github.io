@@ -164,7 +164,9 @@ $$
 
 $$
 \text{(E-Plus)}\quad \frac{(e_1, M) \Downarrow r_1 \qquad (e_2, M) \Downarrow r_2}{(e_1 + e_2, M) \Downarrow r_1 + r_2}
-\qquad\qquad
+$$
+
+$$
 \text{(E-Minus)}\quad \frac{(e_1, M) \Downarrow r_1 \qquad (e_2, M) \Downarrow r_2}{(e_1 - e_2, M) \Downarrow r_1 - r_2}
 $$
 
@@ -172,8 +174,9 @@ In contrast to expression evaluation, statement execution does not yield a value
 
 $$
 \text{(S-Assign)}\quad \frac{(e, M) \Downarrow r}{(x = e, M) \Downarrow M'}
-\quad\text{where } M'(x).\text{get} = r \text{ and } M'(y) = M(y) \text{ for } y \neq x
 $$
+
+where $M'(x).\text{get} = r$ and $M'(y) = M(y)$ for all $y \neq x$.
 
 $$
 \text{(S-Seq)}\quad \frac{(S_1, M) \Downarrow M' \qquad (S_2, M') \Downarrow M''}{(S_1; S_2, M) \Downarrow M''}
@@ -184,7 +187,11 @@ $$
 $$
 
 $$
-\text{(S-While-True)}\quad \frac{(e, M) \Downarrow r \quad (r \neq 0) \qquad (S, M) \Downarrow M' \qquad (\text{while } (e)\; S, M') \Downarrow M''}{(\text{while } (e)\; S, M) \Downarrow M''}
+\text{(S-While-True)}\quad
+\frac{\begin{array}{c}
+(e, M) \Downarrow r \quad (r \neq 0) \qquad (S, M) \Downarrow M' \\
+(\text{while } (e)\; S, M') \Downarrow M''
+\end{array}}{(\text{while } (e)\; S, M) \Downarrow M''}
 $$
 
 Note that the connection between the various statements is that they share a single store: in `x = 2; y = x + 1`, the second reference to `x` reflects the effect of the first assignment because both statements operate on the shared store $M$.
@@ -361,6 +368,8 @@ S   ::=     Lval = e
     |       while (e) do S
 ```
 
+### Structured operational semantics (SOS)
+
 We first formalize the intuitive execution semantics of the toy language. As before, the point of doing this is to present the basic ideas in the interpreter without getting tied up in the programming details of the interpreter. In any case, these details are presented later in this lecture. In particular, in this initial first cut, we will begin by ignoring declarations. Also, in this new presentation, we extend the memory store to map identifiers not only to integer variable objects but also to record objects, each of which maps field names to their corresponding variable objects.
 
 Recall that we viewed variables as objects with two capabilities:
@@ -382,7 +391,9 @@ We now distinguish three big-step judgments over the memory store $M$:
 
 $$
 \text{(L-Var)}\quad \frac{M(x) = \ell}{(x, M) \downarrow \ell}
-\qquad\qquad
+$$
+
+$$
 \text{(L-Field)}\quad \frac{(e, M) \Downarrow r \qquad r.\text{lookup}(f) = \ell}{(e.f, M) \downarrow \ell}
 $$
 
@@ -396,7 +407,9 @@ $$
 
 $$
 \text{(R-Plus)}\quad \frac{(e_1, M) \Downarrow v_1 \qquad (e_2, M) \Downarrow v_2}{(e_1 + e_2, M) \Downarrow v_1 + v_2}
-\qquad\qquad
+$$
+
+$$
 \text{(R-Minus)}\quad \frac{(e_1, M) \Downarrow v_1 \qquad (e_2, M) \Downarrow v_2}{(e_1 - e_2, M) \Downarrow v_1 - v_2}
 $$
 
@@ -404,8 +417,9 @@ $$
 
 $$
 \text{(S-Assign-LVal)}\quad \frac{(L, M) \downarrow \ell \qquad (e, M) \Downarrow v}{(L = e, M) \Downarrow M'}
-\quad\text{where } M'(\ell) = v \text{ and } M'(y) = M(y) \text{ for } y \neq \ell
 $$
+
+where $M'(\ell) = v$ and $M'(y) = M(y)$ for all $y \neq \ell$.
 
 ### Implementation
 

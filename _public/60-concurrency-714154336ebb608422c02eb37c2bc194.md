@@ -307,17 +307,15 @@ $$
 In our case, there are $kn$ steps, of which the first thread chooses $n$; there are $C(kn, n)$ possibilities for this.
 This leaves $(k-1)n$ steps, of which the second thread chooses $n$, and so on.
 At the end, there are $n$ steps left, which are the only choice for the last thread.
-The total number of choices is the product of choices for each thread:
+The total number of interleavings is the product of choices across all $k$ threads. Expanding each binomial coefficient produces a telescoping product in which the second factor in each denominator cancels the next numerator, and $0! = 1$ in the final term:
 
 $$
-C(kn, n) \cdot C((k-1)n, n) \cdots C(2n, n) \cdot C(n, n) =
-\frac{(kn)!}{n!(kn-n)!} \cdot \frac{((k-1)n)!}{n!((k-1)n-n)!} \cdots \frac{(2n)!}{n!(2n-n)!} \cdot \frac{n!}{n!(n-n)!}
-$$
-
-Here the second factor in each denominator cancels out against the numerator of the next top-level factor and the second factor in the last denominator is $1$, leaving
-
-$$
-\frac{(kn)!}{(n!)^k}
+\begin{aligned}
+N(k, n)
+  &= C(kn, n) \cdot C((k-1)n, n) \cdots C(2n, n) \cdot C(n, n) \\
+  &= \frac{(kn)!}{n!\,((k-1)n)!} \cdot \frac{((k-1)n)!}{n!\,((k-2)n)!} \cdots \frac{n!}{n!\,0!} \\
+  &= \frac{(kn)!}{(n!)^k}
+\end{aligned}
 $$
 
 As the number of threads and/or their number of steps grow beyond two, the number of interleavings gets very large:
