@@ -1,4 +1,4 @@
-/** Preserve published URLs and bookmarks without depending on the old toolchain. */
+/** Preserve published URLs without rebuilding retired pages or replacing live course content. */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = '_build/html';
@@ -76,7 +76,14 @@ for (const folder of ['source/todo', 'chapters/todo']) {
 mkdirSync(`${root}/syllabi`, { recursive: true });
 for (const term of ['2017spring', '2018spring', '2018Fall', '2019Fall', '2020Fall',
   '2021Fall', '2022Fall', '2023Fall', '2024Fall', '2025Fall', '2026spring']) {
-  redirectChapter(`syllabi/${term}`, `syllabi/${term.toLowerCase()}`);
+  // Preserve the flat URL and both former MyST routes without publishing archive content.
+  const slug = term.toLowerCase();
+  redirect(`syllabi/${term}`, '/chapters/syllabus/', {}, 'syllabus');
+  for (const folder of ['source', 'chapters']) {
+    const path = `${folder}/syllabi/${slug}`;
+    mkdirSync(`${root}/${path}`, { recursive: true });
+    redirect(`${path}/index`, '/chapters/syllabus/', {}, 'syllabus');
+  }
 }
 redirect('syllabi/2026FallAndBeyond', '/chapters/syllabus/', {}, 'syllabus');
 mkdirSync(`${root}/_static`, { recursive: true });

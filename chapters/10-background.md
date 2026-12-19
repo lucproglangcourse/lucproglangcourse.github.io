@@ -36,13 +36,13 @@ A *nonfunctional requirement* specifies a quality attribute of `f` itself or of 
 
 In practice, requirements are not static documents; they raise recurring process questions—how requirements evolve across the development lifecycle, how much big upfront design (BUFD) to trade off against a minimum viable product (MVP), and how automated testing and refactoring keep a codebase aligned with both FRs and NFRs as it grows.
 
-@kazman1994quality compare six architectural design operations against eight software quality factors. A `+` marks a proposed benefit, `−` a proposed cost, and `+/−` an effect that can go either way; a blank means no significant predictable effect is asserted. For example, abstraction can improve modifiability while costing performance, and replication can improve reliability while making modification harder. These are context-dependent trade-offs, not guarantees. The book's later scorecards ask related questions about testability and constant-space scalability, neither of which is a column in this matrix.
+Kazman and Bass (1994) compare six architectural design operations against eight software quality factors. A `+` marks a proposed benefit, `−` marks a proposed cost, and `+/−` marks an effect that can go either way; a blank means no significant predictable effect is asserted. For example, abstraction can improve modifiability while costing performance, and replication can improve reliability while making modification harder. These are context-dependent trade-offs, not guarantees. The book's later scorecards ask related questions about testability and constant-space scalability, neither of which is a column in this matrix.
 
 :::{figure} images/KazmanQualityFactors.png
 :align: center
 :alt: Matrix of six architectural design operations by eight quality factors. Abstraction helps modifiability but can hurt performance; replication helps reliability but can hurt modifiability.
 
-Quality factors versus design operations, adapted from Table 2 in @kazman1994quality.
+Quality factors versus design operations, adapted from Table 2 in Kazman and Bass (1994).
 :::
 
 **Static and dynamic qualities.** Maintainability concerns the structure of the program; latency, throughput, and peak memory concern its behavior under a workload. Some qualities span both perspectives: reliability is about what happens in execution, but a compiler can rule out some execution failures before the program runs. Conversely, a load test measures a dynamic property for the workloads tested; it does not prove a bound for all inputs. Whether a property concerns execution is a different question from when or how we check it.
@@ -124,7 +124,7 @@ The resources in this section cover fundamental models of computation, language 
 - [overview talk](http://klaeufer.github.io/luc-amc.html) by Läufer and Thiruvathukal
 - [programming languages paradigms: diagram](https://www.info.ucl.ac.be/~pvr/paradigmsDIAGRAMeng108.jpg) by Van Roy
 - [programming languages paradigms: book chapter](https://www.info.ucl.ac.be/~pvr/VanRoyChapter.pdf) by Van Roy
-- [](80-principles.md), with commentary on the principles from @maclennan1999principles
+- [](80-principles.md), with commentary on the principles from MacLennan (1999)
 - [Turing completeness](https://en.wikipedia.org/wiki/Turing_completeness)
 - [Church-Turing thesis](https://en.wikipedia.org/wiki/Church%E2%80%93Turing_thesis)
 
@@ -172,8 +172,12 @@ Because all Turing-complete languages share the same theoretical expressive powe
 
 ## Further reading
 
+- **Rick Kazman and Len Bass, *Toward Deriving Software Architectures from Quality Attributes* (1994).** See Table 2 for the original matrix of benefits and costs discussed in this chapter.
+- **Bruce J. MacLennan, *Principles of Programming Languages: Design, Evaluation, and Implementation* (3rd ed., 1999).** Explains the language design principles used in the appendix to evaluate features and trade-offs.
 - **Robert W. Sebesta, *Concepts of Programming Languages* (12th ed., Pearson).** Accessible survey of language design, paradigms, and implementation.
 - **Peter Van Roy and Seif Haridi, *Concepts, Techniques, and Models of Computer Programming* (MIT Press, 2004).** Systematic treatment of paradigms organized around the paradigm concept diagram linked in this chapter.
 - **Martin Fowler, *Refactoring: Improving the Design of Existing Code* (2nd ed., Addison-Wesley, 2018).** The standard catalog of behavior-preserving refactorings and code smells.
 - **Robert C. Martin, *Clean Code* (Prentice Hall, 2008).** Practical guidance on writing maintainable code aligned with the NFRs discussed here.
 - **[ThoughtWorks Technology Radar](https://www.thoughtworks.com/radar).** Regularly updated survey of languages, frameworks, and tools for tracking current industry practice.
+
+See [References](79-references.md) for full publication details.

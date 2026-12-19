@@ -31,19 +31,6 @@ project:
   toc:
     - file: chapters/index.md
     - pattern: 'chapters/[0-9]*.md'
-    - title: Previous syllabi
-      children:
-        - file: chapters/syllabi/2026spring.md
-        - file: chapters/syllabi/2025Fall.md
-        - file: chapters/syllabi/2024Fall.md
-        - file: chapters/syllabi/2023Fall.md
-        - file: chapters/syllabi/2022Fall.md
-        - file: chapters/syllabi/2021Fall.md
-        - file: chapters/syllabi/2020Fall.md
-        - file: chapters/syllabi/2019Fall.md
-        - file: chapters/syllabi/2018spring.md
-        - file: chapters/syllabi/2018Fall.md
-        - file: chapters/syllabi/2017spring.md
   exports:
     - format: typst
       # The template adds the preface; the site landing page and archives are not chapters.
