@@ -332,11 +332,15 @@ This combinatorial explosion is known as the *state-space explosion problem* —
 
 Once we make each thread's fetch-and-store atomic, however, the number of interleavings shrinks dramatically to $k!$.
 
-Keep three caveats in mind when interpreting these counts:
+:::{important}
+**Interpreting interleaving counts**
+
+Keep three caveats in mind when reasoning about concurrent schedules:
 
 - **Execution model:** The formula counts interleavings of atomic single steps under *sequential consistency*; real CPUs and compilers can also reorder unsynchronized memory operations unless prevented by a memory model (such as the Java Memory Model).
 - **Schedules vs. reachable states:** An interleaving count is an upper bound on distinct outcomes—different schedules can end in the same state (for example, `f1, s1, f2, s2` and `f2, s2, f1, s1` both yield `2`).
 - **Verification limits:** Because testing explores only a tiny fraction of possible schedules, reliable concurrent design relies on clear invariants, confinement or immutability, model checking, and static type guarantees rather than ad-hoc retries.
+:::
 
 ## Dealing with shared state
 

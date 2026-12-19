@@ -14,7 +14,7 @@ Paradigm-specific resources are listed in the corresponding chapters' "Reference
 
 ## Code examples
 
-The code examples for this course are at <https://github.com/lucproglangcourse>. (The non-Scala ones are much less likely to change.)
+The code examples for this course are hosted in the [course GitHub organization](https://github.com/lucproglangcourse). (The non-Scala ones are much less likely to change.)
 
 The recommended process for exploring an example is to fork it into
 your own GitHub account. Please create [issues](https://guides.github.com/features/issues) and/or submit [pull
@@ -49,13 +49,13 @@ requests](https://help.github.com/articles/using-pull-requests) with improvement
 
 - **Hands-On Scala**
   *By: Li Haoyi*
-  <https://www.handsonscala.com/>
-  [Chapters 1-5 available free](https://www.handsonscala.com/hands-on-scala-programming-compact-sample.pdf)
+  [Book website](https://www.handsonscala.com/) ·
+  [Chapters 1–5 available free](https://www.handsonscala.com/hands-on-scala-programming-compact-sample.pdf)
 - **Programming in Scala, Fifth Edition**
   *By: Martin Odersky; Lex Spoon; Bill Venners*
   Publisher: Artima Press
   Pub. Date: June 2021
-  <https://www.artima.com/shop/programming_in_scala_5ed>
+  [Artima publisher page](https://www.artima.com/shop/programming_in_scala_5ed)
 - **Programming Scala, 3rd Edition**
   *By Dean Wampler*
   Publisher: O'Reilly Media, Inc.
