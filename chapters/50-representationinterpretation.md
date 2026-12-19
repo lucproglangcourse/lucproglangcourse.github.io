@@ -525,6 +525,8 @@ Type systems are an important aspect of programming languages. We identify four 
 | Static vs. dynamic | When are type constraints checked? |
 | Strong vs. weak (informal) | Which mismatches are rejected, converted, or left unchecked? |
 | Explicit vs. inferred | How much type information must the programmer write? |
+| Nominal vs. structural | How is type compatibility determined? |
+
 **Static versus dynamic** is about when a constraint is enforced. A static check rejects a program before execution; a dynamic check uses the values encountered during execution. A language can use both: Scala infers many types statically and still checks array bounds at runtime. An annotation need not imply runtime enforcement: ordinary Python function annotations are not enforced by the interpreter.
 
 **Strong versus weak** has no single formal definition. Rather than rank languages, ask what a particular operation does: does it reject incompatible operands, convert them implicitly, or allow the programmer to override a guarantee? A defined coercion is not the same as an unsafe reinterpretation of memory. For example, take `1 - "2"`:
@@ -556,9 +558,6 @@ Even with static type safety and runtime memory safety, a program can fail in se
 - **Environmental failures:** A device can fail, permissions can change, or a remote service can time out. A successful local type check does not make these events impossible.
 
 The sliding window in chapter [](40-functional.md) separates **live storage** from **allocation over time**. A window of fixed capacity $k$ retains $O(k)$ element references. An implementation that copies a full window at each of $n$ steps can allocate $O(nk)$ reference slots cumulatively even if each snapshot is consumed and discarded immediately. Keeping every snapshot can make $O(nk)$ of those slots live at once. These bounds do not count arbitrary-sized input elements, line buffering, or a downstream queue. A space bound for the algorithm is not a memory budget or a latency guarantee for the whole system.
-```
-
-*Note:* "Strong" versus "weak" typing is an informal continuum rather than a strict binary; languages also evolve over time (for example, modern Java and C# support local type inference, and Python supports optional static type annotations).
 
 Additional information is available in these references:
 
