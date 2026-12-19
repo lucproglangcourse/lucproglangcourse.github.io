@@ -31,11 +31,20 @@ Declarative notation tends to be concise and close to domain concepts, making co
 
 **Example: SQL**
 
-SQL describes the desired relation while leaving index selection and join order to the database query planner:
+SQL describes the desired result and leaves execution planning to the database. Use the four words from the [shared specification](#sliding-window-specification) as a finite SQLite relation. `pos` represents arrival order and is unique, even when words repeat. The capacity is fixed at three:
 
 ```sql
-SELECT name FROM students WHERE grade > 90;
+WITH observations(pos, word) AS (
+  VALUES (1, 'asdf'), (2, 'qwer'), (3, 'oiui'), (4, 'zxcv')
+)
+SELECT pos, json_group_array(word) OVER (
+  ORDER BY pos ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+) AS snapshot
+FROM observations
+ORDER BY pos;
 ```
+
+`ROWS` counts observations, not distinct words or intervals of position values. At the start there are fewer than two preceding rows, so the first two snapshots are partial; the fourth is `["qwer","oiui","zxcv"]`. The inner `ORDER BY` determines frame membership and order, while the outer one orders the result rows. This query describes a finite batch result. A small frame does not rule out a sort or buffering elsewhere in the execution plan.
 
 **Example: HTML**
 
@@ -106,14 +115,30 @@ This model fits user interfaces, live dashboards, and telemetry streams naturall
 RxJS is a *library*, not a language. The reactive paradigm is expressed directly at the language level in [Elm](https://elm-lang.org/) (pure functional reactive programming) and in Haskell's `reactive-banana` and `reflex` libraries. ReactiveX (Rx) is a cross-language API specification implemented as RxJS, RxJava, and others; in modern Scala 3, backpressured reactive streaming is typically built with [FS2](https://fs2.io/) or [ZIO Streams](https://zio.dev/).
 :::
 
-**Example (RxJS):**
+**Example (RxJS, in a Node.js ES module):**
 
 ```javascript
-const clicks = fromEvent(document, 'click');
-clicks.subscribe(() => console.log('Document clicked!'));
+// Emit independent snapshots from a push source of pretokenized words.
+import { from, scan } from 'rxjs';
+
+/** Keep at most capacity words; reject nonpositive integral capacities. */
+function windowStream(words$, capacity) {
+  if (!Number.isInteger(capacity) || capacity <= 0) {
+    throw new RangeError('capacity must be a positive integer');
+  }
+  return words$.pipe(scan(
+    (previous, word) => [...previous, word].slice(-capacity),
+    []
+  ));
+}
+
+const words$ = from(['asdf', 'qwer', 'oiui', 'zxcv']);
+windowStream(words$, 3).subscribe(snapshot => {
+  console.log(snapshot.join(' '));
+});
 ```
 
-Here `fromEvent` turns discrete DOM click events into an observable stream, and `subscribe` attaches a sink that reacts whenever a new click arrives.
+Unlike the pull-based [`Iterator.scanLeft` example](#functional-sliding-window), the source delivers a value to the pipeline rather than the sink requesting the next one. RxJS `scan` uses the empty seed but does not emit it; an empty source produces no windows. Each update creates a new array: this code never mutates a published snapshot, and observers should treat it as read-only. The array source is a synchronous fixture; with an asynchronous producer, the accumulator's bounded size says nothing about pending work elsewhere. If receipts outpace processing across an asynchronous boundary, choose a buffering or flow-control policy; dropping words changes the shared contract.
 
 ## Aspect-Oriented Programming
 
@@ -148,6 +173,8 @@ aspect LoggingAspect {
 AspectJ extends Java syntax and requires the AspectJ compiler (`ajc`) rather than `javac`. For projects that use Spring, the equivalent Spring AOP annotation approach (`@Aspect`, `@Before`) is often preferred as it integrates with the standard Java toolchain.
 :::
 
+Applied to the running example, a pointcut could time window updates across implementations without mixing timing code into the update logic. Keeping the instrumentation separate makes it easier to change, but also makes its activation less obvious from the update code alone.
+
 ## Dataflow Programming
 
 Dataflow programming models a program as a directed graph of operations connected by data dependencies. Instead of a central program counter stepping through statements, each node fires as soon as its required input values arrive—making independent branches naturally parallelizable in signal processing, spreadsheets, and machine-learning computation graphs:
@@ -178,21 +205,40 @@ result = add(tf.constant(2), tf.constant(3))
 print(result)  # tf.Tensor(5, shape=(), dtype=int32)
 ```
 
+For the word stream, a graph could connect tokenization to a stateful window node, then fan each snapshot out to a counter and a display. The window transitions still depend on arrival order; independent downstream work does not remove that dependency.
+
 ## Event-driven Programming
 
-Event-driven programming organizes execution around an event loop that dispatches incoming events (user clicks, network packets, timers) to registered callbacks. It is the foundation of graphical user interfaces and single-threaded non-blocking I/O runtimes such as Node.js:
+Event-driven programming dispatches incoming events (user clicks, network packets, timers) to registered callbacks. The Node.js example below uses synchronous `EventEmitter` delivery as a deterministic fixture for word arrivals. In an application, a reader could emit those events as input becomes available.
 
 ```javascript
-// Node.js HTTP server: execution is driven by incoming request events
-const http = require('http');
-const server = http.createServer((req, res) => {
-  res.end('Hello, world!');
-});
-server.listen(3000);
+// Adapt word events to bounded state and independent snapshots.
+import { EventEmitter } from 'node:events';
 
-// Browser: UI event drives a callback
-document.querySelector('button')
-  .addEventListener('click', () => alert('Button clicked!'));
+/** Register in arrival order; return a function that removes the listener. */
+function watchWords(source, capacity, emitSnapshot) {
+  if (!Number.isInteger(capacity) || capacity <= 0) {
+    throw new RangeError('capacity must be a positive integer');
+  }
+  const window = [];
+  const onWord = word => {
+    if (window.length === capacity) window.shift();
+    window.push(word);
+    // The callback must not receive an alias to the mutable window.
+    emitSnapshot(window.slice());
+  };
+  source.on('word', onWord);
+  return () => source.off('word', onWord);
+}
+
+const source = new EventEmitter();
+const stop = watchWords(source, 3, snapshot => {
+  console.log(snapshot.join(' '));
+});
+for (const word of ['asdf', 'qwer', 'oiui', 'zxcv']) {
+  source.emit('word', word);
+}
+stop();
 ```
 
 Because event-driven, reactive, dataflow, and concurrent models frequently overlap in practice, it helps to contrast their primary organizing abstractions directly:
@@ -226,10 +272,31 @@ solve(X, Y) :-
 
 Constraint solvers excel at scheduling, routing, and combinatorial optimization problems where imperative search code would be brittle, though debugging performance can require understanding how constraints propagate and which variable-labeling heuristic is used.
 
+**Planning window capacities.** So far we have chosen a capacity and computed its windows. Now ask which capacities are feasible. Suppose two streams must keep at least two and one observations, respectively. Each observation uses one or two storage units, respectively, and together the streams have seven units. Model storage for full windows; this toy budget does not include runtime or queue overhead.
+
+```prolog
+% Plan steady-state capacity for two streams sharing a storage budget.
+:- use_module(library(clpfd)).
+
+%! window_budget(?First, ?Second) is semidet.
+%  Post minimum histories and storage limits without enumerating assignments.
+window_budget(First, Second) :-
+    First in 2..7,
+    Second in 1..7,
+    First + 2 * Second #=< 7.
+
+% ?- window_budget(First, Second), label([First, Second]).
+% (First, Second): (2,1), (2,2), (3,1), (3,2), (4,1), (5,1).
+```
+
+Before enumeration, propagation can rule out a second-stream capacity of three: even the first stream's minimum would make the total eight. `label/1` then enumerates the remaining feasible pairs. This model chooses configuration values; it does not compute snapshots or guarantee that the resulting end-to-end system fits in memory.
+
+**Compare the results.** The [Prolog relation](#relational-sliding-window) checks or generates a finite history; SQL expresses that history over ordered rows. The reactive pipeline and event callback emit snapshots one at a time, but make state and delivery visible in different places. The constraint model answers a different question: how much history can we afford? Use the same expected snapshots to compare behavior where the examples compute windows, then separately ask what each implementation retains and who controls delivery.
+
 :::{tip} NFR Scorecard
 Compare the examples rather than assigning one rating to every paradigm in the survey:
 
-- **Testability — Strong for isolated constraints.** Small models can be checked against known solutions; event-driven behavior also needs tests that control delivery order.
+- **Testability — Strong for the capacity model.** Check feasible pairs against the budget; drive the event handler with a known arrival order and check its snapshots separately.
 - **Reliability — Conditional for streams.** Well-typed events do not guarantee timely delivery, and overload needs an explicit policy.
 - **Maintainability — Conditional for aspects.** Centralizing a cross-cutting policy helps edits but can make its points of application less visible.
 - **Constant-space scalability — Conditional for streams; challenging for search.** Bound buffering and in-flight work in a pipeline; a solver's retained state may grow with the model and search strategy.
