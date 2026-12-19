@@ -55,4 +55,10 @@
   <url>
     <loc>http://pre.render/chapters/bookindex</loc>
   </url>
+  <url>
+    <loc>http://pre.render/chapters/detailedoutline</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/chapters/keyresources</loc>
+  </url>
 </urlset>
