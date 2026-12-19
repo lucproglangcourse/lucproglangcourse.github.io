@@ -167,14 +167,14 @@ Many of these, especially collection types and certain utility types, are *algeb
 
 - `Seq` / `List`
 
-  - <https://www.scala-lang.org/api/current/scala/collection/Seq.html>
-  - <https://www.scala-lang.org/api/current/scala/collection/immutable/List.html>
-  - <https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/lists.sc>
+  - [`scala.collection.Seq` API](https://www.scala-lang.org/api/current/scala/collection/Seq.html)
+  - [`scala.collection.immutable.List` API](https://www.scala-lang.org/api/current/scala/collection/immutable/List.html)
+  - [`lists.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/lists.sc)
   - note the difference between those and tuples
 
 - `Map`
 
-  - <https://www.scala-lang.org/api/current/scala/collection/Map.html>
+  - [`scala.collection.Map` API](https://www.scala-lang.org/api/current/scala/collection/Map.html)
 
 - `Option` / `Either`
 
@@ -205,14 +205,14 @@ Many of these, especially collection types and certain utility types, are *algeb
   `Option` is the simplest example of a *reified optional computation* and serves as an introduction to the wider family of effect types (`Try`, `Either`, `Future`).
   :::
 
-  - <https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/option.sc>
-  - <https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/either.sc>
-  - <http://robsscala.blogspot.com/2012/06/fixing-scalaeither-unbiased-vs-biased.html>
+  - [`option.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/option.sc)
+  - [`either.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/either.sc)
+  - [Right-biased `Either` in Scala](http://robsscala.blogspot.com/2012/06/fixing-scalaeither-unbiased-vs-biased.html)
 
 - `Try`
 
-  - <https://www.scala-lang.org/api/current/scala/util/Try.html>
-  - <https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/try.sc>
+  - [`scala.util.Try` API](https://www.scala-lang.org/api/current/scala/util/Try.html)
+  - [`try.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/try.sc)
 
 By using Scala like a scripting language (such as Python or Ruby), one can solve many problems without even defining custom algebraic data types, except perhaps the occasional tuple, a lightweight aggregation of heterogeneous types based on the Cartesian product.
 The main building blocks in scripting-style Scala are the collection and utility types we just mentioned, along with these behaviors:
@@ -330,22 +330,31 @@ scala> Seq("hello world what up", "hola mundo", "hallo welt")
 res0: Seq[String] = List(hello world what up, hola mundo, hallo welt)
 
 scala> res0.map(s => s.split("\\s+"))
-val res1: Seq[Array[String]] = List(Array(hello, world, what, up), Array(hola, mundo), Array(hallo, welt))
+val res1: Seq[Array[String]] =
+  List(Array(hello, world, what, up), Array(hola, mundo), Array(hallo, welt))
 
-scala> val resultNested = scala.collection.mutable.ArrayBuffer.empty[Array[String]]
-resultNested: scala.collection.mutable.ArrayBuffer[Array[String]] = ArrayBuffer()
+scala> val resultNested =
+     |   scala.collection.mutable.ArrayBuffer.empty[Array[String]]
+resultNested: scala.collection.mutable.ArrayBuffer[Array[String]] =
+  ArrayBuffer()
 
 scala> res0.foreach: line =>
      |   val words = line.split("\\s+")
      |   resultNested += words
 
 scala> resultNested
-res2: scala.collection.mutable.ArrayBuffer[Array[String]] = ArrayBuffer(Array(hello, world, what, up), Array(hola, mundo), Array(hallo, welt))
+res2: scala.collection.mutable.ArrayBuffer[Array[String]] =
+  ArrayBuffer(
+    Array(hello, world, what, up),
+    Array(hola, mundo),
+    Array(hallo, welt)
+  )
 
 // flatMap - the result is a flat collection - this requires nested loops!
 
 scala> res0.flatMap(s => s.split("\\s+"))
-val res3: Seq[String] = List(hello, world, what, up, hola, mundo, hallo, welt)
+val res3: Seq[String] =
+  List(hello, world, what, up, hola, mundo, hallo, welt)
 
 scala> val resultFlat = scala.collection.mutable.ArrayBuffer.empty[String]
 resultFlat: scala.collection.mutable.ArrayBuffer[String] = ArrayBuffer()
@@ -356,7 +365,8 @@ scala> res0.foreach: line =>
      |     resultFlat += word
 
 scala> resultFlat
-res4: scala.collection.mutable.ArrayBuffer[String] = ArrayBuffer(hello, world, what, up, hola, mundo, hallo, welt)
+res4: scala.collection.mutable.ArrayBuffer[String] =
+  ArrayBuffer(hello, world, what, up, hola, mundo, hallo, welt)
 ```
 
 Note also that all of these are methods but look like control structures because of Scala's syntax, which allows you to omit the dot in certain cases of method selection and to use curly braces instead of round parentheses to delimit your argument list.
@@ -395,9 +405,9 @@ val chicagoans: List[Person] = people.filter(_.city == "Chicago")
 **Aggregation** — compute a summary value over a collection (analogous to SQL aggregate functions):
 
 ```scala
-val totalAge: Int    = people.map(_.age).sum               // 140
+val totalAge: Int      = people.map(_.age).sum             // 140
 val averageAge: Double = totalAge.toDouble / people.size   // 28.0
-val oldest: Person   = people.maxBy(_.age)                 // Person(Carol,35,New York)
+val oldest: Person     = people.maxBy(_.age) // Person(Carol,35,New York)
 ```
 
 **Grouping** — partition records by a key (analogous to SQL `GROUP BY`):
@@ -430,7 +440,7 @@ val nums = List(1, 2, 3, 4, 5)
 val total: Int = nums.foldLeft(0)(_ + _)
 // 15
 
-// scanLeft: running totals — returns List[Int] with one more element than the input
+// scanLeft: running totals (one more element than the input)
 val running: List[Int] = nums.scanLeft(0)(_ + _)
 // List(0, 1, 3, 6, 10, 15)
 ```
@@ -815,8 +825,8 @@ Shape = Circle(Int)
 
 We can separately define behaviors on Shapes as functions. Here is an example that illustrates this approach:
 
-- <https://github.com/lucproglangcourse/shapes-oo-scala>
-- <https://github.com/lucproglangcourse/expressions-scala>
+- [shapes-oo-scala](https://github.com/lucproglangcourse/shapes-oo-scala)
+- [expressions-scala](https://github.com/lucproglangcourse/expressions-scala)
 
 We identify the following structural and behavioral concerns:
 
@@ -975,7 +985,7 @@ Here are some examples:
 - [length](https://github.com/scala/scala/blob/v2.12.4/src/library/scala/collection/LinearSeqOptimized.scala#L47)
 
 :::{note}
-The Scala standard library source is available at <https://github.com/scala/scala3> (Scala 3) and <https://github.com/scala/scala> (Scala 2). Collection operations like `foreach`, `foldLeft`, `map`, and `foldRight` are defined in the `scala.collection` package; the [Scala 3 collection API documentation](https://scala-lang.org/api/3.x/) is the most up-to-date reference.
+The Scala standard library source is available in the [Scala 3 repository](https://github.com/scala/scala3) and the [Scala 2 repository](https://github.com/scala/scala). Collection operations like `foreach`, `foldLeft`, `map`, and `foldRight` are defined in the `scala.collection` package; the [Scala 3 collection API documentation](https://scala-lang.org/api/3.x/) is the most up-to-date reference.
 :::
 
 For more details on space complexity and tail recursion, please take a look at these references:
@@ -1083,7 +1093,8 @@ Continuing with our `Fix` over `(Int, Option[A])` example, we perform recursion 
 
 ```scala
 case class Fix(unFix: (Int, Option[Fix])):
-  def cata[B](f: ((Int, Option[B])) => B): B = f((this.unFix._1, this.unFix._2.map(_.cata(f))))
+  def cata[B](f: ((Int, Option[B])) => B): B =
+    f((this.unFix._1, this.unFix._2.map(_.cata(f))))
 ```
 
 Now we can define *algebras* on our functor, such as:
@@ -1260,7 +1271,8 @@ def addIfPresent[F[_]: Monad](fa: F[Int], fb: F[Int]): F[Int] =
 
 addIfPresent(Option(3), Option(4))      // Some(7)
 addIfPresent(Option(3), None)           // None
-addIfPresent(List(1, 2), List(10, 20))  // List(11, 21, 12, 22)  — all combinations (nondeterminism)
+addIfPresent(List(1, 2), List(10, 20))
+// List(11, 21, 12, 22) — all combinations (nondeterminism)
 ```
 
 The `[F[_]: Monad]` context bound makes `addIfPresent` work for *any* monad — `Option`, `List`, `Either`, `Future`, or a custom type — without changing the implementation.

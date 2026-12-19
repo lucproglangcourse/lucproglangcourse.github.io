@@ -191,8 +191,10 @@
     it
   }
 
-  //Heading colors
+  //Heading colors and spacing
   show heading: set text(colorheadings)
+  show heading: set block(below: 0.65em)
+  show heading.where(level: 1): set block(below: 0.85em)
 
 
 // PAGE LAYOUT OF CONTENT
