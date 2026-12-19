@@ -90,7 +90,7 @@
   - C- 75
   - D+ 70
   - D 65
-  - F < 70
+  - F < 65
 
 - *Academic integrity:* [LUC](https://www.luc.edu/academics/catalog/undergrad/reg_academicintegrity.shtml) | [CAS](https://www.luc.edu/cas/advising/academicintegritystatement/) | [Grad](https://www.luc.edu/gradschool/academics_policies.shtml)
 

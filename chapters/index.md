@@ -17,7 +17,7 @@ This open textbook introduces programming language paradigms, program representa
 The book grew out of [COMP 371/471: Programming Languages](https://catalog.luc.edu/search/?search=comp+371) in the [Department of Computer Science](https://www.luc.edu/cs/) at [Loyola University Chicago](https://www.luc.edu/). It is written for advanced undergraduate and graduate students, practicing software engineers, and independent learners with a background in imperative and object-oriented programming.
 
 ```{tip}
-**Working Draft.** This open textbook is continuously updated. Contributions, corrections, and suggestions are *highly welcome!*
+**Spring 2027 Edition.** This open textbook is continuously updated. Contributions, corrections, and suggestions are welcome.
 Please submit [issues](https://github.com/lucproglangcourse/lucproglangcourse.github.io/issues)
 and [pull requests](https://github.com/lucproglangcourse/lucproglangcourse.github.io/pulls).
 ```
