@@ -179,5 +179,3 @@ Because all Turing-complete languages share the same theoretical expressive powe
 - **Martin Fowler, *Refactoring: Improving the Design of Existing Code* (2nd ed., Addison-Wesley, 2018).** The standard catalog of behavior-preserving refactorings and code smells.
 - **Robert C. Martin, *Clean Code* (Prentice Hall, 2008).** Practical guidance on writing maintainable code aligned with the NFRs discussed here.
 - **[ThoughtWorks Technology Radar](https://www.thoughtworks.com/radar).** Regularly updated survey of languages, frameworks, and tools for tracking current industry practice.
-
-See [References](79-references.md) for full publication details.
