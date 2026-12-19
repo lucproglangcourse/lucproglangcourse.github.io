@@ -2,13 +2,31 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const cwd = fileURLToPath(new URL('.', import.meta.url));
 const pdf = join(cwd, '_build/typst/proglang.pdf');
 const preference = ['JuliaMono', 'JuliaMono Nerd Font', 'DejaVu Sans Mono'];
+
+/** Preserve APA title order for the two undated records MyST exports out of order. */
+function orderUndatedReferences(source) {
+  const file = join(dirname(source), 'main.bib');
+  const bib = readFileSync(file, 'utf8');
+  const repositories = /^@misc\{course-example-repositories,\r?\n[\s\S]*?^}\r?\n/m.exec(bib);
+  const concurrency = /^@misc\{concurrency-scala,/m.exec(bib);
+  if (!repositories || !concurrency || repositories.index < concurrency.index) return;
+  // Typst assigns undated suffixes in input order, before sorting the bibliography.
+  writeFileSync(file, bib.slice(0, concurrency.index) + repositories[0] + '\n' +
+    bib.slice(concurrency.index, repositories.index) + bib.slice(repositories.index + repositories[0].length));
+}
+
+if (process.argv[2] === '--order-references') {
+  orderUndatedReferences(process.argv[3]);
+} else {
+  process.exitCode = main();
+}
 
 /** Use the same font search configuration as the compiler, without naming missing fonts. */
 function availableCodeFonts() {
@@ -50,6 +68,7 @@ PATH="$COURSE_TYPST_PATH"
 export PATH
 if [ "$1" = compile ]; then
   shift
+  node "$COURSE_PDF_SCRIPT" --order-references "$1" || exit $?
   typst compile --input "course-code-fonts=$COURSE_CODE_FONTS" "$@" 2>"$COURSE_TYPST_DIAGNOSTICS"
   status=$?
   cat "$COURSE_TYPST_DIAGNOSTICS" >&2
@@ -73,6 +92,7 @@ exec typst "$@"
           COURSE_TYPST_PATH: process.env.PATH,
           COURSE_CODE_FONTS: fonts.join('|'),
           COURSE_TYPST_DIAGNOSTICS: diagnostics,
+          COURSE_PDF_SCRIPT: fileURLToPath(import.meta.url),
         },
       });
     } finally {
@@ -99,12 +119,15 @@ exec typst "$@"
   }
 }
 
-try {
-  process.exitCode = build(availableCodeFonts());
-} catch (error) {
-  const message = error.code === 'ENOENT' && error.path === 'pdftotext'
-    ? 'Install Poppler (pdftotext) to verify printed page numbers.'
-    : error.message;
-  console.error(`PDF build failed: ${message}`);
-  process.exitCode = 1;
+/** Build the book or report a single actionable build failure. */
+function main() {
+  try {
+    return build(availableCodeFonts());
+  } catch (error) {
+    const message = error.code === 'ENOENT' && error.path === 'pdftotext'
+      ? 'Install Poppler (pdftotext) to verify printed page numbers.'
+      : error.message;
+    console.error(`PDF build failed: ${message}`);
+    return 1;
+  }
 }

@@ -91,6 +91,13 @@ Using partial functions with `collect`, `orElse`, and `andThen` gives a powerful
 
 ### Examples Across Languages
 
+```{raw:typst}
+#{
+  // Fit the five-column comparison without shrinking code elsewhere.
+  set text(size: 8pt)
+  [
+```
+
 ```{list-table}
 :header-rows: 1
 
@@ -101,35 +108,73 @@ Using partial functions with `collect`, `orElse`, and `andThen` gives a powerful
   - Scheme
 * - First-class function
   - ```java
-    IntUnaryOperator f =
-      x -> x + 1;
+    IntUnaryOperator
+      f = x -> x + 1;
     ```
-  - `val f = (x: Int) => x + 1`
+  - ```scala
+    val f = (x: Int) =>
+      x + 1
+    ```
   - `f x = x+1`
-  - `(define f (lambda (x) (+ x 1)))`
+  - ```scheme
+    (define f
+      (lambda (x) (+ x 1)))
+    ```
 * - Higher-order function
-  - `list.stream().map(x -> x+1)`
-  - `List(1,2,3).map(_+1)`
+  - ```java
+    list.stream()
+      .map(x -> x + 1);
+    ```
+  - ```scala
+    List(1, 2, 3)
+      .map(_ + 1)
+    ```
   - `map (+1) [1,2,3]`
-  - `(map (lambda (x) (+ x 1)) '(1 2 3))`
+  - ```scheme
+    (map (lambda (x)
+           (+ x 1))
+         '(1 2 3))
+    ```
 * - Immutability
   - `final var y = 5;`
   - `val y = 5`
   - `let y = 5 in ...`
-  - `(define y 5)` (by convention immutable)
+  - `(define y 5)` (immutable by convention)
 * - Recursion
-  - `int fact(int n){ return n==0?1:n*fact(n-1); }`
-  - `def fact(n: Int): Int = if n == 0 then 1 else n * fact(n - 1)`
-  - `fact 0 = 1; fact n = n*fact(n-1)`
-  - `(define (fact n) (if (= n 0) 1 (* n (fact (- n 1)))))`
+  - ```java
+    int fact(int n) {
+      if (n == 0)
+        return 1;
+      return n *
+        fact(n - 1);
+    }
+    ```
+  - ```scala
+    def fact(n: Int):
+        Int =
+      if n == 0 then 1
+      else n * fact(n - 1)
+    ```
+  - ```haskell
+    fact 0 = 1
+    fact n = n *
+      fact (n - 1)
+    ```
+  - ```scheme
+    (define (fact n)
+      (if (= n 0) 1
+          (* n
+             (fact (- n 1)))))
+    ```
 * - Pattern matching
   - Not built-in
   - ```scala
     x match
       case 0 => 1
-      case n => n * fact(n - 1)
+      case n =>
+        n * fact(n - 1)
     ```
-  - `fact 0 = 1; fact n = n*fact (n-1)`
+  - Same equations as in the recursion row
   - Not built-in (simulate with cond)
 * - Lazy evaluation
   - Streams (`Stream.of(1,2,3)`)
@@ -138,12 +183,23 @@ Using partial functions with `collect`, `orElse`, and `andThen` gives a powerful
   - Not default; can simulate with thunks
 * - Closure
   - ```java
-    IntUnaryOperator f =
-      x -> x + y;
+    IntUnaryOperator
+      f = x -> x + y;
     ```
-  - `val f = (x: Int) => x + y`
+  - ```scala
+    val f = (x: Int) =>
+      x + y
+    ```
   - `f = \x -> x + y`
-  - `(define f (lambda (x) (+ x y)))`
+  - ```scheme
+    (define f
+      (lambda (x) (+ x y)))
+    ```
+```
+
+```{raw:typst}
+  ]
+}
 ```
 
 ### Discussion
@@ -317,7 +373,7 @@ scala.io.Source.stdin.getLines().foreach(line => println(line))
 
 - When the body of the iteration produces a *side effect* such as output, we can use `foreach` instead of `continually`.
 - If we want to compute a *result value*, we can use `foldLeft` instead of `foreach`.
-- If we want to compute a *sequence of result values*, one for each original item, we can use `scanLeft` (examples are available [here](https://github.com/lucproglangcourse/iterators-scala)).
+- If we want to compute a *sequence of result values*, we can use `scanLeft` (see the [`scanLeft` examples in the Scala iterators repository](https://github.com/lucproglangcourse/iterators-scala)).
 - If we want to transform a *collection of result values* by independently applying the same function to each item while preserving the collection's skeletal structure, we can use `map`.
 - If we want to do the same as `map` but without introducing an additional level of structural nesting even though the item transformation function does so, we can use `flatMap`, which flattens the inner structure into the outer; an example is the splitting of lines to words seen in the section on console applications. `flatMap` is equivalent to `map` followed by `flatten`.
 
@@ -1052,7 +1108,7 @@ It is perhaps best to look at some conventional and F-algebra-based examples sid
 - [expressions-scala](https://github.com/lucproglangcourse/expressions-scala) versus [expressions-algebraic-scala](https://github.com/lucproglangcourse/expressions-algebraic-scala)
 - [shapes-oo-scala](https://github.com/lucproglangcourse/shapes-oo-scala) versus [expressions-algebraic-scala](https://github.com/lucproglangcourse/expressions-algebraic-scala): the conventional recursive-ADT approach (shapes-oo) and the F-algebraic approach (expressions-algebraic) placed side by side. In the F-algebraic version, the recursive knot is untied by separating the functor `ShapeF` from its fixpoint `Fix[ShapeF]`, so that behaviours (evaluation, printing) can be expressed as non-recursive F-algebras.
 
-Some other examples are available [here](https://github.com/lucproglangcourse/droste-explorations-scala/).
+See the [Droste recursion-scheme examples](https://github.com/lucproglangcourse/droste-explorations-scala/) for more.
 
 ### What `Fix` does
 

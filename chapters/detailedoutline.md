@@ -1,4 +1,4 @@
-- business and software engineering contexts (1 week)
+- business and software engineering contexts (Chapters 1–3; 1 week)
 
   - software requirements
 
@@ -26,7 +26,7 @@
     - verification, security, and accountability for AI-generated artifacts
     - transparency, provenance, privacy, and professional responsibility
 
-- imperative and object-oriented programming (2 weeks)
+- imperative and object-oriented programming (Chapters 4–5; 2 weeks)
 
   - console applications
   - constant-space complexity
@@ -34,7 +34,7 @@
   - domain modeling
   - using traits for modularity and dependency injection
 
-- functional programming (4 weeks)
+- functional programming (Chapter 6; 4 weeks)
 
   - defining algebraic data types
 
@@ -56,7 +56,7 @@
 
   - higher-kinded types
 
-- programming language representation and interpretation/execution (4 weeks)
+- programming language representation and interpretation/execution (Chapter 7; 3 weeks)
 
   - language design space
   - scanners (lexical analyzers)
@@ -64,15 +64,13 @@
   - interpreters and compilers
   - domain-specific languages
 
-- concurrent and parallel programming (3 weeks)
+- concurrent and parallel programming (Chapter 8; 3 weeks)
 
   - parallel collections
 
-  - futures and promises
+  - asynchronous programming with futures and promises
 
   - progress reporting and cancelation
-
-  - asynchronous programming/reactive extensions (Rx)
 
   - advanced mechanisms
 
@@ -81,3 +79,9 @@
     - software-transactional memory
     - task-parallel library
     - functional data structures
+
+- comparative survey of logic programming and other paradigms (Chapters 9–10; 1 week)
+
+  - logic programming: relations, unification, and backtracking
+  - reactive programming: streams of events and values, with ReactiveX as one example
+  - other paradigms, including dataflow and aspect-oriented programming
