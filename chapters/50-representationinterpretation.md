@@ -12,7 +12,7 @@ To this end, we need to talk about the toolchain required to do so, as well as t
 
 ## Programming language toolchains
 
-Turning human-readable source text into executing behavior requires a pipeline of transformations—either a [compiler](https://en.wikipedia.org/wiki/Compiler) (translating ahead of time to machine code or bytecode) or an [interpreter](<https://en.wikipedia.org/wiki/Interpreter_(computing)>) (evaluating the structured representation directly). The **abstract syntax tree (AST)** serves as the clean architectural boundary between the *front end* (understanding source syntax) and the *back end* (analyzing, optimizing, and executing the program):
+Turning human-readable source text into executing behavior requires a pipeline of transformations—either a [compiler](https://en.wikipedia.org/wiki/Compiler) (translating ahead of time to machine code or bytecode) or an [interpreter](https://en.wikipedia.org/wiki/Interpreter_(computing)) (evaluating the structured representation directly). The **abstract syntax tree (AST)** serves as the clean architectural boundary between the *front end* (understanding source syntax) and the *back end* (analyzing, optimizing, and executing the program):
 
 ```text
   source text
@@ -591,7 +591,7 @@ Additional information is available in these references:
 - [design space and tradeoffs](https://en.wikipedia.org/wiki/Type_system)
 - [representative examples](https://en.wikipedia.org/wiki/Comparison_of_type_systems)
 - [comprehensive list](https://en.wikipedia.org/wiki/Comparison_of_programming_languages_by_type_system)
-- [presentation slides 10-29](<http://klaeufer.github.io/luc-amc.html#(10)>)
+- [presentation slides 10-29](http://klaeufer.github.io/luc-amc.html#(10))
 - [performance implications/shootout](https://benchmarksgame-team.pages.debian.net/benchmarksgame/which-programs-are-fastest.html)
 
 ### Cardelli/Wegner polymorphism taxonomy
