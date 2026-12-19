@@ -61,13 +61,13 @@ Several common questions and issues related to requirements arise:
 - *BUFD versus MVP*
 - *how do testing and refactoring relate to requirements?*
 
-The following figure by Kazman relates unit operations (high-level generalizations of refactorings) to software quality factors (nonfunctional requirements). Each arrow indicates that applying the unit operation (e.g., *modularize*, *abstract*) tends to improve the corresponding quality factor (e.g., maintainability, testability). Notably, *modularize* simultaneously improves both maintainability and testability.
+@kazman1994quality compare six architectural design operations against eight software quality factors. A `+` marks a proposed benefit, `−` a proposed cost, and `+/−` an effect that can go either way; a blank means no significant predictable effect is asserted. For example, abstraction can improve modifiability while costing performance, and replication can improve reliability while making modification harder. These are context-dependent trade-offs, not guarantees. The book's later scorecards ask related questions about testability and constant-space scalability, neither of which is a column in this matrix.
 
 :::{figure} images/KazmanQualityFactors.png
 :align: center
-:alt: Kazman diagram showing unit operations (generalised refactorings) mapped to the software quality factors they improve
+:alt: Matrix of six architectural design operations by eight quality factors. Abstraction helps modifiability but can hurt performance; replication helps reliability but can hurt modifiability.
 
-*Kazman et al.*: unit operations and the quality factors they improve.
+Quality factors versus design operations, adapted from Table 2 in @kazman1994quality.
 :::
 
 **Static and dynamic qualities.** Maintainability concerns the structure of the program; latency, throughput, and peak memory concern its behavior under a workload. Some qualities span both perspectives: reliability is about what happens in execution, but a compiler can rule out some execution failures before the program runs. Conversely, a load test measures a dynamic property for the workloads tested; it does not prove a bound for all inputs. Whether a property concerns execution is a different question from when or how we check it.
@@ -149,7 +149,7 @@ The resources in this section cover fundamental models of computation, language 
 - [overview talk](http://klaeufer.github.io/luc-amc.html) by Läufer and Thiruvathukal
 - [programming languages paradigms: diagram](https://www.info.ucl.ac.be/~pvr/paradigmsDIAGRAMeng108.jpg) by Van Roy
 - [programming languages paradigms: book chapter](https://www.info.ucl.ac.be/~pvr/VanRoyChapter.pdf) by Van Roy
-- [](80-principles.md) by MacLennan
+- [](80-principles.md), with commentary on the principles from @maclennan1999principles
 - [Turing completeness](https://en.wikipedia.org/wiki/Turing_completeness)
 - [Church-Turing thesis](https://en.wikipedia.org/wiki/Church%E2%80%93Turing_thesis)
 

@@ -120,7 +120,7 @@ This course targets **Scala 3.9.0 LTS**. Start with the official Scala 3 documen
 
 ## Other resources
 
-- [Bruce Maclennan's programming language design principles](http://www.lshift.net/blog/2006/06/24/bruce-j-maclennans-programming-language-design-principles/)
+- [Bruce MacLennan's own summary of his programming language design principles](https://web.eecs.utk.edu/~bmaclenn/Classes/365/principles.html)
 - [Seven languages in seven weeks](http://pragprog.com/book/btlang/seven-languages-in-seven-weeks)
 - [10 programming languages that could shake up IT](http://www.infoworld.com/d/application-development/10-programming-languages-could-shake-it-181548)
 - [7 programming languages on the rise](http://www.infoworld.com/d/developer-world/7-programming-languages-the-rise-620)
