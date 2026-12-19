@@ -97,7 +97,7 @@ The software development community has identified various principles intended to
 
 - [DRY](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself) (don't repeat yourself)
 - [SoC](https://en.wikipedia.org/wiki/Separation_of_concerns) (separation of concerns)
-- [SOLID](<https://en.wikipedia.org/wiki/SOLID_(object-oriented_design)>)
+- [SOLID](https://en.wikipedia.org/wiki/SOLID_(object-oriented_design))
 
 The community has also developed a body of [design patterns](https://sourcemaking.com/design_patterns) that represent reusable solutions to recurring problems. Some key Gang-of-Four patterns we will rely on in this course include:
 

@@ -1233,7 +1233,7 @@ In this section, we will discuss a few more useful yet relatively simple abstrac
 
 ### Monoid
 
-A [Monoid](<https://en.wikipedia.org/wiki/Monoid_(disambiguation)>) is a type with an associative binary operation and an identity element.
+A [Monoid](https://en.wikipedia.org/wiki/Monoid_(disambiguation)) is a type with an associative binary operation and an identity element.
 (This is equivalent to a semigroup with an identity element.)
 Examples include:
 
@@ -1272,7 +1272,7 @@ The `[A: Monoid]` context bound in `sum` above is the *typeclass pattern*: the f
 
 ### Monad
 
-A [Monad](<https://en.wikipedia.org/wiki/Monad_(functional_programming)>) is a type constructor (generic container) with two operations:
+A [Monad](https://en.wikipedia.org/wiki/Monad_(functional_programming)) is a type constructor (generic container) with two operations:
 
 - `pure` (also called `point`, `return`, or `unit`): lifts a plain value into the context — e.g., `Some(x)`, `List(x)`.
 - `flatMap` (also called `bind`): sequences a context-aware computation — i.e., applies a function that itself returns a wrapped value.
