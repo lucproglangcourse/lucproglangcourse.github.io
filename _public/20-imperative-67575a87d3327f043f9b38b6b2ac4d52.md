@@ -802,7 +802,7 @@ for item <- items do
 pb.close()
 ```
 
-An example of progress reporting for a Monte Carlo simulation (where the total number of steps is known) can be found [here](https://github.com/LoyolaChicagoBooks/introds-scala-examples/blob/main/montecarlo-scala/GenerateDarts.scala#L28).
+The [Monte Carlo progress-reporting example](https://github.com/LoyolaChicagoBooks/introds-scala-examples/blob/main/montecarlo-scala/GenerateDarts.scala#L28) shows how to report progress when the total number of steps is known.
 
 (subsecconstantspace)=
 ## The importance of constant-space complexity
