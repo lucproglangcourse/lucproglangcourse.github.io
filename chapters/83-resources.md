@@ -116,7 +116,7 @@ This course targets **Scala 3.9.0 LTS**. Start with the official Scala 3 documen
 - [Parser generators](https://en.wikipedia.org/wiki/Compiler-compiler)
 - [Parser combinators](https://en.wikipedia.org/wiki/Parser_combinator)
 - [Parsing expression grammars (PEGs)](https://en.wikipedia.org/wiki/Parsing_expression_grammar)
-- [Interpreters](<https://en.wikipedia.org/wiki/Interpreter_(computing)>)
+- [Interpreters](https://en.wikipedia.org/wiki/Interpreter_(computing))
 
 ## Other resources
 
