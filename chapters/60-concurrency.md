@@ -2,6 +2,13 @@
 
 In this chapter, we introduce the concurrent programming paradigm, which allows multiple computations to occur simultaneously or in overlapping time periods. This is particularly useful for applications that require responsiveness, such as user interfaces, or for leveraging multi-core processors to improve performance.
 
+:::{note} NFR Design Forces
+- **Testability:** How can we check behavior that depends on the order of concurrent actions?
+- **Reliability:** For shared state, what must always hold, and what progress must eventually occur?
+- **Maintainability:** Where can a reader find the rules for who accesses or changes shared state?
+- **Constant-space scalability:** What bounds pending work when producers outpace consumers?
+:::
+
 ## Core Elements
 
 The concurrent paradigm is characterized by **multiple sequences of execution
@@ -445,6 +452,8 @@ Concurrent designs must balance four competing nonfunctional requirements:
 - **Fairness & starvation freedom:** Every runnable activity eventually makes progress rather than being indefinitely bypassed by faster or higher-priority peers.
 - **Performance:** Maximizing *throughput* (work per second), minimizing *latency* (time per request), and bounding *jitter* (latency variance) often pull against coarse locking and excessive synchronization.
 
+Type and memory safety do not imply concurrency safety. A race-free program can still deadlock, and a deadlock-free program can still starve some requests. Making progress is also different from meeting a deadline. Under sustained load, long queues, lock contention, or excessive context switching can make a correct program miss its latency target. More workers need not help: a bounded worker pool does not bound its queue. When measuring a design, report throughput and latency alongside queue depth and time spent waiting, not just CPU utilization. See the runtime failure categories in chapter [](50-representationinterpretation.md).
+
 (specific-concurrency-mechanisms)=
 ## Specific concurrency mechanisms
 
@@ -491,12 +500,23 @@ For a hands-on experiment with concurrent HTTP requests, see [playws-exploration
   - **[Ox](https://ox.softwaremill.com/):** Direct-style structured concurrency and channels built on Scala 3 and Java 21+ virtual threads.
 - **[Software transactional memory (STM)](https://en.wikipedia.org/wiki/Software_transactional_memory):** Optimistic, composable memory transactions avoiding explicit lock ordering.
 
+:::{tip} NFR Scorecard
+For the shared-state and coordination techniques in this chapter:
+
+- **Testability — Challenging.** A run samples only some interleavings; test invariants and coordinate schedules for the cases that matter.
+- **Reliability — Conditional.** Synchronization can protect invariants; type and memory safety alone do not rule out deadlock or starvation.
+- **Maintainability — Conditional.** A clear owner or lock protocol localizes reasoning; scattered synchronization obscures it.
+- **Constant-space scalability — Conditional.** Bounded workers do not bound queued work. Limit queues and in-flight work, and decide how to respond to overload.
+:::
+
 ## Practice
 
 1. **Observe lost updates empirically.** Run `UnsafeCounterHistogram` in [concurrency-scala](https://github.com/lucproglangcourse/concurrency-scala) with `--workers 4 --increments 10 --trials 1000` (with `--sleep 0` and `--sleep 1`). Compare the observed histogram with the interleaving formula $\frac{(kn)!}{(n!)^k}$ and explain why the number of distinct outcomes is much smaller than the number of schedules.
 2. **Test the concurrent sliding window.** Write a deterministic MUnit test (using `CountDownLatch`, without `Thread.sleep`) that drives four producer threads against both `SynchronizedWindow` and `AtomicWindow`, asserting that no updates are lost and every emitted snapshot has size at most `capacity`.
 3. **Spot sequential execution in `Future` comprehensions.** Rewrite `combinedCount` so `Future(left)` and `Future(right)` are created *inside* the `for`-comprehension, then test it with a 2-thread `CountDownLatch` barrier. Explain why the barrier deadlocks when the futures are started sequentially.
 4. **Break a deadlock cycle.** Inspect [`DiningPhilosophers.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/DiningPhilosophers.scala) and propose a lock-ordering rule (using fork indices) that eliminates the circular wait-for cycle.
+
+5. **Diagnose low useful throughput.** A service uses nearly all available CPU but finishes few requests. Give three plausible causes and, for each, name one measurement that would help distinguish it from the others.
 
 ## Where we go next
 

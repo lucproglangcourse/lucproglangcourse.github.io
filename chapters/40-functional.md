@@ -2,6 +2,13 @@
 
 In this chapter, we study the functional programming paradigm, with examples and projects mostly in Scala.
 
+:::{note} NFR Design Forces
+- **Testability:** Which behavior can we test as a pure transformation without running the I/O shell?
+- **Reliability:** Which invalid states can an ADT exclude, and which rules still need behavioral tests?
+- **Maintainability:** Can we change a transformation without rewriting input and output?
+- **Constant-space scalability:** Does the pipeline consume incrementally, and what is the difference between allocating and retaining a snapshot?
+:::
+
 ## Core Elements
 
 The functional paradigm is characterized by **computation as the evaluation of functions**.
@@ -1265,12 +1272,23 @@ The `[F[_]: Monad]` context bound makes `addIfPresent` work for *any* monad — 
 - Examples of the typeclass pattern we have already seen in this chapter are the `Functor` and `Traverse` instances in the expressions and shapes examples.
 - The [Cats documentation](https://typelevel.org/cats/) is the primary reference for these abstractions.
 
+:::{tip} NFR Scorecard
+For the functional techniques demonstrated here:
+
+- **Testability — Strong.** We can supply input directly to the window transformation and test what it emits independently of the console.
+- **Reliability — Strong for modeling alternatives.** ADTs and exhaustiveness checking help reveal omitted cases, but not incorrect behavior within a case.
+- **Maintainability — Strong.** Separating the transformation from I/O lets us change window policy in one place.
+- **Constant-space scalability — Strong for live window state.** `Iterator.scanLeft` can process incrementally at fixed capacity. Fresh snapshots may raise allocation costs, and retaining the output or using deep non-tail recursion can defeat a whole-program space bound.
+:::
+
 ## Practice
 
 1. **Contrast `foldLeft` and `scanLeft`.** Write a pure Scala 3 function that computes running min/max pairs over an `Iterator[Int]`. Explain why `foldLeft` alone cannot produce the intermediate history and why `.drop(1)` is needed after `scanLeft`.
 2. **Verify lazy streaming.** Pass an unbounded iterator (`Iterator.from(1).map(_.toString)`) into `slidingWindows(3, ...)` and consume only the first five windows with `.take(5).toVector`. Explain why calling `.toList` before `.take(5)` fails to terminate.
 3. **Model a domain with an `enum` ADT.** Define a Scala 3 `enum` for simple arithmetic expressions (`Const`, `Neg`, `Add`, `Mul`) and write a total recursive `eval` function using pattern matching. Check what the compiler reports if you omit one case.
 4. **Reify failure without exceptions.** Refactor a nested `try`-`catch` fallback chain that parses two optional integer settings into a flat `Option`/`Try` pipeline using `toIntOption` and `orElse`, and compare how each version handles non-numeric input.
+
+5. **Separate allocation from retention.** One implementation updates a fixed-capacity ring in place; another copies the whole current window on each update. For each, compare peak live storage and cumulative allocation when the caller consumes each window immediately. What must the caller do to keep an independent history in each version, and how much storage would that take?
 
 ## Where we go next
 
