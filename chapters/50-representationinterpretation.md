@@ -144,6 +144,7 @@ S ::= x = e
 
 In the context of the lectures so far, we have made the following changes. We have added variables to expressions, thus we can handle cases like `x + 3`, whereas earlier we could only write expressions such as `4 + 3`. We have also introduced the assignment statement as a way to change the contents of a variable. In addition, we allow statements to be put in sequence. We also permit simple while expressions, where the guard is an expression and the loop body is executed while the guard expression evaluates to a non-zero integer value.
 
+(simple-imperative-sos)=
 ### Structured operational semantics (SOS)
 
 We first formalize the intuitive execution semantics of the toy language. The point of doing this is to present the basic ideas in the interpreter without getting tied up in the programming details of the interpreter. In any case, these details are presented later in this lecture. Since our toy language has variables, we need to keep track of the state of variables. We view variables as objects with two capabilities:
@@ -422,7 +423,7 @@ $$
 \text{(R-Minus)}\quad \frac{(e_1, M) \Downarrow v_1 \qquad (e_2, M) \Downarrow v_2}{(e_1 - e_2, M) \Downarrow v_1 - v_2}
 $$
 
-**Executing statements:** Assignment evaluates the left-hand side $L$ to cell $\ell$ and the right-hand side $e$ to R-value $v$, then updates $\ell.\text{set}(v)$. Sequence and `while` rules remain identical to Section 7.4:
+**Executing statements:** Sequence and `while` follow the same rules as in the {ref}`earlier imperative case study <simple-imperative-sos>`. Assignment evaluates the left-hand side $L$ to cell $\ell$ and the right-hand side $e$ to R-value $v$, then updates $\ell.\text{set}(v)$:
 
 $$
 \text{(S-Assign-LVal)}\quad \frac{(L, M) \downarrow \ell \qquad (e, M) \Downarrow v}{(L = e, M) \Downarrow M'}
@@ -432,7 +433,7 @@ where $M'(\ell) = v$ and $M'(y) = M(y)$ for all $y \neq \ell$.
 
 ### Implementation
 
-The Scala 3.9.0 LTS interpreter below implements `evalL`, `evalR`, and `exec` directly from the rules above:
+The Scala 3.9.0 LTS interpreter below implements `evalL`, `evalR`, and `exec` directly from the rules above; `Value` includes `deriving CanEqual` (introduced in [](30-objectoriented.md)) so the `==` assertion in the trace below type-checks under strict multiversal equality.
 
 ```scala
 object RecordsInterpreter:
@@ -567,6 +568,8 @@ Python and JavaScript both decide what to do here at runtime, but they make diff
 ### What type checking buys us
 
 Types can improve **reliability** by rejecting incompatible uses and **maintainability** by identifying callers affected by a contract change. An ADT can narrow the states that **tests** must consider, but it cannot tell us whether each case implements the right policy. Dynamic checks can reject bad inputs at a boundary and allow flexible composition; a mismatch may then surface only on a path we execute. Neither ordinary static typing nor dynamic checking establishes a bound on **space** or execution time.
+
+The big-step rules above ($\Downarrow$) relate an expression or statement in an initial store directly to its result when evaluation terminates. Small-step rules ($\rightarrow$) instead describe one transition at a time, from the current expression or statement and store to the next configuration.
 
 In a simple small-step model, *progress* says a well-typed closed program can take a step or has reached an allowed outcome; *preservation* says taking a step maintains the typing judgment. Together they rule out getting stuck on an operation the type system guarantees. They do not rule out infinitely many steps, a specified exception, or a well-typed wrong answer.
 
