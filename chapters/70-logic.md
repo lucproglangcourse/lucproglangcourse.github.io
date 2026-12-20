@@ -19,54 +19,42 @@ to the underlying inference engine.
 
 ### Facts
 
-- Basic assertions about objects and relationships in the domain of discourse.
-- Represent ground truths that the program can use in reasoning.
+A fact makes an unconditional assertion about an object or a relationship in the domain. For example, `parent(john, mary)` states that John is Mary's parent. This fact is *ground*: it contains no variables, and the engine can use it as a premise without first proving any other goal.
 
 ### Rules
 
-- Conditional statements (Horn clauses) that describe relationships between facts.
-- Expressed as `Head :- Body`, meaning *Head is true if Body is true*.
+Rules extend what the engine can derive from the facts. A Prolog rule is a conditional Horn clause written `Head :- Body`, meaning *Head is true if Body is true*. A grandparent rule, for instance, can derive a grandparent relationship from two parent relationships rather than requiring each grandparent pair to be listed as a fact.
 
 ### Queries
 
-- Questions posed to the inference engine.
-- The engine attempts to satisfy queries using facts and rules.
+A query asks the inference engine to satisfy one or more goals using the program's facts and rules. A query with no variables asks whether the stated relationship can be proved. When a query contains variables, the engine looks for bindings that make its goals true.
 
 ### Unification
 
-- A process of making two logical terms syntactically identical by finding
-  consistent substitutions for variables.
-- Drives both matching of queries with rules and parameter passing.
-  See also pattern matching in [](40-functional.md), which uses a similar idea of matching terms by structure.
+To apply a fact or rule, the engine matches its head against the current goal by *unification*: it finds consistent substitutions for variables that make the two terms syntactically identical. These bindings also serve as parameter passing, connecting the arguments of the goal to the variables used in the rule body. See also pattern matching in [](40-functional.md), which uses a similar idea of matching terms by structure.
 
 ### Backtracking
 
-- The search mechanism for exploring alternative inference paths.
-- If one path fails, the engine backtracks to try other possibilities.
+More than one fact or rule may unify with a goal. Prolog records the remaining alternatives at a *choice point* and explores the current branch first. If that branch fails, the engine returns to the most recent choice point with an untried alternative, undoes the bindings made since that point, and tries the next branch.
 
 ### Non-Determinism
 
-- Multiple possible solutions may exist for a query.
-- The inference engine can generate all solutions by systematically backtracking.
+A query may have several solutions. Finding one does not exhaust the search: when asked for another, Prolog resumes backtracking from the remaining choice points. This can enumerate all solutions when the search reaches every successful branch; a branch that never terminates can prevent Prolog's depth-first search from reaching later alternatives.
 
 ### Declarative Semantics
 
-- Programs describe *what is true* rather than prescribing *how to compute*.
-- Execution is a process of theorem proving, guided by the inference rules.
+Facts and rules describe *what is true* rather than prescribing *how to compute* each answer. From this declarative perspective, execution is a form of theorem proving: the engine uses the inference rules to derive a goal from the program's clauses. The order in which Prolog searches for those proofs is a separate, operational concern.
 
 ### Other Elements
 
-- **Negation as failure**: something is assumed false if it cannot be proven true.
-- **Constraint logic programming (CLP)**: extends logic programming with constraints
-  over domains such as integers, reals, or finite sets.
-  For a broader overview of constraint programming, see [](75-otherparadigms.md).
-- **Meta-programming**: programs can reason about themselves by treating rules and
-  goals as data.
+With **negation as failure**, a goal is treated as false if the engine finishes searching without finding a proof. This is not the same as proving the goal's logical negation.
+
+**Constraint logic programming (CLP)** extends logic programming with constraints over domains such as integers, reals, or finite sets. For a broader overview of constraint programming, see [](75-otherparadigms.md). Logic programs can also use **meta-programming** to reason about themselves by treating rules and goals as data.
 
 :::{note}
 **Logic programming vs. other paradigms**
 
-Unlike *imperative* programs that specify *how* to compute (step-by-step state changes), and unlike *functional* programs that express *what* to compute (as a composition of functions), logic programs specify *what relationships hold* and let the inference engine find solutions. This makes logic programming naturally *relational*: a predicate such as `grandparent(X, Y)` can be queried in multiple directions — "who are X's grandchildren?", "who are Y's grandparents?", or "are X and Y related?" — without writing separate functions for each direction. See also the discussion of unification in [](50-representationinterpretation.md) and constraint programming in [](75-otherparadigms.md).
+Unlike *imperative* programs that specify *how* to compute (step-by-step state changes), and unlike *functional* programs that express *what* to compute (as a composition of functions), logic programs specify *what relationships hold* and let the inference engine find solutions. This makes logic programming naturally *relational*: a predicate such as `grandparent(X, Y)` can be queried in multiple directions — "who are X's grandchildren?", "who are Y's grandparents?", or "are X and Y related?" — without writing separate functions for each direction. See also constraint programming in [](75-otherparadigms.md).
 :::
 
 ## Hello World in Prolog
@@ -124,10 +112,33 @@ In the following queries, the variable `X` is used to find all possible values t
 % Output: false.
 ```
 
+The search tree for `grandparent(X, Y)` shows why matching the first goal of a rule does not guarantee a solution. Prolog tries the two matches for `parent(X, Z)` in fact order and explores each branch before moving on:
+
+```text
+grandparent(X, Y)
+└── parent(X, Z)                     [choice point]
+    ├── X = john, Z = mary
+    │   └── parent(mary, Y)          [succeeds with Y = susan]
+    └── X = mary, Z = susan
+        └── parent(susan, Y)         [fails: no matching fact]
+```
+
+If asked for another answer, Prolog exhausts the first branch, returns to the choice point, and tries the second match. That branch fails, so there are no more solutions. The sliding-window relation uses the same search mechanism, but writes the two alternatives explicitly in the body of one rule.
+
 (relational-sliding-window)=
 ### The sliding window as a relation
 
 Return to the [shared sliding-window specification](#sliding-window-specification): for each incoming word, keep at most the last `Capacity` words in arrival order, including duplicates. Instead of updating a queue, describe how the previous window, the new word, and the next window fit together. There are two cases: append to a window with room; otherwise drop its oldest word before appending.
+
+:::{note} Prolog syntax for the worked examples
+`=` unifies terms without evaluating arithmetic: `X = 2 + 3` binds a fresh `X` to the term `2 + 3`. By contrast, `X is 2 + 3` evaluates the right-hand side and unifies `X` with the result `5`. The tests `=:=` and `=\=` evaluate both operands and check numeric equality and inequality, respectively. Arithmetic operands that are evaluated must already be sufficiently instantiated.
+
+In a rule body, `A ; B` is disjunction: Prolog tries `A` first and can try `B` on backtracking. The prefix `\+` expresses negation as failure: `\+ Goal` succeeds if `Goal` fails and fails if `Goal` succeeds.
+:::
+
+Read `next_window/4` from its guards to its two alternatives. `integer/1` checks that `Capacity` is an integer, and `length(Previous, Size)` finds the size of the supplied list. The left branch appends when there is room; the right branch requires an exactly full window and unifies it with `[_Oldest | Rest]` to separate the oldest word from the rest. If the window is already oversized, neither branch succeeds.
+
+In the PlDoc comments, `+Capacity` and `+Previous` mark inputs expected to be instantiated when called; `?Word` and `?Next` allow either a supplied term or a variable. `is semidet` documents that a call in the stated mode can succeed once or fail; it does not enforce that behavior. The `is` in this annotation is not the arithmetic operator.
 
 ```prolog
 % Sliding-window relations over finite lists of pretokenized words.
@@ -187,7 +198,7 @@ The 8-queens solution uses a *generate-and-test* strategy: `member/2` generates 
 :::{note}
 **Tracing the first few steps**
 
-Prolog first tries `Q = 1` for the first queen (column 1). It then recursively tries to place the remaining queens. If `safe` fails at any point, Prolog backtracks and tries `Q = 2` for the conflicting queen, then `Q = 3`, etc. The first complete solution found is `[1, 5, 8, 6, 3, 7, 2, 4]`.
+The recursive call `queens(Ns, Qs)` comes before `member/2`, so Prolog places the queens in the tail of the list before choosing a row for the current queen. With `Q` chosen and `Qs` already known, `\+ member(Q, Qs)` rejects a row already in use. In `no_attack/3`, arithmetic inequality rules out a shared row and a diagonal where the absolute row difference equals the column distance `D`. The goal `D1 is D + 1` computes the distance to the next column. If a test fails, Prolog tries the next available row choice, backing up to an earlier placement if necessary.
 :::
 
 ```prolog
@@ -220,7 +231,7 @@ To run the query:
 % S = [1, 5, 8, 6, 3, 7, 2, 4] .
 ```
 
-To generate several solutions, use the semicolon (`;`) after each answer:
+To generate several solutions, use the semicolon (`;`) after each answer. At the top level, this requests another solution rather than introducing a disjunction into the query:
 
 ```prolog
 ?- solve_queens(S).
@@ -236,33 +247,18 @@ In this example, the `solve_queens/1` predicate finds a valid arrangement of que
 
 ## Performance, nondeterminism, and the cut operator
 
-One of the most infamous features of Prolog is the **cut** operator, written as `!`.
-Its purpose is to **prune the search space** by committing the inference engine to
-choices made so far and preventing backtracking past that point.
+The **cut** operator, written `!`, lets a programmer **prune the search space** to improve efficiency or enforce determinism. When Prolog reaches a cut, the cut succeeds immediately and commits the current predicate invocation to the selected clause and to choices made by goals to the left of the cut. It does not discard choices made by the caller or prevent backtracking among goals to its right.
 
-- **Intended use**: control search to improve efficiency or enforce determinism.
+Consider `max/3` with `X` and `Y` supplied as numbers and the third argument left free:
 
-- **Semantics**: when the engine encounters `!`, it succeeds immediately but
-  discards all alternative choices that led to the current goal.
+```prolog
+max(X, Y, X) :- X >= Y, !.
+max(X, Y, Y).
+```
 
-- **Example**:
+If `X >= Y` holds, the cut commits to the first clause and prevents Prolog from also considering the second. If the comparison fails, Prolog never reaches the cut and can use the second clause instead. This makes the intended deterministic case concise and avoids searching an unnecessary alternative.
 
-  ```prolog
-  max(X, Y, X) :- X >= Y, !.
-  max(X, Y, Y).
-  ```
-
-  Here, if `X >= Y` holds, the cut commits to the first rule, preventing Prolog
-  from also considering the second rule.
-
-- **Benefits**:
-  \- Allows programmers to fine-tune performance.
-  \- Makes certain deterministic rules concise.
-
-- **Problems**:
-  \- Breaks declarative semantics: program meaning now depends on control strategy.
-  \- Can make logic programs harder to reason about and less portable.
-  \- Errors involving cut are often subtle and non-intuitive.
+The trade-off is that a cut can change which answers a program returns, not just how efficiently it finds them. When that happens, the clauses alone do not give a declarative account of the answers: clause and goal order matter. This dependence on search strategy can make a program harder to reason about and less portable, and mistakes may surface only under a different call pattern.
 
 Because of these drawbacks, the cut is often described as *"a necessary evil"* or
 *"Prolog’s goto statement"*. More modern logic programming systems (e.g., Mercury,
