@@ -1,6 +1,6 @@
 # 
 
-*From Requirements to Evidence*
+*Designing Reliable, Testable, and Scalable Systems*
 
 [![Figshare DOI: 10.6084/m9.figshare.35388376](https://img.shields.io/badge/DOI-10.6084%2Fm9.figshare.35388376-blue)](https://doi.org/10.6084/m9.figshare.35388376)
 [![GitHub Pages](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/main.yml/badge.svg)](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/main.yml)
