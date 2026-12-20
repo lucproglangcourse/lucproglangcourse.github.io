@@ -11,44 +11,60 @@ In this chapter, we introduce the concurrent programming paradigm, which allows 
 
 ## Core Elements
 
-The concurrent paradigm is characterized by **multiple sequences of execution
-(progressing independently, potentially interacting with each other)**.
-Concurrency allows programs to handle multiple tasks at once, overlap computation
-with I/O, and exploit multicore architectures.
+In the concurrent paradigm, **multiple sequences of execution can progress
+independently** and interact when they need to coordinate. This structure lets
+programs handle several tasks at once, overlap computation with I/O, and take
+advantage of multicore architectures.
 
 ### Threads and Shared Memory
 
-- **Threads** represent independent flows of control within a program.
-- Multiple threads share memory; synchronization mechanisms (locks, mutexes,
-  condition variables) ensure consistency.
+**Threads** are independent flows of control within a program. Threads in the same
+process share memory, so they need a protocol for accessing shared mutable data.
+Locks such as mutexes protect updates, while condition variables let threads wait
+until shared state meets a condition. Used together where appropriate, these
+mechanisms help keep shared state consistent.
 
 ### Synchronization
 
-- Mechanisms such as **mutexes, semaphores, barriers, and monitors** coordinate
-  access to shared resources.
-- Avoids race conditions, deadlocks, and data corruption.
+**Mutexes, semaphores, barriers, and monitors** coordinate access to shared
+resources and constrain the order in which operations proceed. A correct
+synchronization protocol can prevent race conditions and data corruption, but
+it must also ensure that threads do not deadlock while waiting for one another.
 
 ### Message Passing
 
-- Concurrency via communication rather than shared state.
-- Examples: channels (Rust), bounded queues (`java.util.concurrent.BlockingQueue`), actors (conceptual model implemented by libraries such as Apache Pekko or Akka).
+Instead of coordinating through shared state, concurrent tasks can exchange
+messages. Rust channels and bounded queues implementing Java's
+`java.util.concurrent.BlockingQueue` interface provide ways to send and receive
+messages. Actors make message passing the basis of a programming model, with
+implementations available in libraries such as Apache Pekko and Akka.
 
 ### Futures and Promises
 
-- Abstractions for values that may not yet be available.
-- Simplify asynchronous programming by representing results of concurrent tasks.
+Messages are one way to exchange information between tasks. When what matters
+is the eventual result of a task, futures and promises represent a value that
+may not yet be available. A future lets other computations depend on that result
+without waiting for it immediately, while a promise lets the producer complete
+the future. This separation simplifies the composition of asynchronous tasks.
 
 ### Data Parallelism
 
-- Operations automatically distributed over data structures.
-- Examples: Java parallel streams, Scala parallel collections.
+When the same operation applies to many elements of a data structure, the work
+can be divided by data rather than by task. Java parallel streams and Scala
+parallel collections distribute these operations automatically, so the
+programmer need not assign individual elements to workers.
 
 ### Actors and Reactive Models
 
-- Concurrency modeled as independent **actors** that process messages sequentially.
-- Strong isolation; avoids shared state issues.
+In the actor model, each **actor** processes its own messages sequentially,
+even as other actors make progress independently. Each actor keeps its state
+isolated and interacts with others by sending messages, avoiding the problems
+that arise when multiple activities directly access shared mutable state.
 
 ### Examples Across Languages
+
+The table compares how C/C++, Java, Scala, and Rust express these mechanisms,
+whether through language features, standard libraries, or external libraries.
 
 ```{list-table}
 :header-rows: 1
@@ -100,37 +116,41 @@ with I/O, and exploit multicore architectures.
 Concurrency is **not a single technique**, but a family of approaches to
 overlapping computations.
 
-- Low-level threads and locks offer flexibility but require careful handling of
-  synchronization.
-- Higher-level abstractions (futures, parallel collections, actors) increase
-  safety and expressiveness.
-- Languages like Rust enforce memory safety and data-race freedom at compile time,
-  while Scala and Java provide rich libraries for structured concurrency.
-- Choosing the right model depends on the problem: message-passing (actors, channels)
-  suits distributed and reactive systems; data parallelism suits numerical workloads.
+Low-level threads and locks offer flexibility, but the programmer must manage
+synchronization carefully. Higher-level abstractions such as futures, parallel
+collections, and actors can make coordination safer and easier to express. Rust
+enforces memory safety and data-race freedom in safe code at compile time, while
+Scala and Java provide libraries for structured concurrency.
+
+The choice depends on what the program needs to coordinate. Message passing
+through actors or channels suits distributed and reactive systems, where
+independent components exchange information. Data parallelism suits numerical
+workloads, where the same operation can be applied to separate portions of the
+data.
 
 ## Motivation
 
-Why and when do we need concurrency?
+Concurrency can reflect the structure of the problem itself. A simulation may
+model several autonomous entities, each with its own behavior. An interactive
+application similarly needs to respond to timed events and user input while
+background activities make progress.
 
-- When it is a natural fit for the problem domain
+Concurrency can also follow from the way the system must operate. Asynchronous
+computing makes better use of available resources by letting other work proceed
+while an operation waits for I/O. A graphical user interface queues low-level
+input events so that they can be handled as the application becomes ready.
+Network services and distributed systems must handle overlapping requests or
+activities, while multicore systems offer the opportunity to execute work
+simultaneously.
 
-  - multiple autonomous behaviors/simulations
-  - user interfaces: timed events, background activities
-
-- When the technical solution domain requires it
-
-  - more efficient use of available resources: asynchronous computing
-  - graphical user interfaces: queuing of low-level input events
-  - multi-core systems
-  - network services/distributed systems
-
-These are some key concurrency considerations:
-
-- physical (parallelism) versus logical concurrency
-- speedup and when to expect it
-- data parallelism versus task parallelism
-- fine-grained versus coarse-grained concurrency
+These motivations lead to different design questions. Do the activities only
+need to overlap logically, or should they run in parallel for speedup? Speedup
+depends on how much work can run simultaneously and whether it outweighs the
+cost of coordination. We must also decide whether to divide a data set among
+workers (*data parallelism*) or run distinct activities in parallel (*task
+parallelism*), and whether to organize the work into fine-grained or
+coarse-grained units. The first distinction to make is between logical overlap
+and simultaneous execution.
 
 ## Concurrency vs. Parallelism
 
@@ -139,40 +159,33 @@ related but distinct concepts in programming.
 
 ### Concurrency
 
-- **Definition**: Structuring a program as multiple tasks that can make progress
-  independently.
+**Concurrency** means structuring a program as several tasks that can make
+progress independently. Its emphasis is on logical composition: *dealing with
+many things at once*. A single processor can interleave tasks through time
+slicing, while a system with multiple processors can also run tasks
+simultaneously. A web server, for example, can handle thousands of client
+requests by computing a response for one request while others wait for network
+I/O.
 
-- Emphasis: *Dealing with many things at once* (logical composition).
-
-- A concurrent system may run on a single processor by interleaving tasks
-  (time slicing), or on multiple processors.
-
-- **Example**:
-
-  - A web server that handles thousands of client requests by overlapping
-    network I/O with computation.
-  - Java: `CompletableFuture.supplyAsync(...)` to launch asynchronous tasks.
-  - Scala: `Future(compute)` with `for`-comprehension and callback composition.
-  - Rust: `async fn handler() { ... }` executed on an async runtime.
-  - C/C++: cooperative scheduling or event loops layered on top of pthreads.
+In Java, `CompletableFuture.supplyAsync(...)` launches an asynchronous task.
+Scala uses `Future(compute)` and composes results with `for`-comprehensions or
+callbacks. In Rust, an asynchronous runtime can execute a handler defined with
+`async fn handler() { ... }`. C/C++ programs can use cooperative scheduling or
+layer event loops on top of pthreads.
 
 ### Parallelism
 
-- **Definition**: Using multiple processing units (cores, processors, machines)
-  to perform computations simultaneously.
+**Parallelism** means performing computations simultaneously on multiple
+processing units, such as cores or processors on one machine or across several
+machines. Its emphasis is on physical execution: *doing many things at the same
+time*. It therefore requires hardware that supports simultaneous execution. For
+example, a numerical algorithm can split an array into parts and process those
+parts at the same time to finish sooner.
 
-- Emphasis: *Doing many things at the same time* (physical execution).
-
-- A parallel system requires hardware support for multiple execution units.
-
-- **Example**:
-
-  - A numerical algorithm that splits an array into parts and processes each
-    part simultaneously.
-  - Java: `list.parallelStream().map(...)` distributes work across cores.
-  - Scala: `List(...).par.map(...)` uses parallel collections.
-  - Rust: `vec.par_iter().map(...)` with the Rayon library.
-  - C/C++: OpenMP pragmas (`#pragma omp parallel for`) for loop parallelism.
+Java's `list.parallelStream().map(...)` distributes work across cores. Scala's
+`List(...).par.map(...)` uses parallel collections, while Rust's
+`vec.par_iter().map(...)` uses the Rayon library. In C/C++, OpenMP pragmas such
+as `#pragma omp parallel for` express loop parallelism.
 
 ### Key Distinctions
 
@@ -200,13 +213,13 @@ related but distinct concepts in programming.
 
 ### Discussion
 
-- Concurrency is about **structure**: decomposing programs into independent
-  activities that can interleave.
-- Parallelism is about **execution**: exploiting hardware resources to
-  perform computations faster.
-- Many modern systems combine both:
-  a concurrent web server (handling many connections) uses parallelism
-  internally to process requests across CPU cores.
+Concurrency is about **structure**: which activities can make progress
+independently and interleave? Parallelism is about **execution**: which work can
+the hardware perform simultaneously to finish sooner? Many systems combine
+both. A web server can manage many connections concurrently even on a single
+core and use additional cores to process requests in parallel when they are
+available. Once we know which activities can overlap, the next question is how
+large those activities should be and how they should communicate.
 
 ## Fine-grained vs. Coarse-grained Concurrency
 
@@ -296,7 +309,7 @@ Two of the six possible schedules produce different final values:
 ```
 
 When analyzing race conditions, we might be tempted to enumerate the different possible interleavings.
-While it seems reasonable for this example, this quickly becomes impractical because of the combinatorial explosion for larger number of threads with more steps. (Please see the CDER chapter for more details.)
+Enumeration is manageable here, but the number of possible interleavings grows rapidly as we add threads or steps. For more on this problem, see Läufer and Thiruvathukal’s chapter from the Center for Parallel and Distributed Computing Curriculum Development and Educational Resources (CDER) book project, listed in Further reading.
 
 To appreciate this combinatorial explosion, let’s count the possible interleavings for the case of $k$ threads with $n$ steps each. We recall the binomial coefficient "$i$ choose $j$", written $C(i, j)$, defined as
 
@@ -391,7 +404,9 @@ final class SynchronizedWindow(capacity: Int):
 
 #### Strategy 2: Lock-free immutable state with `AtomicReference`
 
-Reusing the pure transition from chapter [](40-functional.md), we hold an immutable `Vector[String]` inside an `AtomicReference`. If two producers race, compare-and-swap retries the pure function safely without holding a lock:
+Reusing the pure transition from chapter [](40-functional.md), we hold an immutable `Vector[String]` inside an `AtomicReference`. If two producers race, compare-and-swap retries the pure function safely without holding a lock.
+
+Recall the `-Yexplicit-nulls` setting from chapter [](20-imperative.md): `.nn` checks that a possibly null reference is not null and gives it a non-null type. In `AtomicWindow`, the reference starts with a non-null vector, and every update returns another non-null vector, so `.nn` is safe both on the callback argument and on the result of `updateAndGet`.
 
 ```scala
 import java.util.concurrent.atomic.AtomicReference
@@ -408,7 +423,7 @@ final class AtomicWindow(capacity: Int):
 
 #### Strategy 3: Single-owner confinement with a bounded queue
 
-Instead of sharing the window at all, producers submit `Some(word)` into a bounded `LinkedBlockingQueue[Option[String]]` and a single consumer thread owns the window exclusively. A full queue naturally applies **backpressure** (producers block until the consumer catches up), and sending `None` provides explicit, graceful **cancellation**:
+Instead of sharing the window at all, producers submit `Some(word)` into a bounded `LinkedBlockingQueue[Option[String]]` and a single consumer thread owns the window exclusively. A full queue naturally applies **backpressure** (producers block until the consumer catches up), and sending `None` provides explicit, graceful **cancellation**. In `inbox.take().nn`, the check is safe because the queue does not accept `null`; `None` is a non-null `Option` value that the consumer handles as a stop signal.
 
 ```scala
 import java.util.concurrent.LinkedBlockingQueue
@@ -467,6 +482,8 @@ On the JVM and in Scala 3.9.0 LTS, concurrency mechanisms span low-level OS thre
 - **[Scala parallel collections](https://docs.scala-lang.org/overviews/parallel-collections/overview.html):** Data-parallel operations (`par.map`, `par.fold`) for CPU-bound work over associative, pure operations.
 - **[Scala `Future` and `Promise`](https://docs.scala-lang.org/overviews/core/futures.html):** Standard-library abstractions for asynchronous values. A `Future[A]` represents a read-only handle to a result that may succeed or fail later; a `Promise[A]` is the writable handle that completes it once.
 
+The first example submits two independent computations before combining their results; the second separates the code that completes a one-shot signal from the code that observes it. In `combinedCount`, `(using ExecutionContext)` declares a contextual parameter that schedules the future computations and their callbacks. If the caller does not pass it explicitly, the compiler looks for a `given` value of type `ExecutionContext` available at the call site.
+
 ```scala
 import scala.concurrent.{ExecutionContext, Future, Promise}
 
@@ -501,6 +518,8 @@ For a hands-on experiment with concurrent HTTP requests, see [playws-exploration
   - **[ZIO](https://zio.dev/):** Typed-error functional effect system with structured fibers, scopes, and streams.
   - **[Ox](https://ox.softwaremill.com/):** Direct-style structured concurrency and channels built on Scala 3 and Java 21+ virtual threads.
 - **[Software transactional memory (STM)](https://en.wikipedia.org/wiki/Software_transactional_memory):** Optimistic, composable memory transactions avoiding explicit lock ordering.
+
+Consider the sliding-window pipeline when producers run faster than the consumer and the application must stop the whole pipeline on request. Cats Effect with FS2 and ZIO offer a functional model: fibers run the concurrent activities within a scope, and streams manage how data flows to the consumer. Ox expresses the same producer–consumer design in direct style, with scoped tasks and a channel between them. STM addresses a different problem: if updating the window and an associated counter must be one atomic operation, a transaction can group those updates. That transaction does not, by itself, manage producer lifetimes or bound pending input.
 
 :::{tip} NFR Scorecard
 For the shared-state and coordination techniques in this chapter:
