@@ -304,7 +304,7 @@ for word <- words do
 
 **Goal:** How can we test the sequence of windows without touching the console or retaining the whole input in production? The queue uses $O(n)$ space bounded by `capacity`, regardless of the number of words processed. The input reader holds one line at a time, so this is a bound on the window state, not on the size of an arbitrarily long line or word.
 
-In the [object-oriented refactoring](#making-command-line-applications-testable), we'll satisfy the same specification and window-state bound while separating the update logic from the console. Chapter [](40-functional.md) gives a [functional implementation](#functional-sliding-window). Later we revisit the contract as a [Prolog relation](#relational-sliding-window) and compare it with queries, streams, events, and constraints in chapter [](75-otherparadigms.md).
+In the [object-oriented refactoring](30-objectoriented.md#making-command-line-applications-testable), we'll satisfy the same specification and window-state bound while separating the update logic from the console. Chapter [](40-functional.md) gives a {ref}`functional implementation <functional-sliding-window>`. Later we revisit the contract as a {ref}`Prolog relation <relational-sliding-window>` and compare it with queries, streams, events, and constraints in chapter [](75-otherparadigms.md).
 
 :::{tip} NFR Scorecard
 For the imperative sliding-window CLI:
@@ -319,25 +319,25 @@ For the imperative sliding-window CLI:
 
 ### Options for running Scala code
 
-Start `scala` to try a few expressions in the REPL (read-eval-print loop). For an example that reads standard input, save it in a `.scala` file with an `@main` entry point, then use `scala run filename.scala`. In an existing sbt project, use `sbt run` or `sbt test`. See [running and packaging Scala code](85-software.md#software-running-scala) for more commands.
+Start `scala` to try a few expressions in the REPL (read-eval-print loop). For an example that reads standard input, save it in a `.scala` file with an `@main` entry point, then use `scala run filename.scala`. In an existing sbt project, use `sbt run` or `sbt test`. See {ref}`running and packaging Scala code <software-running-scala>` for more commands.
 
 ### Techniques for testing Scala code
 
-To check a first example, use `assert` to state what you expect. In the course projects, use MUnit to give each check a name and run it with the rest of the suite. Once the window logic is separate from the console, test empty input, the first eviction, and repeated words directly. A separate end-to-end check can verify that a small sample sent to the CLI produces the expected text. See [testing and coverage](85-software.md#software-testing-scala) for details.
+To check a first example, use `assert` to state what you expect. In the course projects, use MUnit to give each check a name and run it with the rest of the suite. Once the window logic is separate from the console, test empty input, the first eviction, and repeated words directly. A separate end-to-end check can verify that a small sample sent to the CLI produces the expected text. See {ref}`testing and coverage <software-testing-scala>` for details.
 
 ### The role of command-line applications
 
-Pass settings such as the window capacity as command-line arguments; feed the words through standard input. Write results to standard output so another program can read them through a pipe. See [command-line application tools](85-software.md#software-command-line-tools) for argument parsing and terminal input editing.
+Pass settings such as the window capacity as command-line arguments; feed the words through standard input. Write results to standard output so another program can read them through a pipe. See {ref}`command-line application tools <software-command-line-tools>` for argument parsing and terminal input editing.
 
 ### The role of logging
 
-Send diagnostics and progress updates to standard error, not standard output. That way a downstream program sees only the data it expects. See [logging and progress](85-software.md#software-logging-progress) for library options.
+Send diagnostics and progress updates to standard error, not standard output. That way a downstream program sees only the data it expects. See {ref}`logging and progress <software-logging-progress>` for library options.
 
 ## Practice
 
 1. **Trace false carryover.** Compare `var`, type inference, and integer division (`/`) across Python, Java, and Scala 3.9.0 on a short running-average script. Identify one case where familiar syntax compiles or runs with a different meaning.
 2. **Run a single-file CLI script.** Create a standalone `.scala` file with `//> using scala 3.9.0` and `@main` that reads words from standard input and prints the word-frequency histogram sorted by descending count. Run it with `scala run`.
-3. **Check constant-space behavior.** Modify the imperative sliding-window script to take `capacity` as a command-line argument (rejecting nonpositive values) and test it on an input stream with empty lines, extra whitespace, and repeated words against the [shared sliding-window specification](#sliding-window-specification).
+3. **Check constant-space behavior.** Modify the imperative sliding-window script to take `capacity` as a command-line argument (rejecting nonpositive values) and test it on an input stream with empty lines, extra whitespace, and repeated words against the {ref}`shared sliding-window specification <sliding-window-specification>`.
 4. **Diagnose a testability bottleneck.** Explain why you cannot unit-test the tangled imperative sliding-window loop in isolation without redirecting `System.in` and `System.out`, and list the minimal seams you would need to introduce.
 
 ## Where we go next

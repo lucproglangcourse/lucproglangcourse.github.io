@@ -109,7 +109,7 @@ many mainstream languages, often blended with imperative and functional features
 (making-command-line-applications-testable)=
 ## Making command-line applications testable
 
-The sliding-word script in chapter [](20-imperative.md) satisfies the [shared sliding-window specification](#sliding-window-specification), but it reads from the console, mutates a queue, and prints after each update in one tangled loop. We can keep the same loop and move the decisions about where words come from and where windows go to the caller. An output observer is a port: it says what the processor can ask for without saying how the request is fulfilled.
+The sliding-word script in chapter [](20-imperative.md) satisfies the {ref}`shared sliding-window specification <sliding-window-specification>`, but it reads from the console, mutates a queue, and prints after each update in one tangled loop. We can keep the same loop and move the decisions about where words come from and where windows go to the caller. An output observer is a port: it says what the processor can ask for without saying how the request is fulfilled.
 
 ```scala
 /** Receives stable snapshots of the current window, oldest word first. */
@@ -381,7 +381,7 @@ For the `SlidingWindow` refactoring:
 ## Practice
 
 1. **Test snapshot independence.** In `SlidingWindow`, suppose `output.accept` received the mutable `Queue` directly instead of `window.toVector`. Predict what the recording observer test would observe at the end of `process`, and explain why immutable snapshots prevent aliasing bugs.
-2. **Add edge-case MUnit tests.** Write MUnit tests for `SlidingWindow` covering empty input, `capacity = 1`, duplicate words, and invalid capacities (`0` and `-1`), verifying exact compliance with the [shared sliding-window specification](#sliding-window-specification).
+2. **Add edge-case MUnit tests.** Write MUnit tests for `SlidingWindow` covering empty input, `capacity = 1`, duplicate words, and invalid capacities (`0` and `-1`), verifying exact compliance with the {ref}`shared sliding-window specification <sliding-window-specification>`.
 3. **Trace trait linearization.** Given `class D extends A, B, C` where `B` and `C` both override `greet` from `A`, predict the output of `D().greet()` if you reorder the mixin list to `class D extends A, C, B`. Verify your prediction in Scala 3.9.0.
 4. **Apply Dependency Inversion.** Sketch how you would swap `MutableTreeBuilder` for a fake `TreeBuilder` in a unit test of `common.Main` without modifying `common.Main`. Which module depends on which abstraction?
 
@@ -389,7 +389,7 @@ For the `SlidingWindow` refactoring:
 
 The object-oriented paradigm extends the imperative model by organizing code around objects—bundles of state and behavior—that communicate through method invocation. Encapsulation, traits, polymorphism, and principles such as Dependency Inversion and the Thin Cake idiom enable modular, testable designs.
 
-Look back at our testable `SlidingWindow` design from earlier in this chapter: we successfully separated the processing logic from its input and output mechanisms, yet the implementation still relies on mutable queue state and testing still requires an observer that records successive results. Could we instead express the computation directly as a transformation from a sequence of input words to a sequence of output windows? That question leads into chapter [](40-functional.md), where we revisit the [sliding-window case study](#functional-sliding-window) using immutable state transitions, higher-order functions, and algebraic data types.
+Look back at our testable `SlidingWindow` design from earlier in this chapter: we successfully separated the processing logic from its input and output mechanisms, yet the implementation still relies on mutable queue state and testing still requires an observer that records successive results. Could we instead express the computation directly as a transformation from a sequence of input words to a sequence of output windows? That question leads into chapter [](40-functional.md), where we revisit the {ref}`sliding-window case study <functional-sliding-window>` using immutable state transitions, higher-order functions, and algebraic data types.
 
 ## Further reading
 

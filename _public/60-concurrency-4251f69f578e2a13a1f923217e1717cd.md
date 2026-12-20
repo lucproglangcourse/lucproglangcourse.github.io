@@ -367,7 +367,7 @@ One of the main challenges of concurrent programming is dealing with shared muta
 
 ### Worked example: concurrent producers sharing the sliding window
 
-Suppose two independent producer threads feed words into a shared sliding window of capacity `3` (continuing the [shared sliding-window specification](#sliding-window-specification) from chapter [](20-imperative.md)). If both threads mutate a plain `mutable.Queue` without coordination, concurrent `size` checks, `dequeue`, and `enqueue` calls can interleave—losing words, exceeding `capacity`, or corrupting internal links.
+Suppose two independent producer threads feed words into a shared sliding window of capacity `3` (continuing the {ref}`shared sliding-window specification <sliding-window-specification>` from chapter [](20-imperative.md)). If both threads mutate a plain `mutable.Queue` without coordination, concurrent `size` checks, `dequeue`, and `enqueue` calls can interleave—losing words, exceeding `capacity`, or corrupting internal links.
 
 ```text
   Shared-memory locking                  Single-owner confinement

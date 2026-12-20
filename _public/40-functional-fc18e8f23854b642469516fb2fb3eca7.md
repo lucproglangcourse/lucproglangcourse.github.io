@@ -497,7 +497,7 @@ for n <- nums do
 (functional-sliding-window)=
 ### Case study: the sliding window in a functional style
 
-Let us now complete our three-paradigm progression by revisiting the [shared sliding-window specification](#sliding-window-specification) from chapter [](20-imperative.md) and its [object-oriented refactoring](#making-command-line-applications-testable) from chapter [](30-objectoriented.md). Keeping the exact same behavioral contract as an external oracle ensures that we are comparing paradigms rather than quietly changing the problem (*requirement drift* from chapter [](15-ai.md)).
+Let us now complete our three-paradigm progression by revisiting the {ref}`shared sliding-window specification <sliding-window-specification>` from chapter [](20-imperative.md) and its [object-oriented refactoring](30-objectoriented.md#making-command-line-applications-testable) from chapter [](30-objectoriented.md). Keeping the exact same behavioral contract as an external oracle ensures that we are comparing paradigms rather than quietly changing the problem (*requirement drift* from chapter [](15-ai.md)).
 
 #### Represent the window as an immutable value and define a pure transition
 
@@ -836,7 +836,7 @@ Most structures fall into one of these categories:
 - nonlinear structures: trees, graphs, many custom domain models
 
 The fundamental building blocks of these *algebraic data types* are
-related to those discussed in [](#secdomainmodelsoo):
+related to those discussed in {ref}`secdomainmodelsoo`:
 
 - (disjoint) sum: variation
 - product (tuple, record) of a given arity: aggregation
@@ -990,7 +990,7 @@ In practice, acceptable performance usually means linear time for behavior where
 
 In addition, we need to be aware of *space complexity*.
 Clearly, we are already using space for the arguments we are about to pass to the behavior and are willing to dedicate space to the result we are getting back, so the focus is on *additional* temporary space on the stack, which we like to keep constant if possible.
-(This discussion is closely related to [](#subsecconstantspace), where the assumption is that the arguments and the result are stored *externally*.)
+(This discussion is closely related to {ref}`subsecconstantspace`, where the assumption is that the arguments and the result are stored *externally*.)
 
 *Tail recursion*, where the very last step in a method or function body is the recursive invocation of the method itself, is an effective technique for achieving constant-space complexity as long the behavior can be expressed in a tail-recursive way.
 In some cases, we can rewrite an implementation in a tail-recursive way by introducing an *accumulator* argument, where we essentially build up the result in the accumulator and then return that result once we reach the base case of the recursion.

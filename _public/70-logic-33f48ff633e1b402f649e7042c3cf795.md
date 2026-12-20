@@ -128,7 +128,7 @@ If asked for another answer, Prolog exhausts the first branch, returns to the ch
 (relational-sliding-window)=
 ### The sliding window as a relation
 
-Return to the [shared sliding-window specification](#sliding-window-specification): for each incoming word, keep at most the last `Capacity` words in arrival order, including duplicates. Instead of updating a queue, describe how the previous window, the new word, and the next window fit together. There are two cases: append to a window with room; otherwise drop its oldest word before appending.
+Return to the {ref}`shared sliding-window specification <sliding-window-specification>`: for each incoming word, keep at most the last `Capacity` words in arrival order, including duplicates. Instead of updating a queue, describe how the previous window, the new word, and the next window fit together. There are two cases: append to a window with room; otherwise drop its oldest word before appending.
 
 :::{note} Prolog syntax for the worked examples
 `=` unifies terms without evaluating arithmetic: `X = 2 + 3` binds a fresh `X` to the term `2 + 3`. By contrast, `X is 2 + 3` evaluates the right-hand side and unifies `X` with the result `5`. The tests `=:=` and `=\=` evaluate both operands and check numeric equality and inequality, respectively. Arithmetic operands that are evaluated must already be sufficiently instantiated.
