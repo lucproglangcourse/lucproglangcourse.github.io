@@ -43,7 +43,7 @@ Once we have compared ways of writing programs, we look under the hood in [](50-
 
 We then broaden the comparison. [Concurrency](60-concurrency.md) asks how to coordinate computations that make progress independently, while [logic programming](70-logic.md) asks how to state relations and let the language search for solutions. After surveying [other paradigms](75-otherparadigms.md), we bring these perspectives together in the [summary](78-summary.md) to ask which paradigm, or combination of paradigms, fits a given problem and its requirements.
 
-The [detailed weekly outline](#detailed-course-outline) is in the Course Syllabus appendix.
+The [detailed weekly outline](90-syllabus.md#detailed-course-outline) is in the Course Syllabus appendix.
 
 The roadmap describes what we study and in what order. The taxonomy below describes what you should be able to do with that material.
 

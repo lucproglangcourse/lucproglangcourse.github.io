@@ -31,7 +31,7 @@ Declarative notation tends to be concise and close to domain concepts, making co
 
 **Example: SQL**
 
-SQL describes the desired result and leaves execution planning to the database. Use the four words from the [shared specification](#sliding-window-specification) as a finite SQLite relation. `pos` represents arrival order and is unique, even when words repeat. The capacity is fixed at three:
+SQL describes the desired result and leaves execution planning to the database. Use the four words from the {ref}`shared specification <sliding-window-specification>` as a finite SQLite relation. `pos` represents arrival order and is unique, even when words repeat. The capacity is fixed at three:
 
 ```sql
 WITH observations(pos, word) AS (
@@ -140,7 +140,7 @@ windowStream(words$, 3).subscribe(snapshot => {
 });
 ```
 
-Unlike the pull-based [`Iterator.scanLeft` example](#functional-sliding-window), the source delivers a value to the pipeline rather than the sink requesting the next one. RxJS `scan` uses the empty seed but does not emit it; an empty source produces no windows. Each update creates a new array: this code never mutates a published snapshot, and observers should treat it as read-only. The array source is a synchronous fixture; with an asynchronous producer, the accumulator's bounded size says nothing about pending work elsewhere. If receipts outpace processing across an asynchronous boundary, choose a buffering or flow-control policy; dropping words changes the shared contract.
+Unlike the {ref}`pull-based example <functional-sliding-window>` using `Iterator.scanLeft`, the source delivers a value to the pipeline rather than the sink requesting the next one. RxJS `scan` uses the empty seed but does not emit it; an empty source produces no windows. Each update creates a new array: this code never mutates a published snapshot, and observers should treat it as read-only. The array source is a synchronous fixture; with an asynchronous producer, the accumulator's bounded size says nothing about pending work elsewhere. If receipts outpace processing across an asynchronous boundary, choose a buffering or flow-control policy; dropping words changes the shared contract.
 
 ## Aspect-Oriented Programming
 
@@ -295,7 +295,7 @@ window_budget(First, Second) :-
 
 Before enumeration, propagation can rule out a second-stream capacity of three: even the first stream's minimum would make the total eight. `label/1` then enumerates the remaining feasible pairs. This model chooses configuration values; it does not compute snapshots or guarantee that the resulting end-to-end system fits in memory.
 
-**Compare the results.** The [Prolog relation](#relational-sliding-window) checks or generates a finite history; SQL expresses that history over ordered rows. The reactive pipeline and event callback emit snapshots one at a time, but make state and delivery visible in different places. The constraint model answers a different question: how much history can we afford? Use the same expected snapshots to compare behavior where the examples compute windows, then separately ask what each implementation retains and who controls delivery.
+**Compare the results.** The {ref}`Prolog relation <relational-sliding-window>` checks or generates a finite history; SQL expresses that history over ordered rows. The reactive pipeline and event callback emit snapshots one at a time, but make state and delivery visible in different places. The constraint model answers a different question: how much history can we afford? Use the same expected snapshots to compare behavior where the examples compute windows, then separately ask what each implementation retains and who controls delivery.
 
 :::{tip} NFR Scorecard
 Compare the examples rather than assigning one rating to every paradigm in the survey:
