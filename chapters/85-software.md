@@ -129,6 +129,58 @@ These are useful additional sbt plugins; see the [sbt plugin documentation](http
 - [sbt-scalafmt](https://github.com/scalameta/sbt-scalafmt): automatic source code formatting using [Scalafmt](https://scalameta.org/scalafmt/)
 - [WartRemover](https://github.com/wartremover/wartremover): code linting tool (static checker)
 
+## Scala tooling reference
+
+Use this reference when running the examples or developing your own console application. The [imperative chapter](20-imperative.md) focuses on the loops and their behavior rather than configuring the tools.
+
+(software-running-scala)=
+### Running and packaging Scala code
+
+Start `scala` to evaluate expressions and definitions interactively. For example, enter `def f(x: Int): Int = x + 2` and then `f(3)` to see `5`. To run a single file as a command-line program, define an `@main` entry point. Save this example as `echoArgs.scala`:
+
+```scala
+//> using scala 3.9.0
+@main def echoArgs(args: String*): Unit =
+  for arg <- args do println(arg)
+```
+
+Run `scala run echoArgs.scala -- hello world` to print each argument on a separate line. The `--` separates the runner's options from arguments to the program. Single-file programs can declare external libraries with `//> using dep` directives.
+
+In an sbt project, `sbt run` runs the application, `sbt "run hello world"` supplies arguments, and `sbt "runMain my.pkg.Main hello world"` selects an entry point by name. Use `sbt console` to explore your project's code and dependencies, or `sbt "Test / console"` to include the test scope. `sbt "~test"` reruns tests when sources change. In an IDE, use a run configuration to supply arguments.
+
+For a launcher that runs without sbt, enable `JavaAppPackaging` in `build.sbt` after installing [sbt-native-packager](https://github.com/sbt/sbt-native-packager) in `project/plugins.sbt`. Run `sbt stage` and look for the launcher under `target/universal/stage/bin/`.
+
+(software-testing-scala)=
+### Testing and coverage
+
+Use [MUnit](https://scalameta.org/munit/) for the course's unit tests and run them with `sbt test`. An example-based test checks one chosen input and expected result. A property-based test instead states a rule that should hold for every valid input: for example, joining two lists should give a list whose length is the sum of their lengths. [ScalaCheck](https://scalacheck.org/) generates many inputs to look for a counterexample; passing those checks is not a proof. To use it within MUnit, add `munit-scalacheck`. You may encounter JUnit, ScalaTest, or specs2 in other projects, but you do not need them for these exercises.
+
+For an end-to-end check, feed a small fixture into the program and compare standard output with the expected text using `diff`. Use this to check behavior at the application boundary, such as output format or argument handling. Test the underlying logic directly so a formatting change does not invalidate all your tests.
+
+With [sbt-scoverage](https://github.com/scoverage/sbt-scoverage) installed, run `sbt clean coverage test coverageReport`. Open `target/scala-*/scoverage-report/index.html` (replace `*` with the generated Scala version directory). Drill down to a class to see which statements or branches ran. Coverage helps identify untested paths; it does not tell you whether the tests checked the right results.
+
+```{image} images/ScoverageOverview.png
+:alt: Scoverage report overview showing statement and branch coverage.
+```
+
+(software-command-line-tools)=
+### Command-line application tools
+
+On a Unix-like shell, try `printf 'hello\nworld\n' | wc -l` to pass one program's output to another program's input. Use `< input.txt` to read from a file, `> output.txt` to replace a file with standard output, or `>> output.txt` to append. Standard error stays separate unless you redirect it as well. In a Unix-like terminal, Ctrl-D at an empty prompt signals end of input; an empty line entered with Return is still data.
+
+In Scala, `sys.env` provides environment settings; command-line arguments arrive separately. For one positional option, validate the argument count, the numeric conversion, and the allowed range. For several named options, [mainargs](https://github.com/com-lihaoyi/mainargs) can handle conversion, defaults, and `--help` text. The sliding-window application's capacity is an option; the words it processes are input data.
+
+For an interactive app that needs an editable prompt or history, see [JLine](https://github.com/jline/jline3). Keep terminal features separate from the batch path: file and pipe input can use `scala.io.Source.stdin.getLines()` without an interactive prompt.
+
+When looking for a library, start with a curated directory such as [Awesome Scala](https://github.com/lauris/awesome-scala). Check the documentation and maintenance activity, verify compatibility with the project's Scala version, and weigh added dependencies and known security issues against what the library saves you from implementing.
+
+(software-logging-progress)=
+### Logging and progress
+
+For a small CLI, an occasional message to standard error can be enough. For a larger application, [log4s](https://github.com/Log4s/log4s) provides a Scala wrapper for SLF4J; an SLF4J backend controls which levels are shown and where messages go. With `slf4j-simple`, for example, set `org.slf4j.simpleLogger.defaultLogLevel = debug` in `src/main/resources/simplelogger.properties` to include debug messages. Keep those messages out of the standard-output data stream.
+
+For a long-running job with no known total, report a running count to standard error every fixed number of items. If the total is known, [ProgressBar](https://github.com/ctongfei/progressbar) can display progress toward completion; see the [Monte Carlo example](https://github.com/LoyolaChicagoBooks/introds-scala-examples/blob/main/montecarlo-scala/GenerateDarts.scala#L28). Do not consume an input iterator just to find its length: that would leave the processing loop with no items.
+
 ## GitHub
 
 [GitHub](https://github.com) is a provider of hosted Git repositories, which emphasizes community and collaboration. For this reason, we use it to host our course examples.
