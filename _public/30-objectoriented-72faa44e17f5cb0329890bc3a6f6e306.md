@@ -18,36 +18,31 @@ and interact with one another through message passing (method calls).
 
 ### Encapsulation
 
-- **Objects** bundle data (fields) with the operations (methods) that manipulate that data.
-- Provides a unit of modularity and information hiding.
+An **object** bundles data (fields) with the operations (methods) that manipulate it. This makes the object a unit of modularity: callers can use its public operations without knowing how it represents its state. Keeping those representation details out of the public interface is a form of information hiding.
 
 ### Classes and Instances
 
-- **Classes** define the blueprint of objects.
-- **Instances** (objects) are created from classes.
+A **class** defines a blueprint for objects: it specifies the fields and methods its objects will have. Each object created from the class is an **instance** of that class, with its own values for the instance fields.
 
 ### Inheritance
 
-- Mechanism to define new classes that reuse, extend, or modify behavior of existing classes.
-- Promotes code reuse and classification hierarchies.
+**Inheritance** lets us define a new class that reuses, extends, or modifies the behavior of an existing class. It supports code reuse and lets us organize classes into hierarchies that classify more specialized objects under more general ones.
 
 ### Polymorphism
 
-- The ability to treat objects of different classes uniformly through a common interface.
-- Achieved through method overriding and dynamic dispatch.
+**Polymorphism** lets us treat objects of different classes uniformly through a common interface. A class can override a method to provide behavior specific to its objects. When a caller invokes that method through the common interface, dynamic dispatch selects the implementation for the actual object.
 
 ### Abstraction
 
-- **Abstract classes** and **interfaces/traits** define contracts without full implementation.
-- Supports flexible design and separation of concerns.
+**Abstract classes** and **interfaces or traits** let us specify a contract without providing a complete implementation. Callers can depend on what the contract promises while concrete classes decide how to fulfill it. This separation of concerns lets us change or substitute implementations without changing the callers.
 
 ### Other Elements
 
-- **Message passing**: method invocation as the key interaction mechanism.
-- **Constructors/destructors**: control object lifecycle.
-- **Operator overloading** (in some languages like C++ and Scala).
+Objects interact primarily through **message passing**: one object invokes a method on another. Constructors and, where the language provides them, destructors help control the lifecycle of an object. Some languages, including C++ and Scala, also support **operator overloading**, so operations on objects can use familiar operator notation.
 
 ### Examples Across Languages
+
+The table compares how these concepts appear in four languages. Read across a row to distinguish the underlying idea from the syntax or language convention used to express it.
 
 ```{list-table}
 :header-rows: 1
@@ -180,46 +175,20 @@ The [console app](https://github.com/lucproglangcourse/consoleapp-java) and [ite
 ]
 ```
 
+The window example used an object-oriented abstraction to separate processing from output. The same distinction between a contract and its implementation helps when we model the data an application works with, rather than the behavior it delegates.
+
 (secdomainmodelsoo)=
 ## Defining domain models in object-oriented languages
 
 In this section, we'll discuss how to use object-oriented language constructs to define a domain model, i.e., a set of domain-specific building blocks for our application, in contrast with general-purpose library classes.
 
-In typical imperative languages, the basic type abstractions are
+Typical imperative languages provide **addressing** through pointers and references and **aggregation** through structs or records and arrays. A singly linked list node, for instance, aggregates a value and a link to its successor. The successor, when present, is itself a node. This is **structural recursion**: the type is defined in terms of itself, usually in combination with aggregation so that each node has information of its own as well as a link to the rest of the structure.
 
-- Addressing: pointers, references
+Object-oriented languages also commonly support **variation**, expressed through tagged unions or multiple implementations of an interface. Consider a mutable set: its interface can specify how to add and remove an element, check membership, test whether the set is empty, and report its size. None of those operations commits the interface to a particular representation. A binary search tree or hash table can be a reasonable implementation, as can a bit vector when the underlying domain is small. An array or linked list is generally less suitable when membership tests are frequent because it may have to scan the elements. The [table of collection implementations](http://docs.oracle.com/javase/tutorial/collections/implementations) gives more examples of how collection interfaces and representations relate.
 
-- Aggregation: structs/records, arrays
+**Genericity**, or type parameterization, lets a type take one or more types as parameters. A collection can thus specify its operations independently of its element type. A tree combines genericity with aggregation, structural recursion, and variation: leaf and interior nodes share the same tree type, and all leaf values in a given tree have the same element type.
 
-  - Example: a node in a (singly) linked list, consisting of a value and a successor.
-
-- (Structural) recursion: defining a type in terms of itself, usually involves aggregation to be useful
-
-  - Example: a node in a linked list, whose successor is also a node in a linked list.
-
-In typical object-oriented languages, the additional basic type abstractions are
-
-- Variation: tagged unions, multiple implementations of an interface
-
-  - Example: mutable set abstraction
-
-    - add element
-    - remove element
-    - check whether an element is present
-    - check if empty
-    - how many elements
-
-  - There are several possible implementations:
-
-    - reasonable: binary search tree, hash table, bit vector (for small underlying domains)
-    - less reasonable: array, linked list
-    - see also this [table of collection implementations](http://docs.oracle.com/javase/tutorial/collections/implementations)
-
-- Genericity (type parameterization): when a type is parametric in terms of one or more type parameters
-
-  - Example: collections parametric in their element type.
-
-These abstractions are often combined, e.g., aggregation, structural recursion, and genericity all together when defining a tree interface with implementation classes for leaves and interior nodes, where the data values have the same arbitrary type.
+In Scala, an `enum` can describe an algebraic data type (ADT) with a fixed set of alternatives, each of which can carry its own data. Here `Tree[A]` has two alternatives: a `Leaf` carries a value of type `A`, while a `Node` carries zero or more children of type `Tree[A]`. The `deriving CanEqual` clause asks the compiler to generate evidence used to check equality comparisons involving trees when strict equality checking is enabled.
 
 ```scala
 enum Tree[A] deriving CanEqual:
@@ -232,56 +201,32 @@ scala> Node(Node(Leaf(3), Leaf(4)), Leaf(5))
 val res0: Tree[Int] = Node(ArraySeq(Node(ArraySeq(Leaf(3), Leaf(4))), Leaf(5)))
 ```
 
-In an object-oriented language, we commonly use a combination of design patterns (based on these basic abstractions) to represent domain model structures and associated behaviors:
+In the REPL example, the outer node has two children: an interior node with leaves `3` and `4`, and a leaf with value `5`. Scala infers `Tree[Int]`. The printed `ArraySeq` is how Scala represents the arguments supplied to the repeated parameter `children`; it is not another alternative in the tree model.
 
-- [shapes-android-java](https://github.com/lucoodevcourse/shapes-android-java): Composite pattern applied to a graphical shape hierarchy in Android; shows how a tree of shapes can be drawn and transformed uniformly.
-- [SimpleExpressions.java](https://github.com/LoyolaChicagoCode/misc-java/blob/master/src/main/java/expressions/SimpleExpressions.java): a minimal arithmetic expression tree with direct recursive evaluation.
-- [VisitorExpressions.java](https://github.com/LoyolaChicagoCode/misc-java/blob/master/src/main/java/vexpressions/VisitorExpressions.java): the same expression hierarchy with the Visitor pattern, separating traversal (evaluation, printing) from the data structure itself.
-- [Tree.java](https://github.com/lucoodevcourse/misc-java/tree/master/src/main/java/treesearch/Tree.java): a generic binary tree with search, illustrating recursive structure and generic types in Java.
+Object-oriented designs often combine patterns based on these abstractions to represent both domain structures and their behaviors. The Android example [shapes-android-java](https://github.com/lucoodevcourse/shapes-android-java) uses the Composite pattern so that individual shapes and groups of shapes can be drawn and transformed through the same interface. For arithmetic expression trees, [SimpleExpressions.java](https://github.com/LoyolaChicagoCode/misc-java/blob/master/src/main/java/expressions/SimpleExpressions.java) evaluates the tree directly by recursion, whereas [VisitorExpressions.java](https://github.com/LoyolaChicagoCode/misc-java/blob/master/src/main/java/vexpressions/VisitorExpressions.java) uses Visitor to separate operations such as evaluation and printing from the data structure. [Tree.java](https://github.com/lucoodevcourse/misc-java/tree/master/src/main/java/treesearch/Tree.java) illustrates a different combination: it uses recursion and a type parameter to model a generic binary tree with search.
 
 (object-oriented-scala-as-a-better-java)=
 ## From familiar object-oriented languages to Scala
 
-Some Scala features have close counterparts in Java or Python; others express familiar designs in a different way. Here are the Scala features we'll build on:
+Some Scala features have close counterparts in Java or Python; others express familiar designs in a different way. Consider `final class SlidingWindow(capacity: Int, output: OutputObserver)`: the parameters appear in the class header and the body uses them directly, without a separate constructor declaration. The class depends on `OutputObserver`, a [trait](https://docs.scala-lang.org/scala3/book/domain-modeling-oop.html) that declares a single method. A Scala trait can act as an interface or, like a restricted abstract class, supply part of an implementation. Unlike a superclass, it can also be combined with other traits, including in layers that build on one another.
 
-- [unified types](https://docs.scala-lang.org/scala3/book/first-look-at-types.html)
-- [standalone higher-order functions (lambdas)](https://docs.scala-lang.org/scala3/book/taste-functions.html)
-- [standalone objects](https://docs.scala-lang.org/scala3/book/taste-objects.html)
-- [tuples](https://docs.scala-lang.org/scala3/book/taste-collections.html#tuples)
-- [advanced enums](https://docs.scala-lang.org/scala3/book/taste-modeling.html#enums), [case classes](https://docs.scala-lang.org/scala3/book/taste-modeling.html#case-classes) and [pattern matching](https://docs.scala-lang.org/scala3/book/domain-modeling-fp.html#modeling-the-operations)
-- [traits](https://docs.scala-lang.org/scala3/book/domain-modeling-oop.html): generalization of interfaces and restricted form of abstract classes, can be combined/stacked
-- package structure decoupled from folder hierarchy
-- [null safety](https://docs.scala-lang.org/scala3/reference/other-new-features/explicit-nulls.html): ensuring at compile-time that an expression cannot be null
-- [multiversal equality](https://docs.scala-lang.org/scala3/book/ca-multiversal-equality.html): optionally checking at compile time which types can be compared for equality
-- [higher-kinded types](https://earldouglas.com/posts/higher-kinded.html) (advanced topic)
+In the console example, `window => println(window.mkString(" "))` is a lambda, a function value written without a named class. Scala can use it to implement `OutputObserver` because the trait has just one abstract method. More generally, functions are values in their own right and can be passed to or returned from [higher-order functions](https://docs.scala-lang.org/scala3/book/taste-functions.html). Scala also supports [standalone objects](https://docs.scala-lang.org/scala3/book/taste-objects.html): an `object` declaration names a single instance rather than defining a class for callers to instantiate. Scala's package structure need not mirror its folder hierarchy.
+
+Scala's [unified type hierarchy](https://docs.scala-lang.org/scala3/book/first-look-at-types.html) places value types such as `Int` and reference types under a common root. For modeling data, a [tuple](https://docs.scala-lang.org/scala3/book/taste-collections.html#tuples) such as `(3, "words")` groups values by position without naming a new type. A [case class](https://docs.scala-lang.org/scala3/book/taste-modeling.html#case-classes), such as `case class WordCount(word: String, count: Int)`, gives that kind of grouping a name and gives its fields names. An [enum](https://docs.scala-lang.org/scala3/book/taste-modeling.html#enums) instead names a fixed set of alternatives, as `Tree[A]` does with `Leaf` and `Node`. [Pattern matching](https://docs.scala-lang.org/scala3/book/domain-modeling-fp.html#modeling-the-operations) can distinguish those cases and bind their data; for example, `case Tree.Leaf(data) => data` extracts the value from a leaf.
+
+Two optional checks help document assumptions about values. With [explicit nulls](https://docs.scala-lang.org/scala3/reference/other-new-features/explicit-nulls.html), a `String` cannot be null, whereas `String | Null` makes that possibility explicit in the type. With strict [multiversal equality](https://docs.scala-lang.org/scala3/book/ca-multiversal-equality.html), the compiler also checks whether the types of two operands may be compared with `==` or `!=`. The tree's `deriving CanEqual` clause supplies evidence for appropriate tree-to-tree comparisons; it does not change how trees are compared at runtime. Scala also supports [higher-kinded types](https://earldouglas.com/posts/higher-kinded.html), an advanced form of genericity that lets us abstract over a type constructor such as `List` rather than a concrete type such as `List[Int]`.
 
 :::{note}
-More recent versions of Java (Java 8 and later) have started to echo some of these advances:
-
-- lambda expressions (Java 8)
-- default methods in interfaces (Java 8)
-- local type inference with `var` (Java 10)
-- streams (Java 8)
-- records (Java 16)
-- sealed classes (Java 17)
-- pattern matching in `switch` (Java 21)
+Java 8 introduced lambda expressions, default methods in interfaces, and streams. Java 10 added local type inference with `var`. For data modeling, records arrived in Java 16, sealed classes in Java 17, and pattern matching in `switch` in Java 21.
 
 These additions narrow the gap between Java and Scala, though Scala's trait system, algebraic data types, and advanced type system features remain more expressive.
 :::
 
-We will study these features as we encounter them.
-
-The following examples show how Scala expresses familiar object-oriented designs and where it offers different choices:
-
-- [iterators-scala](https://github.com/lucproglangcourse/iterators-scala)
-- [shapes-oo-scala](https://github.com/lucproglangcourse/shapes-oo-scala)
-- [expressions-scala](https://github.com/lucproglangcourse/expressions-scala)
-- [orgchart.sc](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/orgchart.sc)
-- [orgchartGeneric.sc](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/orgchartGeneric.sc)
+We will study these features as we encounter them. To compare Scala with the earlier Java examples, start with the shape hierarchy in [shapes-oo-scala](https://github.com/lucproglangcourse/shapes-oo-scala) and the expression examples in [expressions-scala](https://github.com/lucproglangcourse/expressions-scala). For another recursive model, read [orgchart.sc](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/orgchart.sc) alongside [orgchartGeneric.sc](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/orgchartGeneric.sc) and look for what changes when the model is parameterized. For a comparison focused on behavior rather than data, [iterators-scala](https://github.com/lucproglangcourse/iterators-scala) shows different ways to separate iteration from the code that uses it.
 
 ## Modularity and dependency injection
 
-Object-oriented language constructs can also help us organize the higher-level structure of our code to make the code "better" with respect to certain design principles and code quality requirements.
+The observer separated window processing from output, and `Tree[A]` separated the common tree type from its concrete cases. We now apply that distinction at the module level: in the process tree example, the application declares what it needs from a tree builder without choosing how the tree is built. The choice is made where the application is assembled, so the same parts can be combined differently for production and testing.
 
 :::{note}
 To wrap your head around this section, you may want to start by recalling/reviewing the [stopwatch example](https://github.com/lucoodevcourse/stopwatch-android-java) from COMP 313/413 (intermediate object-oriented programming).
@@ -293,20 +238,9 @@ In this section and the pertinent examples, we are achieving basically the same 
 
 ### Design goals
 
-We pursue following design goals tied to the nonfunctional code quality requirements:
+We want code that is easy to test, modular enough to separate concerns, and reusable enough to avoid duplication ("DRY"). One way to manage growing complexity is to separate decisions that can vary independently. Choosing an implementation of an interface, for instance, is a different decision from choosing whether to run the application or test it. If those choices are independent, we can exercise several implementations with the same tests or use the same application logic with several implementations.
 
-- *testability*
-- *modularity* for separation of concerns
-- *reusability* for avoidance of code duplication ("DRY")
-
-In particular, to manage the growing complexity of a system, we usually try to decompose it into its design dimensions, e.g.,
-
-- mixing and matching interfaces with multiple implementations
-- running code in production versus testing
-
-We can recognize these in many common situations, including the examples listed below.
-
-In object-oriented languages, we often use classes (and interfaces) as the main mechanism for achieving these design goals.
+Object-oriented languages often use classes and interfaces to express these boundaries. Scala traits can go a step further: they let us define the contracts and compose the reusable parts that depend on them.
 
 ### Scala traits
 
@@ -340,22 +274,12 @@ For the full rules, see the [Scala 3 documentation on trait parameters and linea
 We deliberately call *Thin Cake* an *idiom* as opposed to a pattern because it is *language-specific*.
 :::
 
-We will rely on the following examples for this section:
-
-- [consoleapp-java-sbt](https://github.com/lucproglangcourse/consoleapp-java-sbt)
-- [processtree-scala](https://github.com/lucproglangcourse/processtree-scala)
-- [iterators-scala](https://github.com/lucproglangcourse/iterators-scala)
+The process tree example below is adapted from [processtree-scala](https://github.com/lucproglangcourse/processtree-scala). For related examples, [consoleapp-java-sbt](https://github.com/lucproglangcourse/consoleapp-java-sbt) revisits the console application's test boundary, and [iterators-scala](https://github.com/lucproglangcourse/iterators-scala) shows how the choice of implementation can vary independently of the client.
 
 First, to achieve testability, we can define the desired functionality, such as `common.IO`, as its own trait instead of a concrete class or part of some other trait such as `common.Main`.
-Such traits are *providers* of some functionality, while building blocks that use this functionality are *clients*, such as `common.Main` (on the production side) and `PrintSpec` (on the testing side).
-Specifically, in the process tree example, we use `PrintSpec` to test `common.IO` in isolation, independently of `common.Main`.
+Such traits are *providers* of some functionality, while building blocks that use this functionality are *clients*. In the full process tree example, `common.IO` provides I/O behavior to `common.Main` on the production side and to `PrintSpec` on the testing side. Splitting I/O into its own trait lets `PrintSpec` test that behavior without having to run `common.Main`. The listing below leaves out that I/O layer so we can focus on how the tree builder is supplied.
 
-To avoid code duplication in the presence of the design dimensions mentioned above, we can again leverage Scala traits as building blocks.
-Along some of the dimensions, there are three possible roles:
-
-- *provider*, e.g., the specific implementations `MutableTreeBuilder`, `FoldTreeBuilder`, etc.
-- *client*, e.g., the various main objects on the production side, and the `TreeBuilderSpec` on the testing side
-- *contract*, the common abstraction between provider and client, e.g., `TreeBuilder`
+To avoid duplicating application or test code for each builder, we separate three roles. The *contract*, `TreeBuilder`, declares the operation clients need. A *provider* such as `MutableTreeBuilder` or `FoldTreeBuilder` implements it. A *client*, such as the main application or `TreeBuilderSpec`, uses the operation without choosing its implementation.
 
 Usually, when there is a common contract, a provider *overrides* some or all of the abstract behaviors declared in the contract.
 Some building blocks have more than one role. E.g., `common.Main` is a client of (depends on) `TreeBuilder` but provides the main application behavior that the concrete main objects need.
@@ -385,9 +309,41 @@ In the presence of modularity, [dependency injection](https://en.wikipedia.org/w
 In response to the popularity of dependency injection, numerous DI frameworks, such as Spring and Guice, have arisen.
 
 The Thin Cake idiom provides basic DI in Scala without the need for a DI framework.
-To recap, `common.Main` cannot run on its own but declares by extending `TreeBuilder` that it requires an implementation of the `buildTree` method.
-One of the `TreeBuilder` implementation traits, such as `FoldTreeBuilder` can satisfy this dependency.
-The actual "injection" takes place when we inject, say, `FoldTreeBuilder` into `common.Main` in the definition of the concrete main object `fold.Main`.
+The following standalone Scala 3 example keeps the roles in the figure but reduces the domain to a root process and its immediate children. This lets us trace the wiring without having to follow the full tree-building algorithm.
+
+```scala
+package common:
+  /** A root process and its immediate children, in input order. */
+  final case class ProcessTree(root: String, children: Vector[String])
+
+  /** Shared contract for building a process tree. */
+  trait TreeBuilder:
+    /** Builds a root with one child per input element, preserving order. */
+    def buildTree(root: String, children: List[String]): ProcessTree
+
+  /** Application behavior that leaves the choice of builder open. */
+  trait Main extends TreeBuilder:
+    /** Builds and prints a small example using the supplied builder. */
+    def run(): Unit =
+      println(buildTree("init", List("shell", "editor")))
+
+package fold:
+  import common.{ProcessTree, TreeBuilder}
+
+  /** Provider that accumulates children without mutating the input. */
+  trait FoldTreeBuilder extends TreeBuilder:
+    /** Appends each child to an immutable vector in input order. */
+    override def buildTree(root: String, children: List[String]): ProcessTree =
+      val ordered = children.foldLeft(Vector.empty[String])((acc, child) => acc :+ child)
+      ProcessTree(root, ordered)
+
+  /** Production entry point that selects the fold-based provider. */
+  object Main extends common.Main, FoldTreeBuilder:
+    /** Runs the example with the traits wired together. */
+    def main(args: Array[String]): Unit = run()
+```
+
+Read the listing from the contract to the entry point. By extending `TreeBuilder`, `common.Main` can call `buildTree`, but it leaves that method abstract and cannot be instantiated on its own. `FoldTreeBuilder` supplies the method: its `foldLeft` starts with an empty vector and appends each child in turn. The injection occurs in `fold.Main`, where mixing the two traits together gives `run` a concrete `buildTree` to call. Running `fold.Main` prints `ProcessTree(init,Vector(shell, editor))`.
 
 ### The Dependency Inversion Principle
 
@@ -398,12 +354,7 @@ The [Dependency Inversion Principle](https://en.wikipedia.org/wiki/Dependency_in
 - Abstractions should not depend on details. Details (concrete implementations) should depend on abstractions.
 :::
 
-Applying these ideas to the process tree and iterators examples, we can map the roles as follows:
-
-- **High-level modules**: `common.Main`, `TreeBuilderSpec`—these orchestrate the overall application logic.
-- **Low-level modules**: `MutableTreeBuilder`, `FoldTreeBuilder`—these are specific implementations of a building-block behavior.
-- **Abstractions**: the `TreeBuilder` trait—this is the shared contract that both the high-level and low-level modules depend on.
-- **Details**: the concrete implementations such as `MutableTreeBuilder`—these know *how* to build a tree but are not imported by high-level modules directly.
+In the process tree example, `common.Main` coordinates the application, while `TreeBuilderSpec` coordinates the tests. These high-level clients depend on the `TreeBuilder` contract. Low-level providers such as `MutableTreeBuilder` and `FoldTreeBuilder` depend on the same contract in order to implement it. The clients need not import either provider or know *how* it builds a tree. The iterators example applies the same separation to iteration behavior.
 
 Rather than thinking in a strict binary high/low-level classification, it can be more illuminating to arrange the building blocks along a *continuum* from high-level (closer to application intent) to low-level (closer to implementation mechanics):
 
@@ -415,7 +366,7 @@ FoldTreeBuilder / MutableTreeBuilder ← concrete details (low-level providers)
 ```
 
 The key insight: `common.Main` depends only on the *abstraction* `TreeBuilder`, not on any concrete implementation.
-The concrete `fold.Main` object is the only place where the two sides are connected ("injected").
+In the listing, `fold.Main` is the only place where the client and the fold-based provider are connected.
 This arrangement means we can swap in a different implementation—or a test double—without changing `common.Main` at all.
 
 :::{tip} NFR Scorecard
