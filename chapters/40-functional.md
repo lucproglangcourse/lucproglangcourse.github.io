@@ -17,24 +17,19 @@ is placed on immutability and avoidance of side effects.
 
 ### Expression-Oriented Computation
 
-- Programs are built from expressions that yield values.
-- No distinction between statements and expressions in purely functional languages.
+Functional programs are built from expressions that yield values. In a purely functional language, there is no separate category of statements: even a conditional is an expression whose selected branch supplies its value. That value can in turn be used in a larger expression.
 
 ### Immutability
 
-- Variables are bound once and cannot be reassigned.
-- Encourages referential transparency: expressions can be replaced with their values without changing program meaning.
+With immutable bindings, a variable is bound once and cannot be reassigned. A computation that needs an updated value produces a new one instead. Immutability supports *referential transparency*: an expression can be replaced with its value without changing the meaning of the program.
 
 ### First-Class and Higher-Order Functions
 
-- **Functions as first-class values**: can be passed as arguments, returned as results, and stored in data structures.
-- **Higher-order functions**: functions that take other functions as parameters or return them.
-- **Lambdas**: functions can be created on-the-fly and capture their lexical environment (**closures**).
+As *first-class values*, functions can be passed as arguments, returned as results, and stored in data structures. A function that takes another function as a parameter or returns one is *higher-order*. For example, we can pass a lambda directly to `map` to specify what to do with each element. A function created this way can capture bindings from its lexical environment; the function together with its captured environment is a *closure*.
 
 ### Recursion
 
-- Primary mechanism for repetition.
-- Loops are replaced by recursive definitions.
+Recursion is the primary mechanism for repetition in purely functional programming. In place of a loop that updates variables, a recursive definition passes the values for the next step as arguments. When processing a recursive data structure, we can use pattern matching to distinguish the base case from cases that require further calls.
 
 ### Pattern Matching
 
@@ -81,13 +76,11 @@ Using partial functions with `collect`, `orElse`, and `andThen` gives a powerful
 
 ### Lazy Evaluation
 
-- Expressions evaluated only when needed (default in Haskell).
-- Can improve modularity and performance.
+Lazy evaluation delays evaluating an expression until its value is needed; this is the default in Haskell. Laziness can improve modularity by letting a producer describe a sequence independently of how much of it a consumer needs. It can also improve performance by avoiding work for values the consumer never requests.
 
 ### Other Elements
 
-- **Type inference**: deduce function and variable types automatically (e.g., Haskell, Scala).
-- **Purity**: avoiding side effects; I/O and state modeled explicitly (monads, uniqueness types).
+*Type inference* lets languages such as Haskell and Scala deduce many function and variable types automatically, so programmers need not annotate every binding. *Purity* concerns what a computation does, not how its type is written: pure computations avoid side effects. Languages can model I/O and state explicitly through mechanisms such as monads or uniqueness types.
 
 ### Examples Across Languages
 
@@ -219,20 +212,13 @@ In this section, we'll first return to the scripting style for a bit but with a 
 Arguably, this makes it easier to understand program behavior, especially in the presence of concurrency, defined as more than one activity (task, thread, or process) going on at the same time.
 
 As do other languages, Scala provides an extensive library of predefined types and (generic) type constructors along with a rich set of behaviors.
-Many of these, especially collection types and certain utility types, are *algebraic data types*, discussed below in more detail:
+Many of these, especially collection types and certain utility types, are *algebraic data types*, discussed below in more detail.
 
-- `Seq` / `List`
+A [`Seq`](https://www.scala-lang.org/api/current/scala/collection/Seq.html) represents elements in order; [`List`](https://www.scala-lang.org/api/current/scala/collection/immutable/List.html) is an immutable linked implementation. Unlike a sequence, a tuple has a fixed number of positions whose types may differ. The [`lists.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/lists.sc) shows how to work with lists.
 
-  - [`scala.collection.Seq` API](https://www.scala-lang.org/api/current/scala/collection/Seq.html)
-  - [`scala.collection.immutable.List` API](https://www.scala-lang.org/api/current/scala/collection/immutable/List.html)
-  - [`lists.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/lists.sc)
-  - note the difference between those and tuples
+A [`Map`](https://www.scala-lang.org/api/current/scala/collection/Map.html) associates keys with values. A lookup connects collections to another family of types: `Map.get` returns an `Option` because the key may be absent. The choice of outcome type depends on what information we need to retain:
 
-- `Map`
-
-  - [`scala.collection.Map` API](https://www.scala-lang.org/api/current/scala/collection/Map.html)
-
-- `Option` / `Either`
+- `Option[A]` represents presence or absence; `Either[E, A]` can carry a reason for failure as well as a successful result.
 
   :::{note}
   **Option\[A\]: the canonical way to represent an optional value**
@@ -261,20 +247,14 @@ Many of these, especially collection types and certain utility types, are *algeb
   `Option` is the simplest example of a *reified optional computation* and serves as an introduction to the wider family of effect types (`Try`, `Either`, `Future`).
   :::
 
-  - [`option.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/option.sc)
-  - [`either.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/either.sc)
-  - [Right-biased `Either` in Scala](http://robsscala.blogspot.com/2012/06/fixing-scalaeither-unbiased-vs-biased.html)
+  The [`option.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/option.sc) illustrates optional results, while the [`either.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/either.sc) illustrates results with two alternatives. Scala's [`Either` is right-biased](http://robsscala.blogspot.com/2012/06/fixing-scalaeither-unbiased-vs-biased.html): `map` and `flatMap` operate on `Right` values and leave `Left` values alone.
 
-- `Try`
-
-  - [`scala.util.Try` API](https://www.scala-lang.org/api/current/scala/util/Try.html)
-  - [`try.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/try.sc)
+- [`Try[A]`](https://www.scala-lang.org/api/current/scala/util/Try.html) represents either a successful result or a nonfatal exception. The [`try.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/try.sc) shows how to work with both outcomes.
 
 By using Scala like a scripting language (such as Python or Ruby), one can solve many problems without even defining custom algebraic data types, except perhaps the occasional tuple, a lightweight aggregation of heterogeneous types based on the Cartesian product.
-The main building blocks in scripting-style Scala are the collection and utility types we just mentioned, along with these behaviors:
+The operation you choose depends on the result you need. Use `map` to transform elements and `flatMap` when each transformation produces results that should be combined into one sequence. Use `take` and `drop` to keep or skip a prefix, `filter` to select matching elements, and `find` to retrieve the first match if there is one. A guard in a `for` comprehension uses `withFilter`; `collect` selects and transforms elements in one step.
 
-- important methods `map`, `take` / `drop`, `filter` / `withFilter`, `find`, `flatMap`, `sum`, `foldLeft` / `foldRight`, `scanLeft`, `zip`, `groupBy`, `collect`
-- `for` comprehensions
+For aggregation, `sum` adds elements, while `foldLeft` and `foldRight` let you choose how to combine them. When you need the intermediate accumulator values as well as the final result, use `scanLeft`. To combine two inputs position by position, use `zip`; to partition elements by a key, use `groupBy`. A `for` comprehension gives us another way to write a pipeline that sequences transformations and selections.
 
 **`for` comprehensions and `flatMap`**
 
@@ -751,16 +731,9 @@ val result: Try[Int] =
 
 ### Challenges
 
-Can we write (efficiently or not)
+Try expressing `length`, `sum`, `reverse`, `filter`, `find`, and `map` using `foldLeft` or `foldRight`. For each operation, compare the argument and result types (the domains and codomains): what should the accumulator hold, and what value should it have before any elements are processed? First ask whether the operation can be expressed as a fold, then consider whether the resulting implementation is efficient.
 
-- `length`, `sum`, `reverse`, `filter`, `find`, `map` as a fold, i.e., `foldLeft` or `foldRight`?
-- `foldLeft` or `foldRight` as `map`?!?
-- `reverse` or `filter` as a `map`?
-
-Some hints:
-
-- Look carefully at the respective domains and codomains (argument and result types). Can they fit?
-- Which is more general, `map` or `fold`?
+Now try the reverse direction. Can `map` express `foldLeft` or `foldRight`? Can it express `reverse` or `filter`? Compare the shape of the input and output that `map` allows with what each operation must produce. What does the comparison tell you about which operation is more general: `map` or `fold`?
 
 ### Fibonacci and Sieve of Eratosthenes as functional examples
 
@@ -914,6 +887,7 @@ In these examples, the traversal and processing concerns identified above remain
 ### Behaviors based on recursive thinking
 
 To understand recursive thinking, let us explore the familiar [shapes example](https://github.com/lucproglangcourse/shapes-oo-scala).
+Like `Tree` in the [object-oriented chapter](30-objectoriented.md), `Shape` uses a Scala `enum` to declare a closed set of alternatives, each with its own fields. `Location` and `Group` can contain other shapes, so the same definition describes both leaf and composite nodes and lets the compiler check whether a pattern match covers every case.
 We'll start with a suitable algebraic type definition and some sample instances:
 
 ```scala
@@ -1056,7 +1030,7 @@ For more details on space complexity and tail recursion, please take a look at t
 This section is aimed primarily at graduate students, but advanced undergraduates are encouraged to work through it as well.
 :::
 
-The overall approach is to separate recursion from structure by formalizing algebraic data types as initial F-algebras.
+In the list folds we just examined, the library handles the traversal while the caller supplies the operation to apply at each step. Could we reuse that division of labor for a different recursive structure, such as a tree? To do so, we describe the shape of a single layer separately from the recursion that connects those layers. Formalizing recursive algebraic data types as initial F-algebras gives us a way to make that separation precise.
 
 ### Key concepts
 
@@ -1112,8 +1086,7 @@ See the [Droste recursion-scheme examples](https://github.com/lucproglangcourse/
 
 ### What `Fix` does
 
-`Fix[F]` basically ties the "recursive knot" by applying the functor `F` to itself.
-This forms the *fixpoint* of the functor, allowing all structures built from the functor to have the same type, as opposed to nested types corresponding to the nesting of the structure.
+In Scala, a declaration such as `Fix[F[_]]` takes a *higher-kinded* parameter: `F` is a type constructor with one type argument, like `List` or `Option`, rather than a type such as `List[Int]` or `Option[Int]`. `F[A]` describes one layer with children of type `A`. To tie the recursive knot, `Fix[F]` wraps one layer of type `F[Fix[F]]`: each child is itself a `Fix[F]`. This forms the *fixpoint* of `F`, giving values of different depths the same type instead of a different nested type at each depth.
 
 For instance, we can represent the familiar aggregation of an item and an (optional) next node using the functor `F[A] = (Int, Option[A])`.
 This enables us to define linked lists:
@@ -1167,43 +1140,35 @@ These are very similar to visitors without the responsibility to traverse the st
 That is why they are not recursive.
 Instead, the catamorphism takes care of the recursion.
 
-For an arbitrary functor `F`, the code looks like this:
+:::{note}
+**Reading Scala 3 typeclass signatures**
+
+A *typeclass* specifies operations separately from the types they work on. An *instance* supplies those operations for a particular type or type constructor. Scala 3's `given` declares a contextual value, such as a typeclass instance. A method with a parameter like `(using functor: Functor[F])` asks for that instance. The compiler can supply a matching instance automatically, or the caller can pass one explicitly with `(using myFunctor)`.
+
+A *context bound* is shorthand for this requirement. In the examples later in the chapter, `[A: Monoid]` requires a `Monoid[A]` for an element type such as `Int`. In `[F[_]: Monad]`, `F` is a one-argument type constructor, just as in `Fix`: if `F` is `Option`, then `F[Int]` is `Option[Int]`. The bound requires a `Monad[F]` that supplies operations for that constructor at any element type.
+:::
+
+To generalize the example, think of the pseudocode `f(unFix.map(child => child.cata(f)))`: first fold the children, then pass their results to the algebra `f`. Scala cannot call `.map` on an arbitrary `F[Fix[F]]` just because `F` takes one type argument. The full Scala 3 version declares the type parameter `F[_]` and uses a contextual parameter, `(using functor: Functor[F])`, to obtain the operation that maps over one layer:
 
 ```scala
-case class Fix(unFix: F[Fix]):
-  def cata[B](f: F[B] => B): B = f(this.unFix.map(_.cata(f)))
+import cats.Functor
+
+/** Represents a recursive structure by wrapping one layer of its shape. */
+case class Fix[F[_]](unFix: F[Fix[F]]):
+  /** Collapses a finite structure from the children up. Not stack-safe on deep inputs. */
+  def cata[B](f: F[B] => B)(using functor: Functor[F]): B =
+    val foldedChildren: F[B] = functor.map(unFix)(child => child.cata(f))
+    f(foldedChildren)
 ```
 
 For an arbitrary *carrier type* `B`, the argument `f` of type `F[B] => B` is an `F`-algebra.
-`Fix[F]` is the *initial* `F`-algebra, and the catamorphism `cata` produces the unique structure-preserving mapping (homomorphism) between `Fix[F]` and `f`.
+The initial `F`-algebra has carrier `Fix[F]` and wraps a layer of type `F[Fix[F]]` with the `Fix` constructor. The catamorphism `cata` produces the unique structure-preserving mapping (homomorphism) from that initial algebra to the algebra given by `f`.
 
 ### Key insights
 
-By taking an F-algebraic perspective on recursive algebraic data types, we are able to recognize previously non-obvious structural commonalities among them.
+Taking an F-algebraic perspective brings out structural similarities among non-generic types such as `Nat`, `Expr`, and `Shape` and generic types such as `List`, `Tree`, and `OrgChart`. To see the similarities, compare an `Option`, which holds at most one element, with a `List`, whose nonempty case holds an element and a tail. Then compare a list's single tail with a tree node that can have several children. What structure would generalize a tree further, and how would each representation express an *empty* structure?
 
-- non-generic: `Nat`, `Expr`, `Shape`, etc.
-- generic: `List`, `Tree`, `OrgChart`, etc.
-
-It also helps to study these questions:
-
-- How are, say, `Option`, `List`, and `Tree` related?
-
-- How does
-
-  - `Option` relate to `List`
-
-  - `List` relate to `Tree`
-
-  - `Tree` relate to ?!?
-
-  - ...
-
-- How do we represent an *empty* structure?
-
-- Why aren't there multiple branches in the definition of `cata` above?
-  When does the recursion terminate?
-
-- Is `cata` tail-recursive? Can or should it be?
+Now trace `cata` on the linked nodes above until you reach the last node, whose next link is `None`. Why does the generic `cata` need no explicit branch for that case, and when does it stop recursing? Check what work remains after a recursive call returns. Does that make this implementation tail-recursive? Consider whether you could make the fold stack-safe and when that would matter.
 
 On the behavioral side, we recognize the great potential for code reuse resulting from common abstractions:
 
@@ -1229,7 +1194,7 @@ Some of our examples include implementations of `traverse`.
 This section is aimed primarily at graduate students, but advanced undergraduates are encouraged to work through it as well.
 :::
 
-In this section, we will discuss a few more useful yet relatively simple abstractions.
+The generalized fold used `Functor[F]` to obtain `map` without committing to a particular structure. We can use the same approach to obtain other operations: `Monoid` tells a fold how to combine values, while `Monad` tells a pipeline how to sequence steps in a context such as `Option` or `List`.
 
 ### Monoid
 
@@ -1244,7 +1209,7 @@ Examples include:
 
 The *monoid laws* arise from the monoid's definition: the operation must be associative, and the identity element must be a left and right identity.
 
-The [Cats](https://typelevel.org/cats/) library provides a `Monoid` typeclass along with instances for common types:
+The [Cats](https://typelevel.org/cats/) library provides a `Monoid` typeclass along with instances for common types. In the example below, the same `sum` starts with the instance's `empty` value and combines elements with `|+|`; the instance determines whether that means addition or concatenation:
 
 ```scala
 import cats.Monoid
@@ -1268,7 +1233,7 @@ sum(List("a", "b", "c"))  // "abc"
 sum(List(1, 2, 3))        // 6
 ```
 
-The `[A: Monoid]` context bound in `sum` above is the *typeclass pattern*: the function works for any type `A` as long as a `Monoid[A]` instance is available.
+In `sum`, `Monoid[A]` retrieves the instance provided by the `[A: Monoid]` context bound. The function works for any type `A` for which that instance is available.
 
 ### Monad
 
@@ -1291,7 +1256,7 @@ Monads represent the *context* in which a computation runs, allowing the concern
 
 
 
-The Scala standard library does not define a unified `Monad` abstraction — it simply provides `flatMap` and `map` on each type individually. Cats provides the abstraction explicitly, allowing generic code to work with any monad:
+The Scala standard library does not define a unified `Monad` abstraction — it simply provides `flatMap` and `map` on each type individually. Cats provides the abstraction explicitly. In `addIfPresent` below, the Cats syntax imports let the `for` comprehension use `flatMap` and `map` from the instance for `F`. The arithmetic stays the same whether the instance skips a missing value or enumerates pairs from two lists:
 
 ```scala
 import cats.Monad
