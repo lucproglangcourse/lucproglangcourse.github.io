@@ -1,11 +1,10 @@
-/** Build the book with available code fonts and reject unstable or misnumbered PDFs. */
+/** Build and validate a fresh book PDF before replacing the existing output. */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { patchTypstIndex } from "./patch-typst-index.mjs";
 
 const cwd = fileURLToPath(new URL('.', import.meta.url));
 const pdf = join(cwd, '_build/typst/proglang.pdf');
@@ -21,7 +20,7 @@ function availableCodeFonts() {
 }
 
 /** Check the printed footers, which can disagree with the viewer's PDF page labels. */
-function verifyPagination() {
+function verifyPagination(pdf) {
   // Crop around the centered US Letter footer, excluding the cover's right-aligned byline.
   const footers = execFileSync('pdftotext', ['-r', '72', '-x', '234', '-y', '712',
     '-W', '144', '-H', '80', '-layout', pdf, '-'], { encoding: 'utf8' }).split('\f');
@@ -41,7 +40,7 @@ function verifyPagination() {
 }
 
 /** Reject any surviving "Program X.Y:" diagram caption; program listings are not used in these diagrams. */
-function verifyFigureLabels() {
+function verifyFigureLabels(pdf) {
   const text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8' });
   const stray = text.match(/Program \d+\.\d+:/g) ?? [];
   if (stray.length) throw new Error(`${stray.length} diagram caption(s) still use "Program": ${stray[0]} …`);
@@ -50,27 +49,34 @@ function verifyFigureLabels() {
   console.log(`Diagram captions verified: ${figures} figures, no "Program" labels.`);
 }
 
-/** Forward MyST's Typst calls, retaining compiler diagnostics even on successful exits. */
+/** Intercept MyST's compile so only a successful, verified PDF reaches the output path. */
 function build(fonts) {
   const shim = mkdtempSync(join(tmpdir(), 'course-typst-'));
   try {
     const diagnostics = join(shim, 'compile.stderr');
+    const compileStatus = join(shim, 'compile.status');
+    const candidate = join(shim, 'proglang.pdf');
     // MyST 1.15 invokes `typst compile` itself and doesn't accept compiler arguments.
     writeFileSync(join(shim, 'typst'), `#!/bin/sh
 PATH="$COURSE_TYPST_PATH"
 export PATH
 if [ "$1" = compile ]; then
   shift
-  # MyST hardcodes the supplement "Program" on every text diagram. Relabel those
-  # generated chapter sources before compiling; the Markdown stays unchanged.
-  for arg in "$@"; do input="$arg"; done
-  dir=$(dirname "$input")
-  for f in "$dir"/*.typ; do
-    sed 's/supplement: .Program.,/supplement: [Figure],/' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
-  done
-  node "${join(cwd, 'patch-typst-index.mjs')}" "$dir" # Patch the index to use the new
-  typst compile --input "course-code-fonts=$COURSE_CODE_FONTS" "$@" 2>"$COURSE_TYPST_DIAGNOSTICS"
+  (
+    set -e
+    input="$1"
+    dir=$(dirname "$input")
+    # Relabel MyST's generated text diagrams without changing the Markdown.
+    for f in "$dir"/*.typ; do
+      sed 's/supplement: .Program.,/supplement: [Figure],/' "$f" > "$f.tmp"
+      mv "$f.tmp" "$f"
+    done
+    node "${join(cwd, 'patch-typst-chapters.mjs')}" "$input"
+    node "${join(cwd, 'patch-typst-index.mjs')}" "$dir"
+    typst compile --input "course-code-fonts=$COURSE_CODE_FONTS" "$input" "$COURSE_TYPST_PDF"
+  ) 2>"$COURSE_TYPST_DIAGNOSTICS"
   status=$?
+  echo "$status" > "$COURSE_TYPST_STATUS"
   cat "$COURSE_TYPST_DIAGNOSTICS" >&2
   exit "$status"
 fi
@@ -86,18 +92,31 @@ exec typst "$@"
         COURSE_TYPST_PATH: process.env.PATH,
         COURSE_CODE_FONTS: fonts.join('|'),
         COURSE_TYPST_DIAGNOSTICS: diagnostics,
+        COURSE_TYPST_STATUS: compileStatus,
+        COURSE_TYPST_PDF: candidate,
       },
     });
     if (result.error) throw result.error;
+    // MyST can log the compiler error but still exit zero.
+    const status = existsSync(compileStatus) ? readFileSync(compileStatus, 'utf8').trim() : null;
+    if (status !== null && status !== '0') {
+      throw new Error(`Typst compile step exited with status ${status}; see diagnostics above.`);
+    }
     if (result.status !== 0) return result.status ?? 1;
+    if (status === null) throw new Error('MyST did not complete the Typst compile step.');
+    const outputFile = statSync(candidate, { throwIfNoEntry: false });
+    if (!outputFile?.isFile() || outputFile.size === 0) {
+      throw new Error('Typst reported success but did not produce a fresh PDF.');
+    }
 
     // Both supported Typst versions can emit a PDF and exit zero without converging.
     const output = stripVTControlCharacters(readFileSync(diagnostics, 'utf8'));
     if (/^warning: (?:layout|document) did not converge\b/im.test(output)) {
       throw new Error('Typst layout did not converge; the generated PDF is not valid for release. Try building with JuliaMono.');
     }
-    verifyFigureLabels();
-    verifyPagination();
+    verifyFigureLabels(candidate);
+    verifyPagination(candidate);
+    copyFileSync(candidate, pdf);
     return 0;
   } finally {
     rmSync(shim, { recursive: true, force: true });

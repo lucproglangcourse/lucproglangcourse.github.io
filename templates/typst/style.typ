@@ -1,12 +1,5 @@
   
-// Book layout and chapter destinations, based on MyST's plain_typst_book.
-// The exported title can be plain text or a sequence (e.g. titles with a colon).
-#let chapter-title(body) = {
-  if body.has("text") { body.text }
-  else if body.has("children") { body.children.map(chapter-title).join("", default: "") }
-  else if body.has("body") { chapter-title(body.body) }
-  else { "" }
-}
+// Book layout and numbering, based on MyST's plain_typst_book.
 
 #let leftCaption(it) = {
   set text(size: 8pt)
@@ -190,8 +183,6 @@
     counter(figure.where(kind: table)).update(0) // specific for tables
     counter(math.equation).update(0)
     
-    // An invisible anchor survives heading show rules and stays out of the TOC.
-    [#metadata(none) #label("course-chapter:" + chapter-title(it.body))]
     it
   }
 

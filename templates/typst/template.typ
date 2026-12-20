@@ -1,6 +1,6 @@
 // MyST book entry point: keep code typography, PDF links, and bibliography here.
 #import "@preview/marge:0.1.0"
-#import "style.typ": template, chapter-title
+#import "style.typ": template
 #import "aside_style.typ": aside
 #show: template.with(
 
@@ -144,14 +144,16 @@
 // inset without restyling the bottom captions of figures, tables, and listings.
 #show figure.caption.where(position: top): set align(left)
 
-// MyST 1.15 emits chapter references as site URLs with the chapter title as link text.
-// Use that shared title as a PDF destination, without a layout-dependent query.
+// The build adds anchors at the chapter includes using the same slugs as MyST's
+// site URLs. Leave fragment and non-chapter links alone.
 #show link: it => {
-  if type(it.dest) == str and it.dest.starts-with("/chapters/") {
-    link(label("course-chapter:" + chapter-title(it.body)), it.body)
-  } else {
-    it
+  if type(it.dest) == str {
+    let chapter = it.dest.match(regex("^/chapters/([a-zA-Z0-9_-]+)/?$"))
+    if chapter != none {
+      return link(label("course-chapter:" + chapter.captures.first()), it.body)
+    }
   }
+  it
 }
 // The PDF build supplies installed families; direct compilation uses the bundled font.
 #let code-fonts = sys.inputs.at("course-code-fonts", default: "DejaVu Sans Mono").split("|")
