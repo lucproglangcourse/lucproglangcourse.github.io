@@ -1279,31 +1279,17 @@ A [Monad](https://en.wikipedia.org/wiki/Monad_(functional_programming)) is a typ
 
 Monads represent the *context* in which a computation runs, allowing the concern of context management to be separated from the computation itself. The wrapper types introduced earlier in this chapter are all monads:
 
-```{list-table}
-:header-rows: 1
 
-* - Type
-  - Context
-  - What `flatMap` does
-* - `Option[A]`
-  - Possible absence of a value
-  - Short-circuits to `None` if any step is absent
-* - `Try[A]`
-  - Possible failure with an exception
-  - Short-circuits to `Failure` if any step throws
-* - `Either[E, A]`
-  - Possible failure with an error value
-  - Short-circuits to `Left` if any step fails
-* - `List[A]`
-  - Nondeterminism (multiple possible results)
-  - Applies the function to every element and concatenates results
-* - `Future[A]`
-  - Asynchronous (background) computation
-  - Sequences the next step to run after this one completes
-* - `Id[A]`
-  - No context (identity)
-  - Equivalent to plain function application
-```
+| Type | Context | What `flatMap` does |
+| :--- | :--- | :--- |
+| `Option[A]` | Possible absence of a value | Short-circuits to `None` if any step is absent |
+| `Try[A]` | Possible failure with an exception | Short-circuits to `Failure` if any step throws |
+| `Either[E, A]` | Possible failure with an error value | Short-circuits to `Left` if any step fails |
+| `List[A]` | Nondeterminism (multiple possible results) | Applies the function to every element and concatenates results |
+| `Future[A]` | Asynchronous (background) computation | Sequences the next step to run after this one completes |
+| `Id[A]` | No context (identity) | Equivalent to plain function application |
+
+
 
 The Scala standard library does not define a unified `Monad` abstraction — it simply provides `flatMap` and `map` on each type individually. Cats provides the abstraction explicitly, allowing generic code to work with any monad:
 
