@@ -56,7 +56,9 @@ HTML declares document structure and semantics rather than issuing imperative dr
 
 **Example: XML and XSLT**
 
-XML encodes hierarchical data in a human- and machine-readable tree format (HTML shares SGML/markup roots with XML, though modern HTML5 is not strictly an XML subset—XHTML is). XSLT is a declarative language for pattern-driven, template-based transformation of XML trees into XML, HTML, or text, using XPath expressions to select matching nodes instead of writing imperative tree-walking loops:
+XML encodes hierarchical data in a human- and machine-readable tree format (HTML shares SGML/markup roots with XML, though modern HTML5 is not strictly an XML subset—XHTML is). XSLT is a declarative language for pattern-driven, template-based transformation of XML trees into XML, HTML, or text, using XPath expressions to select matching nodes instead of writing imperative tree-walking loops.
+
+The stylesheet below builds an HTML list of students whose grades exceed 90. The template matching `/` starts at the document node, so `students/student` selects the `student` children of the `students` element; the predicate `[grade > 90]` keeps only those whose `grade` is greater than 90 (`&gt;` is the XML escape for `>`). For each match, `xsl:value-of` reads the student's `name` into a list item, so the list contains Mary Smith and Alice Chen, but not John Doe.
 
 ```xml
 <!-- students.xml (example input document) -->
@@ -254,7 +256,9 @@ Plain event-driven code wires individual callbacks manually (which can degenerat
 
 ## Constraint Programming
 
-Constraint programming extends logic programming (chapter [](70-logic.md)) by declaring mathematical constraints over variable domains (integers, reals, finite sets) and delegating search to a specialized solver. Instead of blindly generating candidate values and testing them afterward, a constraint solver *propagates* constraints to prune impossible domain values before backtracking (`label/1`):
+Constraint programming extends logic programming (chapter [](70-logic.md)) by declaring mathematical constraints over variable domains (integers, reals, finite sets) and delegating search to a specialized solver. Instead of blindly generating candidate values and testing them afterward, a constraint solver *propagates* constraints to prune impossible domain values before backtracking (`label/1`).
+
+In `clpfd`, `X in 1..9` restricts `X` to the integers from 1 through 9. The operators `#=` (arithmetic equality) and `#=<` (less than or equal to) post constraints even when variables are not yet bound. Plain Prolog `=` unifies terms without evaluating arithmetic, while `=<` evaluates and compares arithmetic expressions and requires their variables to have values. After propagation, `label/1` enumerates assignments that satisfy the constraints.
 
 ```prolog
 :- use_module(library(clpfd)).
