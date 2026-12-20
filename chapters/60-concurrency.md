@@ -66,20 +66,142 @@ that arise when multiple activities directly access shared mutable state.
 The table compares how C/C++, Java, Scala, and Rust express these mechanisms,
 whether through language features, standard libraries, or external libraries.
 
-:::{table}
-:label:
+%::::{table} Concurrency Primitives Across Languages
+%:label: tbl-concurrency-primitives
 
-| Element | C/C++ (pthreads) | Java | Scala | Rust |
-| --- | --- | --- | --- | --- |
-| Thread creation | `pthread_create(&tid, NULL, f, arg);` | `new Thread(() -> f()).start();` | `new Thread(() => f()).start()` or `Future(f())` | `thread::spawn(|| f());` |
-| Mutex / lock | `pthread_mutex_lock(&m); ... pthread_mutex_unlock(&m);` | `synchronized(obj) { ... }` | `lock.synchronized(body)` | `let m = Mutex::new(...);` with `m.lock()` |
-| Condition variable | `pthread_cond_wait(&cv, &m);` | `wait() / notify()` on objects | `Await.result(future, timeout)` | `Condvar::wait(&mut guard)` |
-| Message passing | Not built-in (libraries required) | `BlockingQueue.put(msg)` | `queue.put(msg)` (JVM) or actor libraries | `let (tx, rx) = mpsc::channel(); tx.send(msg);` |
-| Futures / promises | Not built-in | `CompletableFuture.supplyAsync(f)` | `val f = Future(compute)` | `let f = async { compute().await };` |
-| Data parallelism | OpenMP or TBB (library-based) | `list.parallelStream().map(...)` | `List(...).par.map(...)` | `vec.par_iter().map(...)` (with Rayon crate) |
-| Actors | Not standard | External libraries | Library-based (e.g., Apache Pekko, Akka) | External crates (e.g., Actix) |
+```{list-table}
+:header-rows: 1
 
-:::
+* - Element
+  - C/C++ (pthreads)
+  - Java
+  - Scala
+  - Rust
+
+* - Thread creation
+  - ```c
+    pthread_create(
+      &tid, NULL, f, arg);
+    ```
+  - ```java
+    new Thread(() ->
+      f()).start();
+    ```
+  - ```scala
+    new Thread(() =>
+      f()).start()
+    ```
+    or 
+    `Future(f())`
+  - ```rust
+    thread::spawn(
+      || f());
+    ```
+
+* - Mutex / lock
+  - ```c
+    pthread_mutex_
+      lock(&m);
+    pthread_mutex_
+      unlock(&m);
+    ```
+  - ```java
+    synchronized (obj) {
+      ...
+    }
+    ```
+  - ```scala
+    lock
+      .synchronized
+        (body)
+    ```
+  - ```rust
+    let m = Mutex
+      ::new(...);
+    m.lock()
+    ```
+
+* - Condition variable
+  - ```c
+    pthread_cond_
+      wait
+      (&cv, &m);
+    ```
+  - ```java
+    wait()
+    notify()
+    ```
+  - ```scala
+    Await.result
+      (future, 
+       timeout)
+    ```
+  - ```rust
+    Condvar::wait
+      (&mut guard)
+    ```
+
+* - Message passing
+  - Not built-in (libraries required)
+  - ```java
+    BlockingQueue
+      .put(msg)
+    ```
+  - ```scala
+    queue.put(msg)
+      // JVM
+    ```
+    or actor libraries
+  - ```rust
+    let (tx, rx)
+      = mpsc
+        ::channel();
+    tx.send(msg);
+    ```
+
+* - Futures / promises
+  - Not built-in
+  - ```java
+    Completable
+      Future
+    .supplyAsync(f)
+    ```
+  - ```scala
+    val f = Future(compute)
+    ```
+  - ```rust
+    let f = async {
+      compute()
+        .await
+    };
+    ```
+
+* - Data parallelism
+  - OpenMP or TBB (library-based)
+  - ```java
+    list
+      .parallel
+        Stream()
+      .map(...)
+    ```
+  - ```scala
+    List(...)
+      .par
+      .map(...)
+    ```
+  - ```rust
+    vec.par_iter()
+      .map(...)
+      // Rayon
+    ```
+
+* - Actors
+  - Not standard
+  - External libraries
+  - Library-based (e.g., Apache Pekko, Akka)
+  - External crates (e.g., Actix)
+```
+%::::
 
 ### Discussion
 
