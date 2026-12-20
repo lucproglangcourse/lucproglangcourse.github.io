@@ -102,7 +102,7 @@ DOI: `10.6084/m9.figshare.35388376` · [Figshare record](https://figshare.com/ar
   year    = {2026},
   month   = dec,
   doi     = {10.6084/m9.figshare.35388376},
-  url     = {https://figshare.com/articles/book/Programming_Language_Paradigms_in_Scala_3_Designing_Reliable_Testable_and_Scalable_Systems/35388376}
+  url     = {https://doi.org/10.6084/m9.figshare.35388376}
 }
 ```
 
