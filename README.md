@@ -6,7 +6,7 @@
 [![GitHub Pages](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/main.yml/badge.svg)](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/main.yml)
 [![Release PDF](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/pdf.yml/badge.svg)](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/pdf.yml)
 
-[Read the open textbook](https://lucproglangcourse.github.io/) by [Konstantin Läufer](https://laufer.cs.luc.edu/). It grew out of COMP 371/471: Theory (and Practice) of Programming Languages at [Loyola University Chicago](https://www.luc.edu/).
+[Read the open textbook](https://lucproglangcourse.github.io/) by [Konstantin Läufer](https://laufer.cs.luc.edu/). It grew out of COMP 371/471: Theory (and Practice) of Programming Languages at [Loyola University Chicago](https://www.luc.edu/cs/).
 
 [Archived PDF on Figshare](https://doi.org/10.6084/m9.figshare.35388376) · [Latest GitHub release](https://github.com/lucproglangcourse/lucproglangcourse.github.io/releases/latest)
 
