@@ -1,38 +1,66 @@
-# Programming Language Paradigms in Scala 3: Designing Reliable, Testable, and Scalable Systems
+# 
 
-Open textbook and lecture notes for [COMP 371/471: Programming Languages](https://catalog.luc.edu/course-descriptions/comp/) in the [Department of Computer Science](https://www.luc.edu/cs/) at [Loyola University Chicago](https://www.luc.edu/).
-This version of the course is normally taught by [Konstantin Läufer](https://laufer.cs.luc.edu/) and focuses on the functional and concurrent programming paradigms with projects mostly in Scala 3.
+*From Requirements to Evidence*
 
-[Read the course notes](https://lucproglangcourse.github.io/) · [Download the latest PDF](https://github.com/lucproglangcourse/lucproglangcourse.github.io/releases/latest/download/proglang.pdf)
+[![Figshare DOI: 10.6084/m9.figshare.35388376](https://img.shields.io/badge/DOI-10.6084%2Fm9.figshare.35388376-blue)](https://doi.org/10.6084/m9.figshare.35388376)
+[![GitHub Pages](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/main.yml/badge.svg)](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/main.yml)
+[![Release PDF](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/pdf.yml/badge.svg)](https://github.com/lucproglangcourse/lucproglangcourse.github.io/actions/workflows/pdf.yml)
 
-> [!NOTE]
-> These notes are still being written, so expect a few rough edges.
+[Read the open textbook](https://lucproglangcourse.github.io/) by [Konstantin Läufer](https://laufer.cs.luc.edu/). It grew out of COMP 371/471: Theory (and Practice) of Programming Languages at [Loyola University Chicago](https://www.luc.edu/).
 
-## Build locally
+[Archived PDF on Figshare](https://doi.org/10.6084/m9.figshare.35388376) · [Latest GitHub release](https://github.com/lucproglangcourse/lucproglangcourse.github.io/releases/latest)
 
-Use Node.js 24, Make and the standalone MyST CLI. The first build downloads templates.
-For the PDF on macOS or Linux, put Typst and Poppler's `pdftotext` on `PATH` (CI uses Typst 0.14.2). No TeX installation is needed.
+## How to cite this book
+
+Läufer, Konstantin. *Programming Language Paradigms in Scala 3: Designing Reliable, Testable, and Scalable Systems*. Spring 2027 edition. Figshare, December 2026. DOI: [10.6084/m9.figshare.35388376](https://doi.org/10.6084/m9.figshare.35388376).
+
+```bibtex
+@book{laufer2026proglang,
+  author  = {Läufer, Konstantin},
+  title   = {Programming Language Paradigms in Scala 3: Designing Reliable, Testable, and Scalable Systems},
+  edition = {Spring 2027},
+  year    = {2026},
+  month   = dec,
+  doi     = {10.6084/m9.figshare.35388376},
+  url     = {https://doi.org/10.6084/m9.figshare.35388376}
+}
+```
+
+## Licensing
+
+- [CC BY 4.0](LICENSES/CC-BY-4.0.txt) covers the original textbook content, exercises, diagrams, and other course materials.
+- [MIT](LICENSES/MIT.txt) covers original code examples and formal specifications, including those embedded in the book, along with build scripts and infrastructure.
+- Third-party materials retain their respective licenses.
+
+When sharing or adapting these materials, credit Konstantin Läufer, link to the [book](https://lucproglangcourse.github.io/) and the [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/), and indicate any changes. Previously distributed MIT-licensed versions retain their original terms.
+
+## Build the book
+
+GitHub Actions builds the HTML site and the PDF independently. A PDF build failure remains visible in the Release PDF workflow but does not block deployment to GitHub Pages. Only version tags publish a PDF to GitHub Releases.
+
+Use Node.js 24 and MyST Markdown. Run these commands from the repository root.
 
 ```sh
 npm install --global mystmd@1.15.0
-make html
-make pdf
+myst build --html --strict
+node redirects.mjs
 ```
 
-The static site is in `_build/html/` and the book is in `_build/typst/proglang.pdf`.
-Run `make site` for a strict content check without starting the temporary HTML server.
+The website is in `_build/html/`. MyST uses `chapters/index.md` as the home page and orders the other Markdown files in `chapters/` by filename. The syllabus appendix contains a copy of the most recent archived syllabus; the originals in `notes/syllabi/` are not part of the book. When adding a new syllabus to the archive, replace the copy in `chapters/90-syllabi.md` and update the syllabus redirects in `redirects.mjs`. The redirect script preserves links to the previous site. Fetch the full Git history and tags to display the latest reachable release in both formats.
 
-The PDF build uses the code fonts Typst can see, in this order: **JuliaMono → JuliaMono Nerd Font → DejaVu Sans Mono**. Install JuliaMono as a system font or point `TYPST_FONT_PATHS` at its `.ttf` directory. Run `typst fonts` to check discovery. CI installs JuliaMono 0.061 and verifies that the release PDF embeds it.
+To build the PDF on macOS or Linux, put `typst` and Poppler's `pdftotext` on `PATH` (CI uses Typst 0.14.2). No TeX installation is required. The PDF build uses whichever of these code fonts Typst can see, in this order: **JuliaMono → JuliaMono Nerd Font → DejaVu Sans Mono**. JuliaMono is recommended; CI installs JuliaMono 0.061 and checks that the release PDF embeds it.
 
-## Edit the notes
+To use either JuliaMono family, install it as a system font or set `TYPST_FONT_PATHS` to the directory containing its `.ttf` files. Run `typst fonts` to check discovery; the build also prints the ordered list it will use.
 
-Edit `chapters/index.md` and the numbered Markdown chapters under `chapters/`.
-The site and book follow filename order in `myst.yml`. The book opens with
-`preface.md`. The site and book include only the current sample syllabus.
-Historical syllabi remain in `chapters/syllabi/` and are not published in either format.
-Track proposed changes in [GitHub Issues](https://github.com/lucproglangcourse/lucproglangcourse.github.io/issues) and link to the relevant chapter.
+```sh
+node build-pdf.mjs
+node check-references.mjs --typst
+```
 
-`redirects.mjs` checks legacy destinations and copies the standalone presentation.
-`build-pdf.mjs` supplies the code fonts to MyST's Typst export and rejects layout nonconvergence or incorrect printed page numbers.
+The release file is `_build/typst/proglang.pdf`. Use `node build-pdf.mjs` rather than bare `myst build --typst`: the wrapper supplies the preferred fonts to MyST's Typst export, rejects Typst nonconvergence even if it emits a PDF, and checks the printed page numbers. DejaVu Sans Mono remains a fallback, but it can trigger nonconvergence; if it does, install JuliaMono and rebuild.
+To check the embedded fonts, run `pdffonts _build/typst/proglang.pdf` (from Poppler).
+Remove `_build/typst/` before rebuilding after a template change: MyST 1.15.0 can reuse previously copied template support files.
 
-Pull requests build both formats in independent workflows. Pushes to `main` and tags matching `v*` publish the website even if the PDF build fails. Only pushed version tags publish `proglang.pdf` to GitHub Releases.
+## Maintain the bibliography
+
+Keep direct source links and reading guidance in the chapters. For a new Further reading item, add its record to `references.bib` and register its key in `chapters/75-references.md`. Multiple recommendations for sections of *Theorem Proving in Lean 4* share the book's record. Run `node check-references.mjs` to verify coverage; CI also compares the exported reference lists with the source.
