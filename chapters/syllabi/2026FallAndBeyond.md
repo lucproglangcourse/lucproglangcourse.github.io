@@ -11,7 +11,7 @@
 
 - *Class time and location:* see [LOCUS](https://locus.luc.edu/) and [Sakai](https://sakai.luc.edu/)
 
-- *Communication:* All official communication regarding this class takes place in the classroom (verbal), Sakai (announcements), and MS Teams (please use direct group chat and include our TA); my MS Teams user ID is **klaufer@luc.edu**. *(To help me prioritize your class-related communication, please DO NOT use email!)*
+- *Communication:* All official communication regarding this class takes place in the classroom (verbal), Sakai (announcements), and MS Teams (please use direct group chat and include our TA); my MS Teams user ID is **instr@univ.edu**. *(To help me prioritize your class-related communication, please DO NOT use email!)*
 
 - *Instructor:* [Konstantin Läufer](https://laufer.cs.luc.edu) | [GitHub](https://github.com/klaeufer) | [Google Scholar](http://scholar.google.com/citations?user=Rs0f_nMAAAAJ) | [Rate My Prof](https://www.ratemyprofessors.com/ShowRatings.jsp?tid=287274)
 
