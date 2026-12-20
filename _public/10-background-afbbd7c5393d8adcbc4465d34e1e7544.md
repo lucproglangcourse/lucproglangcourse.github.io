@@ -118,12 +118,10 @@ When consulting any popularity or performance index, ask: *What is the data sour
 :::{tip} NFR Scorecard
 For the command-line summary tool, distinguish what a design choice helps with from the evidence needed to assess it.
 
-| Design force | What the design helps with | What to check |
-| --- | --- | --- |
-| Testability | Separating the calculation from I/O lets tests supply records directly. | Test the calculation against expected results and check the input and output paths separately. |
-| Reliability | An explicit error result lets the caller distinguish an invalid record from a successful calculation. | Check that malformed or empty input produces the specified response; returning an error does not determine how to handle it. |
-| Maintainability | One validation policy and a separate output formatter localise changes. | Trace a change to the output format and check whether it leaves validation and calculation untouched. |
-| Constant-space scalability | Reading one record at a time can avoid storing the entire input. | With record size and summary state bounded, account for live input buffers and any retained output as the number of records grows. Measurements can check sampled workloads; a bound requires reasoning about what remains live. |
+- **Testability.** Separating the calculation from I/O lets tests supply records directly. Test the calculation against expected results and check the input and output paths separately.
+- **Reliability.** An explicit error result lets the caller distinguish an invalid record from a successful calculation. Check that malformed or empty input produces the specified response; returning an error does not determine how to handle it.
+- **Maintainability.** One validation policy and a separate output formatter localise changes. Trace a change to the output format and check whether it leaves validation and calculation untouched.
+- **Constant-space scalability.** Reading one record at a time can avoid storing the entire input. With record size and summary state bounded, account for live input buffers and any retained output as the number of records grows. Measurements can check sampled workloads; a bound requires reasoning about what remains live.
 :::
 
 ## Practice
