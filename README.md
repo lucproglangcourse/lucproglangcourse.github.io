@@ -1,4 +1,4 @@
-# 
+# Programming Language Paradigms in Scala 3
 
 *Designing Reliable, Testable, and Scalable Systems*
 
