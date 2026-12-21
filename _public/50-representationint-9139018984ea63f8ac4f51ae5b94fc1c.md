@@ -892,7 +892,7 @@ For the Scala interpreters and their operational rules:
 
 This chapter connects programming paradigms to the mechanisms that make programs executable and meaningful: lexers, parsers, abstract syntax trees, structured operational semantics (SOS), type systems, and domain-specific languages. Translating big-step SOS rules directly into a Scala interpreter demonstrates how algebraic data types and structural recursion implement formal semantics.
 
-So far, every program we have formalized has executed one step at a time in a single sequential thread. In the [concurrency](60-concurrency.md), we lift that assumption and examine what happens when multiple activities interleave over shared state—or avoid sharing state altogether through immutability, bounded queues, and futures.
+So far, every program we have formalized has executed one step at a time in a single sequential thread. In the [concurrency chapter](60-concurrency.md), we lift that assumption and examine what happens when multiple activities interleave over shared state—or avoid sharing state altogether through immutability, bounded queues, and futures.
 
 ## Further reading
 

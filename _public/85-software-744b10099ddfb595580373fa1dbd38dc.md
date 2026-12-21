@@ -88,7 +88,7 @@ This option will give you an advanced development environment with code completi
 
 ### Required packages
 
-- [Java 21 or newer JDK (LTS release recommended)](https://adoptium.net/)
+- [Java 21 or newer JDK](https://adoptium.net/) (Java 25 LTS release recommended)
 
 - [Scala 3.9.0 LTS](https://www.scala-lang.org/download/) (includes the unified `scala` CLI runner for single-file scripts and REPL sessions)
 
@@ -261,7 +261,7 @@ Common setup issues and their solutions:
   ```bash
   source "$HOME/.sdkman/bin/sdkman-init.sh"
   sdk install sbt
-  sdk install java 21.0.2-tem  # or whichever version your project requires
+  sdk install java 25.0.5.1+2-tem  # or whichever version your project requires
   ```
 
 **Metals (VS Code Scala extension) not importing the project**
@@ -279,7 +279,7 @@ Common setup issues and their solutions:
 
   ```bash
   sdk list java          # see available versions
-  sdk use java 21.0.2-tem
+  sdk use java 25.0.5.1+2-tem
   ```
 
 **sbt downloads dependencies slowly on first run**

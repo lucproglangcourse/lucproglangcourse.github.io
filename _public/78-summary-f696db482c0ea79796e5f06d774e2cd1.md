@@ -142,7 +142,7 @@ single: expressiveness; design trade-offs
 More expressive paradigms (logic, dependent types, higher-order functions) allow more to be *expressed* statically but may make *execution* less predictable or require more sophisticated tooling. Language design is a continuous negotiation between these forces.
 
 **Verification, external oracles, and AI-assisted development.**
-As discussed in the [AI ](15-ai.md), treat AI-generated code as a candidate to check, not as an authority on what the program should do. Write down the requirements before comparing implementations so that a plausible answer cannot silently change them. For the sliding window, such a change might preserve the capacity bound while retaining the oldest words instead of the newest, or discard repeated words even though the specification counts each occurrence.
+As discussed in the [AI chapter](15-ai.md), treat AI-generated code as a candidate to check, not as an authority on what the program should do. Write down the requirements before comparing implementations so that a plausible answer cannot silently change them. For the sliding window, such a change might preserve the capacity bound while retaining the oldest words instead of the newest, or discard repeated words even though the specification counts each occurrence.
 
 ```{index}
 single: reference model
