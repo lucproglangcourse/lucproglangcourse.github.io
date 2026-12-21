@@ -1,4 +1,4 @@
-/** Build and validate a fresh book PDF before replacing the existing output. */
+/** Publish a fresh book PDF only after layout, caption, and pagination checks pass. */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,24 +19,67 @@ function availableCodeFonts() {
   return fonts;
 }
 
-/** Check the printed footers, which can disagree with the viewer's PDF page labels. */
-function verifyPagination(pdf) {
-  // Crop to the right-hand page-number column for US Letter with 15% side margins.
-  const footers = execFileSync('pdftotext', ['-r', '72', '-x', '484', '-y', '732',
-    '-W', '39', '-H', '60', '-layout', pdf, '-'], { encoding: 'utf8' }).split('\f');
-  if (footers.at(-1) === '') footers.pop(); // Poppler emits a separator after the last page.
+/** Extract one text chunk per physical page, preserving pages with no text in the crop. */
+function extractPages(pdf, args = []) {
+  const pages = execFileSync('pdftotext', [...args, '-layout', pdf, '-'],
+    { encoding: 'utf8' }).split('\f');
+  if (pages.at(-1) === '') pages.pop(); // Poppler emits a separator after the last page.
+  return pages.map((page) => page.replace(/\p{Cf}/gu, '').trim());
+}
 
-  let expected = 1;
-  for (const [index, footer] of footers.entries()) {
-    const printed = footer.trim();
-    if (expected === 1 && !/^\d+$/.test(printed)) continue; // Unnumbered front matter.
-    if (printed !== String(expected)) {
-      throw new Error(`Physical PDF page ${index + 1}: expected printed page ${expected}, found ${printed || 'no footer'}.`);
-    }
-    expected++;
+/** Format a positive physical page number as a lowercase Roman numeral. */
+function roman(page) {
+  let printed = '';
+  for (const [value, symbol] of [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'],
+    [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'],
+    [5, 'v'], [4, 'iv'], [1, 'i']]) {
+    printed += symbol.repeat(Math.floor(page / value));
+    page %= value;
   }
-  if (expected === 1) throw new Error('No numbered PDF pages found.');
-  console.log(`PDF pagination verified: printed pages 1–${expected - 1}.`);
+  return printed;
+}
+
+/** Check printed folios and preface TOC entries, independently of PDF viewer page labels. */
+function verifyPagination(pdf) {
+  // US Letter crops: centered Roman folios and the right-hand Arabic number column.
+  const center = extractPages(pdf, ['-r', '72', '-x', '266', '-y', '732', '-W', '80', '-H', '60']);
+  const right = extractPages(pdf, ['-r', '72', '-x', '484', '-y', '732', '-W', '39', '-H', '60']);
+  const pages = extractPages(pdf);
+  if (center.length !== pages.length || right.length !== pages.length) {
+    throw new Error('Could not extract footer text for every PDF page.');
+  }
+  const bodyStart = right.findIndex((footer) => footer === '1');
+  const prefaceStart = pages.findIndex((page) => /^Preface\s*\n/u.test(page));
+  if (bodyStart < 3 || prefaceStart < 2 || prefaceStart >= bodyStart || !/^Contents\s*\n/u.test(pages[1])) {
+    throw new Error('Expected the title page, contents, and preface before Arabic page 1.');
+  }
+  if (center[0] || right[0]) throw new Error('Expected an unmarked title-page footer.');
+
+  for (let index = 1; index < pages.length; index++) {
+    const frontMatter = index < bodyStart;
+    const expected = frontMatter ? roman(index + 1) : String(index - bodyStart + 1);
+    const printed = frontMatter ? center[index] : right[index];
+    if (printed !== expected || (frontMatter && right[index])) {
+      throw new Error(`Physical PDF page ${index + 1}: expected printed page ${expected}, found ${printed || 'no footer'}${frontMatter && right[index] ? ` plus ${right[index]} at right` : ''}.`);
+    }
+  }
+
+  // Preface entries precede the TOC's first numbered chapter. Match each entry
+  // to the printed folio of a preface page containing the corresponding heading.
+  const toc = pages.slice(1, prefaceStart).join('\n');
+  const firstChapter = /^1\.\s+Overview\s+(?:\.\s*)+1$/mu.exec(toc);
+  const entries = firstChapter ? [...toc.slice(0, firstChapter.index)
+    .matchAll(/^\s*(.+?)\s+(?:\.\s*)+(\S+)$/gmu)] : [];
+  if (entries[0]?.[1] !== 'Preface' || entries[0][2] !== center[prefaceStart]) {
+    throw new Error('The contents must point to the printed Roman page for the Preface and Arabic page 1 for Overview.');
+  }
+  for (const [, heading, label] of entries.slice(1)) {
+    const target = center.slice(prefaceStart, bodyStart).indexOf(label);
+    if (target === -1 || !pages[prefaceStart + target].split('\n').some((line) => line.trim() === heading)) {
+      throw new Error(`Contents entry “${heading}” does not match a preface heading on printed page ${label}.`);
+    }
+  }
+  console.log(`PDF pagination verified: ii–${roman(bodyStart)}, then 1–${pages.length - bodyStart}; contents references match.`);
 }
 
 /** Reject any surviving "Program X.Y:" diagram caption; program listings are not used in these diagrams. */

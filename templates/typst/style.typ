@@ -1,5 +1,5 @@
-// Book layout based on MyST's plain_typst_book. Running matter and printed
-// page numbers belong to the main body, not the cover, contents, or preface.
+// Book layout based on MyST's plain_typst_book. The cover counts as page i
+// without a printed number; front matter uses Roman and the main body Arabic.
 #import "@preview/hydra:0.6.3": hydra
 
 #let leftCaption(it) = {
@@ -76,7 +76,7 @@
   set page(
     numbering: none,
     paper-size,
-    ) //numbering off until first chapter
+  )
   
   set heading(numbering: (..args) => {
     let nums = args.pos()
@@ -148,21 +148,28 @@
     }
   }
 
+  // Changing page settings after the cover starts a new page without resetting
+  // the counter. Set numbering as well as the footer so the outline uses Roman numerals.
+  set page(
+    numbering: if show_pagenumber { "i" } else { none },
+    footer: if show_pagenumber {
+      align(center, text(size: 9pt, fill: luma(70), context counter(page).display("i")))
+    },
+  )
 
-// PREFACE, 
+// PREFACE,
   if preface != none {
-    pagebreak()
     place(top + left, 
       text(14pt, fill: theme, "Preface")
     )
     v(1em)
     set par(justify: true)
     align(center, box(width: 70%, text(11pt, overhang: true, font:  "New Computer Modern", fill: gray.darken(30%), preface)))
+    pagebreak(weak: true)
   }
 
 
 //OUTLINE OF THE BOOK
-  pagebreak()
   if show_ToC == true {
       
     show outline.entry.where(level: 1): it => {
