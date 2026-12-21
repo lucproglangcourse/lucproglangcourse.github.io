@@ -304,7 +304,7 @@ single: interpreter; statement execution
 single: pattern matching
 ```
 
-The operational semantics rules above translate almost line-for-line into a Scala 3.9.0 LTS interpreter using algebraic data types (`enum`) and structural recursion. Keeping `Cell` as a mutable variable object preserves the distinction between a variable's *identity* (the cell stored in `M`) and its current *value*:
+The operational semantics rules above translate almost line-for-line into a Scala interpreter using algebraic data types (`enum`) and structural recursion. Keeping `Cell` as a mutable variable object preserves the distinction between a variable's *identity* (the cell stored in `M`) and its current *value*:
 
 ```scala
 /** Integer expressions in the simple imperative language. */
@@ -562,7 +562,7 @@ where $M'(\ell) = v$ and $M'(y) = M(y)$ for all $y \neq \ell$.
 single: interpreter; record extension
 ```
 
-The Scala 3.9.0 LTS interpreter below implements `evalL`, `evalR`, and `exec` directly from the rules above; `Value` includes `deriving CanEqual` (introduced in [](30-objectoriented.md)) so the `==` assertion in the trace below type-checks under strict multiversal equality.
+The Scala interpreter below implements `evalL`, `evalR`, and `exec` directly from the rules above; `Value` includes `deriving CanEqual` (introduced in [](30-objectoriented.md)) so the `==` assertion in the trace below type-checks under strict multiversal equality.
 
 ```scala
 object RecordsInterpreter:
@@ -888,7 +888,7 @@ For the Scala interpreters and their operational rules:
 
 ## Where we go next
 
-This chapter connects programming paradigms to the mechanisms that make programs executable and meaningful: lexers, parsers, abstract syntax trees, structured operational semantics (SOS), type systems, and domain-specific languages. Translating big-step SOS rules directly into a Scala 3.9.0 LTS interpreter demonstrates how algebraic data types and structural recursion implement formal semantics.
+This chapter connects programming paradigms to the mechanisms that make programs executable and meaningful: lexers, parsers, abstract syntax trees, structured operational semantics (SOS), type systems, and domain-specific languages. Translating big-step SOS rules directly into a Scala interpreter demonstrates how algebraic data types and structural recursion implement formal semantics.
 
 So far, every program we have formalized has executed one step at a time in a single sequential thread. In the [concurrency](60-concurrency.md), we lift that assumption and examine what happens when multiple activities interleave over shared state—or avoid sharing state altogether through immutability, bounded queues, and futures.
 

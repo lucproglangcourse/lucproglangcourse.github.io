@@ -499,7 +499,7 @@ Send diagnostics and progress updates to standard error, not standard output. Th
 
 The imperative paradigm is the foundational model of computation, directly reflecting the von Neumann machine architecture. Its core ideas—named mutable state, sequencing, branching, iteration, and procedural abstraction—appear in virtually every programming language and provide the baseline against which other paradigms are defined.
 
-Working with built-in types, the Scala 3.9.0 LTS REPL, and single-file scripts offers a low-friction entry point into practical programming. As applications grow, nonfunctional requirements such as testability, constant-space complexity, and separation of logic from I/O motivate custom abstractions. In the [object-oriented chapter](30-objectoriented.md), we decouple the sliding-window logic from console I/O using object-oriented traits and dependency inversion.
+Working with built-in types, the Scala REPL, and single-file scripts offers a low-friction entry point into practical programming. As applications grow, nonfunctional requirements such as testability, constant-space complexity, and separation of logic from I/O motivate custom abstractions. In the [object-oriented chapter](30-objectoriented.md), we decouple the sliding-window logic from console I/O using object-oriented traits and dependency inversion.
 
 ## Further reading
 
