@@ -1,41 +1,56 @@
+/** Normalize MyST's generated book index while preserving its links and primary references. */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HEADING_RE = /^\/ ([A-Za-z0-9]):\s*(.*)$/;
-// Exclude <index-heading-*> so `See #link(<index-heading-d>)[dependency injection]` keeps its label text!
-const LINK_RUN_RE =
-  /#link\(<index-(?!heading-)[^>]+>\)\[[^\]]+\](?:\s*,\s*#link\(<index-(?!heading-)[^>]+>\)\[[^\]]+\])*/g;
-const SINGLE_LINK_RE = /#link\(<(index-(?!heading-)[^>]+)>\)\[[^\]]+\]/g;
+// Heading links are textual See/See also references, not page destinations.
+const PAGE_LINK = /#link\(<(index-(?!heading-)[^>]+)>\)\[[^\]]+\]/.source;
+const PAGE_REF = `(?:#emph\\[${PAGE_LINK}\\]|${PAGE_LINK})`;
+const LINK_RUN_RE = new RegExp(`${PAGE_REF}(?:\\s*,\\s*${PAGE_REF})*`, "g");
+const SINGLE_REF_RE = new RegExp(PAGE_REF, "g");
 
-const TYPST_HELPER = `#let idx-pages(..labels) = context {
-  let seen = ()
-  let items = ()
-  for lbl in labels.pos() {
+const TYPST_HELPER = `// Resolve and sort printed folios; fail the build if a target is missing.
+#let idx-pages(..refs) = context {
+  let pages = refs.pos().map(((lbl, primary)) => {
     let locs = query(lbl)
-    if locs.len() > 0 {
-      let pg = counter(page).at(locs.first().location()).first()
-      if not seen.contains(pg) {
-        seen.push(pg)
-        items.push(link(lbl)[#pg])
-      }
+    if locs.len() == 0 {
+      panic("Unresolved index destination: " + repr(lbl))
+    }
+    let pg = counter(page).at(locs.first().location()).first()
+    (pg, lbl, primary)
+  })
+  // Prefer the primary destination when two references share a folio.
+  pages = pages.sorted(key: ((pg, _, primary)) => (pg, if primary { 0 } else { 1 }))
+  let previous = none
+  let items = ()
+  for (pg, lbl, primary) in pages {
+    if pg != previous {
+      previous = pg
+      let item = link(lbl)[#pg]
+      items.push(if primary { emph(item) } else { item })
     }
   }
   items.join(", ")
 }
 `;
 
+/** Convert each contiguous page-link list into one call, keeping emphasis per destination. */
 function replaceLinksWithPages(line) {
   return line.replace(LINK_RUN_RE, (run) => {
-    const labels = [...run.matchAll(SINGLE_LINK_RE)].map((m) => `<${m[1]}>`);
-    return `#idx-pages(${labels.join(", ")})`;
+    const refs = [...run.matchAll(SINGLE_REF_RE)].map(([, primary, ordinary]) =>
+      `(<${primary ?? ordinary}>, ${primary !== undefined})`
+    );
+    return `#idx-pages(${refs.join(", ")})`;
   });
 }
 
+/** Sort index headings and entries without giving case a separate sort order. */
 function cmpCaseInsensitive(a, b) {
   return a.localeCompare(b, "en", { sensitivity: "base" });
 }
 
+/** Patch each generated index once; leave directories without an index untouched. */
 export function patchTypstIndex(typstDir = "_build/typst") {
   if (!existsSync(typstDir)) return;
 
