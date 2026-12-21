@@ -1,5 +1,6 @@
-  
-// Book layout and numbering, based on MyST's plain_typst_book.
+// Book layout based on MyST's plain_typst_book. Running matter and printed
+// page numbers belong to the main body, not the cover, contents, or preface.
+#import "@preview/hydra:0.6.3": hydra
 
 #let leftCaption(it) = {
   set text(size: 8pt)
@@ -19,9 +20,11 @@
 }
 
 
+/// Lay out the book; front matter precedes Arabic pagination and running matter.
 #let template(
   // FRONTPAGE.
   title: "Book Title",
+  date: none,
   subtitle: none,
   authors: "Your name",
   author-url: none,
@@ -40,6 +43,7 @@
 
   // PREFACE
   preface: none,
+  front-matter: none,
 
   // SPECIFICATION of output
   paper-size: "a4",       // https://typst.app/docs/reference/layout/page/#parameters-paper
@@ -197,16 +201,14 @@
     it
   }
 
-// PAGE LAYOUT OF CONTENT
+  // Apply the book margins and typography to the preface as well as the chapters.
   set page(
-    numbering: if show_pagenumber == true {"1"} else {none},         //turn on numbering
     margin: (
       top: margin_top,
       bottom: margin_bottom,
       left: margin_left,
       right: margin_right 
-      ),    //set left margin
-    header: if logo != none { align(center)[#image(logo, width: logo_width)] } else { none },//include logo
+    ),
   )   
 
   set text(
@@ -218,8 +220,33 @@
     justify: justification
     )
 
-  counter(page).update(1)   //set number to 1
+  front-matter
 
-  // Display the book's contents.
+  let edition = if draft-status != none { draft-status } else { date }
+  let rule = line(length: 100%, stroke: 0.4pt + luma(180))
+  set page(
+    numbering: if show_pagenumber { "1" } else { none },
+    header: {
+      set text(size: 9pt, fill: luma(70))
+      if logo != none { align(center, image(logo, width: logo_width)) }
+      grid(columns: (1fr, auto), column-gutter: 1em, align: (left, right), [#title], edition)
+      v(3pt)
+      rule
+    },
+    footer: {
+      set text(size: 9pt, fill: luma(70))
+      rule
+      v(3pt)
+      // The footer follows the page contents, so Hydra can look back without a header anchor.
+      grid(
+        columns: (1fr, 36pt),
+        column-gutter: 6pt,
+        align: (left, right),
+        context hydra(1, anchor: none, skip-starting: false, display: (_, chapter) => chapter.body),
+        if show_pagenumber { context counter(page).display("1") },
+      )
+    },
+  )
+  counter(page).update(1)
   [#body]
 }

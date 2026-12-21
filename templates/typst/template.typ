@@ -1,15 +1,18 @@
-// MyST book entry point: keep code typography, PDF links, and bibliography here.
+// MyST book entry point: bind book metadata, style code, and preserve PDF links.
 #import "@preview/marge:0.1.0"
 #import "style.typ": template
 #import "aside_style.typ": aside
-#import "@preview/codly:1.3.0": *
-#import "@preview/codly-languages:0.1.10": *
-#import "@preview/hydra:0.6.3": hydra, anchor
+#import "@preview/codly:1.3.0": codly, codly-init, no-codly
+#import "@preview/codly-languages:0.1.10": codly-languages
 
-#show: template.with(
+#let book = template.with(
 
 // title
   title: "[-doc.title-]",
+[# if doc.date.year and doc.date.month and doc.date.day #]
+  // MyST supplies date components rather than a display string.
+  date: datetime(year: [-doc.date.year-], month: [-doc.date.month-], day: [-doc.date.day-]).display(),
+[# endif #]
 
 // subtitle
 [# if doc.subtitle #]
@@ -162,9 +165,15 @@
 // The PDF build supplies installed families; direct compilation uses the bundled font.
 #let code-fonts = sys.inputs.at("course-code-fonts", default: "DejaVu Sans Mono").split("|")
 #show raw: set text(font: code-fonts, ligatures: false, alternates: false)
+#show: codly-init
+#codly(languages: codly-languages, breakable: true)
+
+// MyST wraps tablex output in a figure; native Typst tables need their own rule.
+#show figure.where(kind: "table"): no-codly
+#show table: no-codly
 
 // Captioned text diagrams must not split their aligned rows across pages.
-#show figure.where(kind: "code"): it => block(breakable: false, it)
+#show figure.where(kind: "code"): it => block(breakable: false, no-codly(it))
 
 // MyST exports the References title as a regular heading even when its web
 // title numbering is disabled. Keep it in the outline without a number.
@@ -174,7 +183,7 @@
 [# if parts.preface #]
 // MyST supplies the part body without its document title. Scope the rule so
 // the preface and its subsections stay in the outline without stepping counters.
-#{
+#let front-matter = {
   set heading(numbering: none)
   [
 = Preface
@@ -182,6 +191,8 @@
 [-parts.preface-]
   ]
 }
-#pagebreak(weak: true)
+#show: book.with(front-matter: front-matter)
+[# else #]
+#show: book
 [# endif #]
 [-CONTENT-]
