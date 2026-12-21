@@ -2,6 +2,10 @@
 #import "@preview/marge:0.1.0"
 #import "style.typ": template
 #import "aside_style.typ": aside
+#import "@preview/codly:1.3.0": *
+#import "@preview/codly-languages:0.1.10": *
+#import "@preview/hydra:0.6.3": hydra, anchor
+
 #show: template.with(
 
 // title

@@ -1,5 +1,9 @@
 # The Concurrent Programming Paradigm
 
+```{index}
+single: concurrent programming
+```
+
 In this chapter, we introduce the concurrent programming paradigm, which allows multiple computations to occur simultaneously or in overlapping time periods. This is particularly useful for applications that require responsiveness, such as user interfaces, or for leveraging multi-core processors to improve performance.
 
 :::{note} NFR Design Forces
@@ -18,6 +22,12 @@ advantage of multicore architectures.
 
 ### Threads and Shared Memory
 
+```{index}
+single: thread
+single: shared memory
+single: lock
+```
+
 **Threads** are independent flows of control within a program. Threads in the same
 process share memory, so they need a protocol for accessing shared mutable data.
 Locks such as mutexes protect updates, while condition variables let threads wait
@@ -26,12 +36,21 @@ mechanisms help keep shared state consistent.
 
 ### Synchronization
 
+```{index}
+single: synchronization
+seealso: synchronization; mutual exclusion
+```
+
 **Mutexes, semaphores, barriers, and monitors** coordinate access to shared
 resources and constrain the order in which operations proceed. A correct
 synchronization protocol can prevent race conditions and data corruption, but
 it must also ensure that threads do not deadlock while waiting for one another.
 
 ### Message Passing
+
+```{index}
+single: message passing
+```
 
 Instead of coordinating through shared state, concurrent tasks can exchange
 messages. Rust channels and bounded queues implementing Java's
@@ -49,12 +68,23 @@ the future. This separation simplifies the composition of asynchronous tasks.
 
 ### Data Parallelism
 
+```{index}
+single: data parallelism
+single: parallelism; data parallelism
+```
+
 When the same operation applies to many elements of a data structure, the work
 can be divided by data rather than by task. Java parallel streams and Scala
 parallel collections distribute these operations automatically, so the
 programmer need not assign individual elements to workers.
 
 ### Actors and Reactive Models
+
+```{index}
+single: actor
+single: actor model
+seealso: actor model; message passing
+```
 
 In the actor model, each **actor** processes its own messages sequentially,
 even as other actors make progress independently. Each actor keeps its state
@@ -227,6 +257,10 @@ model several autonomous entities, each with its own behavior. An interactive
 application similarly needs to respond to timed events and user input while
 background activities make progress.
 
+```{index}
+single: asynchronous computation
+```
+
 Concurrency can also follow from the way the system must operate. Asynchronous
 computing makes better use of available resources by letting other work proceed
 while an operation waits for I/O. A graphical user interface queues low-level
@@ -251,6 +285,12 @@ related but distinct concepts in programming.
 
 ### Concurrency
 
+```{index}
+single: concurrency
+seealso: concurrency; parallelism
+seealso: concurrency; synchronization
+```
+
 **Concurrency** means structuring a program as several tasks that can make
 progress independently. Its emphasis is on logical composition: *dealing with
 many things at once*. A single processor can interleave tasks through time
@@ -266,6 +306,11 @@ callbacks. In Rust, an asynchronous runtime can execute a handler defined with
 layer event loops on top of pthreads.
 
 ### Parallelism
+
+```{index}
+single: parallelism
+single: multicore execution
+```
 
 **Parallelism** means performing computations simultaneously on multiple
 processing units, such as cores or processors on one machine or across several
@@ -305,6 +350,10 @@ as `#pragma omp parallel for` express loop parallelism.
 
 ### Discussion
 
+```{index}
+single: concurrency; versus parallelism
+```
+
 Concurrency is about **structure**: which activities can make progress
 independently and interleave? Parallelism is about **execution**: which work can
 the hardware perform simultaneously to finish sooner? Many systems combine
@@ -314,6 +363,12 @@ available. Once we know which activities can overlap, the next question is how
 large those activities should be and how they should communicate.
 
 ## Fine-grained vs. Coarse-grained Concurrency
+
+```{index}
+single: granularity; concurrent activity
+single: concurrency; fine-grained
+single: concurrency; coarse-grained
+```
 
 A useful organizing principle for concurrent systems—discussed by C.A.R. Hoare in the context of communicating sequential processes—is the granularity of the concurrent activities:
 
@@ -375,11 +430,28 @@ The companion [concurrency-scala](https://github.com/lucproglangcourse/concurren
 
 ## Thread safety
 
+```{index}
+single: thread safety
+```
+
 Thread safety is a property of code that guarantees safe execution by multiple threads at the same time. This is particularly important when threads share mutable state.
+
+```{index}
+single: race condition
+single: nondeterminism; concurrent scheduling
+seealso: race condition; synchronization
+```
 
 When unsynchronized threads read and update shared state, execution becomes *nondeterministic* and vulnerable to *race conditions* (data races where the outcome depends on scheduling). In [concurrency-scala](https://github.com/lucproglangcourse/concurrency-scala), [`ThreadSafety.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/ThreadSafety.scala) compares unsynchronized versus synchronized increments across trials, and [`UnsafeCounterHistogram.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/UnsafeCounterHistogram.scala) plots the empirical distribution of lost updates.
 
 ### Understanding the extent of nondeterminism
+
+```{index}
+single: nondeterminism
+single: interleaving
+single: schedule; concurrent execution
+seealso: nondeterminism; interleaving
+```
 
 Consider two concurrent threads each incrementing a shared counter initialized to `0`:
 
@@ -389,7 +461,7 @@ Consider two concurrent threads each incrementing a shared counter initialized t
 /*s1*/ shared = local1 + 1        /*s2*/ shared = local2 + 1
 ```
 
-Two of the six possible schedules produce different final values:
+Two of the six possible schedules produce {index}`different final values<single: lost update>`:
 
 ```text
   Serialized schedule (result = 2)       Lost-update schedule (result = 1)
@@ -402,6 +474,10 @@ Two of the six possible schedules produce different final values:
 
 When analyzing race conditions, we might be tempted to enumerate the different possible interleavings.
 Enumeration is manageable here, but the number of possible interleavings grows rapidly as we add threads or steps. For more on this problem, see Läufer and Thiruvathukal’s chapter from the Center for Parallel and Distributed Computing Curriculum Development and Educational Resources (CDER) book project, listed in Further reading.
+
+```{index}
+single: interleaving; combinatorial growth
+```
 
 To appreciate this combinatorial explosion, let’s count the possible interleavings for the case of $k$ threads with $n$ steps each. We recall the binomial coefficient "$i$ choose $j$", written $C(i, j)$, defined as
 
@@ -433,7 +509,17 @@ As the number of threads and/or their number of steps grow beyond two, the numbe
 
 Therefore, we cannot attempt to comprehend, let alone enumerate, all possible interleavings. Instead, we need to think in terms of constraints, e.g., f1 always happens before s1, and f2 always happens before s2.
 
+```{index}
+single: state-space explosion
+single: verification; concurrent execution
+single: verification; limits of testing
+```
+
 This combinatorial explosion is known as the *state-space explosion problem* — the fundamental reason that exhaustive testing of concurrent programs is infeasible even for small numbers of threads and steps. It motivates the use of *model checking* tools (such as TLA+, SPIN, or Java Pathfinder) that can systematically explore the state space without exhaustive enumeration, and *type-based approaches* (such as Rust's ownership system) that statically rule out data races.
+
+```{index}
+single: interleaving; sequential consistency
+```
 
 Once we make each thread's fetch-and-store atomic, however, the number of interleavings shrinks dramatically to $k!$.
 
@@ -449,6 +535,12 @@ Keep three caveats in mind when reasoning about concurrent schedules:
 
 ## Dealing with shared state
 
+```{index}
+single: mutable state; shared
+single: immutability; concurrent sharing
+single: single-threaded UI rule
+```
+
 One of the main challenges of concurrent programming is dealing with shared mutable state. Several complementary strategies exist:
 
 - **Mutual exclusion (locking):** protect shared state with a lock so that only one thread accesses it at a time (`synchronized` blocks or `ReentrantLock`). The risk is *deadlock* if two threads each hold a lock the other needs.
@@ -458,6 +550,10 @@ One of the main challenges of concurrent programming is dealing with shared muta
 - **Single-threaded UI rule:** GUI frameworks (Android, Swing, JavaFX) confine all UI mutations to a dedicated *UI thread*; background workers post results back via framework dispatchers.
 
 ### Worked example: concurrent producers sharing the sliding window
+
+```{index}
+single: sliding window; concurrent producers
+```
 
 Suppose two independent producer threads feed words into a shared sliding window of capacity `3` (continuing the {ref}`shared sliding-window specification <sliding-window-specification>` from [](20-imperative.md)). If both threads mutate a plain `mutable.Queue` without coordination, concurrent `size` checks, `dequeue`, and `enqueue` calls can interleave—losing words, exceeding `capacity`, or corrupting internal links.
 
@@ -475,6 +571,11 @@ Suppose two independent producer threads feed words into a shared sliding window
 Below are three contrasting Scala 3.9.0 LTS solutions using only the standard library and `java.util.concurrent`:
 
 #### Strategy 1: Mutual exclusion with immutable snapshots
+
+```{index}
+single: mutual exclusion
+single: monitor
+```
 
 Protect the mutable queue with a monitor lock (`synchronized`) and return an immutable `Vector[String]` snapshot before releasing the lock so callers cannot observe later mutations:
 
@@ -496,7 +597,18 @@ final class SynchronizedWindow(capacity: Int):
 
 #### Strategy 2: Lock-free immutable state with `AtomicReference`
 
+```{index}
+single: lock-free update
+single: AtomicReference
+single: atomic operation
+seealso: atomic operation; mutual exclusion
+```
+
 Reusing the pure transition from [](40-functional.md), we hold an immutable `Vector[String]` inside an `AtomicReference`. If two producers race, compare-and-swap retries the pure function safely without holding a lock.
+
+```{index}
+single: explicit nulls
+```
 
 Recall the `-Yexplicit-nulls` setting from [](20-imperative.md): `.nn` checks that a possibly null reference is not null and gives it a non-null type. In `AtomicWindow`, the reference starts with a non-null vector, and every update returns another non-null vector, so `.nn` is safe both on the callback argument and on the result of `updateAndGet`.
 
@@ -515,7 +627,13 @@ final class AtomicWindow(capacity: Int):
 
 #### Strategy 3: Single-owner confinement with a bounded queue
 
-Instead of sharing the window at all, producers submit `Some(word)` into a bounded `LinkedBlockingQueue[Option[String]]` and a single consumer thread owns the window exclusively. A full queue naturally applies **backpressure** (producers block until the consumer catches up), and sending `None` provides explicit, graceful **cancelation**. In `inbox.take().nn`, the check is safe because the queue does not accept `null`; `None` is a non-null `Option` value that the consumer handles as a stop signal.
+```{index}
+single: confinement
+single: bounded queue
+single: constant-space scalability; buffering
+```
+
+Instead of sharing the window at all, producers submit `Some(word)` into a bounded `LinkedBlockingQueue[Option[String]]` and a single consumer thread owns the window exclusively. A full queue naturally applies **backpressure** (producers block until the consumer catches up), and sending `None` provides explicit, graceful **{index}`cancelation`**. In `inbox.take().nn`, the check is safe because the queue does not accept `null`; `None` is a non-null `Option` value that the consumer handles as a stop signal.
 
 ```scala
 import java.util.concurrent.LinkedBlockingQueue
@@ -542,6 +660,20 @@ Notice that `window` is never touched by any other thread, so no lock is needed 
 
 ## (Conflicting) design forces
 
+```{index}
+single: concurrency; design trade-offs
+single: nonfunctional requirement; trade-offs
+single: safety; concurrency
+single: invariant; concurrent safety
+single: liveness
+single: deadlock
+single: fairness
+single: starvation
+single: performance; concurrency
+single: throughput
+single: latency
+```
+
 Concurrent designs must balance four competing nonfunctional requirements:
 
 - **Safety (correctness / thread safety):** Nothing bad ever happens—invariants hold across all interleavings (no lost updates, no torn snapshots, no data races).
@@ -557,7 +689,7 @@ Concurrent designs must balance four competing nonfunctional requirements:
       Lock B <---- holds ---- Thread 2
   ```
 
-  Imposing a global lock acquisition order breaks the cycle. The classic [dining philosophers problem](https://en.wikipedia.org/wiki/Dining_philosophers_problem) illustrates this trade-off (see the [interactive demo](https://nlp.nd.edu/justin/dining/interactiveExplanation.php) and [`DiningPhilosophers.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/DiningPhilosophers.scala) in `concurrency-scala`, which can deadlock by design).
+  Imposing a global lock acquisition order breaks the cycle. The classic [dining philosophers problem](https://en.wikipedia.org/wiki/Dining_philosophers_problem) {index}`illustrates this trade-off<single: example; dining philosophers>` (see the [interactive demo](https://nlp.nd.edu/justin/dining/interactiveExplanation.php) and [`DiningPhilosophers.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/DiningPhilosophers.scala) in `concurrency-scala`, which can deadlock by design).
 - **Fairness & starvation freedom:** Every runnable activity eventually makes progress rather than being indefinitely bypassed by faster or higher-priority peers.
 - **Performance:** Maximizing *throughput* (work per second), minimizing *latency* (time per request), and bounding *jitter* (latency variance) often pull against coarse locking and excessive synchronization.
 
@@ -569,6 +701,14 @@ Type and memory safety do not imply concurrency safety. A race-free program can 
 On the JVM and in Scala 3.9.0 LTS, concurrency mechanisms span low-level OS threads up to high-level composable abstractions:
 
 ### Foundational JVM & Scala standard-library primitives
+
+```{index}
+single: JVM; concurrency primitives
+single: virtual thread
+single: Future
+single: Promise
+seealso: Future; Promise
+```
 
 - **Threads, monitors, and `java.util.concurrent`:** Low-level `Thread` objects, `synchronized` monitors, locks, atomic variables (`AtomicInteger`, `AtomicReference`), thread-safe queues (`LinkedBlockingQueue`), and executor pools ([`java.util.concurrent` API](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html)). Java 21+ also adds **virtual threads** (`Executors.newVirtualThreadPerTaskExecutor()`), which make blocking I/O lightweight without manual callback pyramids.
 - **[Scala parallel collections](https://docs.scala-lang.org/overviews/parallel-collections/overview.html):** Data-parallel operations (`par.map`, `par.fold`) for CPU-bound work over associative, pure operations.
@@ -598,6 +738,11 @@ def newSignal(): (Promise[String], Future[String]) =
   (p, p.future)
 ```
 
+```{index}
+single: for comprehension
+single: Future; sequencing
+```
+
 Notice the subtle trap: creating `Future(left)` and `Future(right)` *inside* the `for`-comprehension would start `right` only after `left` finishes, turning concurrent work into sequential execution.
 
 For a hands-on experiment with concurrent HTTP requests, see [playws-explorations-scala](https://github.com/lucproglangcourse/playws-explorations-scala), where `WebServiceClient` launches concurrent web requests from `sbt console` so you can observe non-blocking progress and inspect `Option[Try[...]]` completion states (`None`, `Some(Success(...))`, `Some(Failure(...))`).
@@ -610,6 +755,15 @@ For a hands-on experiment with concurrent HTTP requests, see [playws-exploration
   - **[ZIO](https://zio.dev/):** Typed-error functional effect system with structured fibers, scopes, and streams.
   - **[Ox](https://ox.softwaremill.com/):** Direct-style structured concurrency and channels built on Scala 3 and Java 21+ virtual threads.
 - **[Software transactional memory (STM)](https://en.wikipedia.org/wiki/Software_transactional_memory):** Optimistic, composable memory transactions avoiding explicit lock ordering.
+
+```{index}
+single: structured concurrency
+single: concurrency; structured
+single: effect system
+single: Future; eager execution
+single: software transactional memory
+see: STM; software transactional memory
+```
 
 Consider the sliding-window pipeline when producers run faster than the consumer and the application must stop the whole pipeline on request. Cats Effect with FS2 and ZIO offer a functional model: fibers run the concurrent activities within a scope, and streams manage how data flows to the consumer. Ox expresses the same producer–consumer design in direct style, with scoped tasks and a channel between them. STM addresses a different problem: if updating the window and an associated counter must be one atomic operation, a transaction can group those updates. That transaction does not, by itself, manage producer lifetimes or bound pending input.
 

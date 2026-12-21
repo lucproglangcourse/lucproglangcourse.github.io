@@ -32,6 +32,10 @@ At the start of the course ([](05-overview.md)) we identified five overarching l
 
 ## Paradigm comparison
 
+```{index}
+single: programming paradigm; comparison
+```
+
 Each paradigm studied in this course has a characteristic *primary abstraction* and *execution model*:
 
 ```{list-table}
@@ -71,6 +75,10 @@ Each paradigm studied in this course has a characteristic *primary abstraction* 
 
 ## Choosing a paradigm
 
+```{index}
+single: programming paradigm; selection
+```
+
 In practice, modern languages support multiple paradigms. The choice of which paradigm to emphasize depends on the problem structure:
 
 - **Prefer functional style** when state is the primary source of bugs, when the computation is naturally expressed as data transformation, or when parallelism and concurrency are needed — immutability eliminates data-race hazards.
@@ -82,6 +90,11 @@ In practice, modern languages support multiple paradigms. The choice of which pa
 ## The sliding-window arc revisited
 
 The sliding-window case study began with a space problem: a program that only needs the most recent words should not have to retain the entire input. The common rule is that, after each accepted word, the window contains the most recent words in arrival order, up to its capacity. The examples differ in where that rule is expressed, who owns the state, and what it costs to observe or verify an update.
+
+```{index}
+single: sliding window; paradigm comparison
+single: nonfunctional requirement; trade-offs
+```
 
 A bounded window does not by itself guarantee bounded memory for the whole application: input buffers, pending events, or retained snapshots may grow independently. The comparison therefore turns on both the window rule and the behavior of the system around it.
 
@@ -121,11 +134,19 @@ Whether via modules and traits (OO), pure functions and effect types (functional
 **Representation and interpretation.**
 Every paradigm requires that programs be represented as data (as ASTs, as Prolog term databases, as F-algebra fixpoints) before they can be interpreted, compiled, or transformed. The [program-representation chapter](50-representationinterpretation.md) shows this explicitly for an imperative toy language; the same idea underlies Prolog's meta-programming and Scala's macros.
 
+```{index}
+single: expressiveness; design trade-offs
+```
+
 **The cost of expressiveness.**
 More expressive paradigms (logic, dependent types, higher-order functions) allow more to be *expressed* statically but may make *execution* less predictable or require more sophisticated tooling. Language design is a continuous negotiation between these forces.
 
 **Verification, external oracles, and AI-assisted development.**
 As discussed in the [AI ](15-ai.md), treat AI-generated code as a candidate to check, not as an authority on what the program should do. Write down the requirements before comparing implementations so that a plausible answer cannot silently change them. For the sliding window, such a change might preserve the capacity bound while retaining the oldest words instead of the newest, or discard repeated words even though the specification counts each occurrence.
+
+```{index}
+single: reference model
+```
 
 An external test oracle supplies expected behavior independently of the implementation under test. For sequential traces, a simple reference model can retain the full input seen so far and take its last *k* words after each arrival, where *k* is the capacity. That model is useful for checking finite traces even though it deliberately gives up the production implementation's space advantage. Agreement on those traces is evidence about behavior, not proof of correctness, bounded memory, or thread safety. Those claims require separate reasoning or checks; an AI-generated implementation and its AI-generated tests may share the same mistaken assumption.
 
