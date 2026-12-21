@@ -2,25 +2,25 @@
 
 - *General format:*
 
-  - This is a *on-campus*, face-to-face class involving lectures, group activities, etc.
+  - This is an *on-campus*, face-to-face class involving lectures, group activities, etc.
   - To earn points for group activities or other in-class activities, you are required to participate during class time (in person or remotely) or make up for the work outside of class.
   - If you have a scheduled absence, please ask a classmate to record the session for you and/or share their notes. In addition, some prerecorded videos are available through Panopto or YouTube.
   - See [Loyola's guidance on student religious observances](https://www.luc.edu/academicaffairs/homenews/honoringstudentreligiousobservances.shtml).
 
 - *Estimated workload: 9 to 12 hours per week including class time.*
 
-- *Class time and location:* see [LOCUS](https://locus.luc.edu/) and [Sakai](https://sakai.luc.edu/)
+- *Class time and location:* see [LOCUS](https://locus.luc.edu/) and [Brightspace](https://brightspace.luc.edu/)
 
-- *Communication:* All official communication regarding this class takes place in the classroom (verbal), Sakai (announcements), and MS Teams (please use direct group chat and include our TA); my MS Teams user ID is **instr@univ.edu**. *(To help me prioritize your class-related communication, please DO NOT use email!)*
+- *Communication:* All official communication regarding this class takes place in the classroom (verbal), Brightspace (announcements), and MS Teams (please use direct group chat and include our TA); my MS Teams user ID will be announced in [Brightspace](https://brightspace.luc.edu/). *(To help me prioritize your class-related communication, please DO NOT use email!)*
 
 - *Instructor:* [Konstantin Läufer](https://laufer.cs.luc.edu) | [GitHub](https://github.com/klaeufer) | [Google Scholar](http://scholar.google.com/citations?user=Rs0f_nMAAAAJ) | [Rate My Prof](https://www.ratemyprofessors.com/ShowRatings.jsp?tid=287274)
 
-- *TA:* see [Sakai](https://sakai.luc.edu/) site for this section (contact info and office hours TBA)
+- *TA:* see the [Brightspace](https://brightspace.luc.edu/) site for this section (contact info and office hours TBA)
 
 - *Office hours:*
 
   - for very short questions/matters, right after class outside of the classroom, no appointment required
-  - for scheduled office hours, please see [Sakai](https://sakai.luc.edu/) and [Calendly](https://calendly.com/laufer)
+  - for scheduled office hours, please see [Brightspace](https://brightspace.luc.edu/) and [Calendly](https://calendly.com/laufer)
 
 - *Required materials:*
 
@@ -125,6 +125,6 @@
 
   If you ever wish to speak with a **confidential** resource regarding gender-based violence, I encourage you to call The Line at 773-494-3810. The Line is staffed by confidential advocates from 8:30am-5pm M-F and 24 hours on the weekend when school is in session. Advocates can provide support, talk through your options (medical, legal, LUC reporting, safety planning, etc.), and connect you with resources as needed -- without generating a report or record with the OEC. More information about The Line can be found at [luc.edu/wellness](https://luc.edu/wellness).
 
-- *Course Communication and Student Collaboration Policy:* Official course announcements, policy changes, and gradebook data will be distributed exclusively via Sakai, which serves as the sole source of truth for this course. For team collaboration and individual communication with the TA and instructor, students are free to collaborate using either MS Teams (via direct group chat) or Discord. The instructor will not create, manage, or monitor any course-wide group servers or chat channels on these platforms. When project teams are formed later in the semester, teams may choose to invite the instructor to their specific collaboration space for guidance or code review; however, the teaching staff will only join via MS Teams (using the instructor's university email address) or Discord. The instructor will not join or monitor any other third-party applications (such as Slack, GroupMe, WhatsApp, etc.). Regardless of the platform chosen, all peer-to-peer communication and code sharing remain strictly governed by the University Student Code of Conduct and Academic Integrity policies. Any documented instances of academic dishonesty, harassment, or other unacceptable conduct on these platforms will immediately be reported to the competent authorities within the university.
+- *Course Communication and Student Collaboration Policy:* Official course announcements, policy changes, and gradebook data will be distributed exclusively via Brightspace, which serves as the sole source of truth for this course. For team collaboration and individual communication with the TA and instructor, students are free to collaborate using either MS Teams (via direct group chat) or Discord. The instructor will not create, manage, or monitor any course-wide group servers or chat channels on these platforms. When project teams are formed later in the semester, teams may choose to invite the instructor to their specific collaboration space for guidance or code review; however, the teaching staff will only join via MS Teams (using the instructor's university email address) or Discord. The instructor will not join or monitor any other third-party applications (such as Slack, GroupMe, WhatsApp, etc.). Regardless of the platform chosen, all peer-to-peer communication and code sharing remain strictly governed by the University Student Code of Conduct and Academic Integrity policies. Any documented instances of academic dishonesty, harassment, or other unacceptable conduct on these platforms will immediately be reported to the competent authorities within the university.
 
-- *Disclaimer:* This syllabus is subject to change. Any changes will be announced in class and/or posted on Sakai.
+- *Disclaimer:* This syllabus is subject to change. Any changes will be announced in class and/or posted on Brightspace.

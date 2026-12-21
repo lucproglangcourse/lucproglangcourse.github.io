@@ -369,7 +369,7 @@ We distinguish several related concepts when designing concurrent programs:
 | Foreground vs. background | *Foreground* work interacts directly with the user or caller; *background* work runs asynchronously off the main/UI thread. |
 | CPU-bound vs. I/O-bound | *CPU-bound* tasks are limited by processor cycles (speedup bounded by [Amdahl's Law](https://en.wikipedia.org/wiki/Amdahl%27s_law)); *I/O-bound* tasks spend most of their time waiting on disk, network, or timers. |
 | Run-to-completion vs. coordination | Independent tasks simply finish and return a value; coordinated tasks must exchange data, wait on barriers, or respect shared invariants. |
-| Progress reporting & cancellation | Long-running activities need structured ways to report partial progress and stop cleanly when results are no longer needed. |
+| Progress reporting & cancelation | Long-running activities need structured ways to report partial progress and stop cleanly when results are no longer needed. |
 
 The companion [concurrency-scala](https://github.com/lucproglangcourse/concurrency-scala) repository provides runnable Scala 3.9.0 examples contrasting CPU-bound work ([`CPUboundTasks.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/CPUboundTasks.scala)) and I/O-bound work ([`IOboundTasks.scala`](https://github.com/lucproglangcourse/concurrency-scala/blob/main/src/main/scala/IOboundTasks.scala)).
 
@@ -454,12 +454,12 @@ One of the main challenges of concurrent programming is dealing with shared muta
 - **Mutual exclusion (locking):** protect shared state with a lock so that only one thread accesses it at a time (`synchronized` blocks or `ReentrantLock`). The risk is *deadlock* if two threads each hold a lock the other needs.
 - **Lock-free atomic updates over immutable values:** store an immutable value in an `AtomicReference` and apply pure state transitions with compare-and-swap (`updateAndGet`).
 - **Confinement (single ownership):** ensure that mutable state is never shared between threads in the first place. A single thread owns the state and receives messages through a bounded queue—the same core idea behind the actor model.
-- **Immutability:** use data structures that cannot be modified after creation. Immutable values can be shared freely across threads without synchronization, directly extending chapter [](40-functional.md).
+- **Immutability:** use data structures that cannot be modified after creation. Immutable values can be shared freely across threads without synchronization, directly extending [](40-functional.md).
 - **Single-threaded UI rule:** GUI frameworks (Android, Swing, JavaFX) confine all UI mutations to a dedicated *UI thread*; background workers post results back via framework dispatchers.
 
 ### Worked example: concurrent producers sharing the sliding window
 
-Suppose two independent producer threads feed words into a shared sliding window of capacity `3` (continuing the {ref}`shared sliding-window specification <sliding-window-specification>` from chapter [](20-imperative.md)). If both threads mutate a plain `mutable.Queue` without coordination, concurrent `size` checks, `dequeue`, and `enqueue` calls can interleave—losing words, exceeding `capacity`, or corrupting internal links.
+Suppose two independent producer threads feed words into a shared sliding window of capacity `3` (continuing the {ref}`shared sliding-window specification <sliding-window-specification>` from [](20-imperative.md)). If both threads mutate a plain `mutable.Queue` without coordination, concurrent `size` checks, `dequeue`, and `enqueue` calls can interleave—losing words, exceeding `capacity`, or corrupting internal links.
 
 ```text
   Shared-memory locking                  Single-owner confinement
@@ -496,9 +496,9 @@ final class SynchronizedWindow(capacity: Int):
 
 #### Strategy 2: Lock-free immutable state with `AtomicReference`
 
-Reusing the pure transition from chapter [](40-functional.md), we hold an immutable `Vector[String]` inside an `AtomicReference`. If two producers race, compare-and-swap retries the pure function safely without holding a lock.
+Reusing the pure transition from [](40-functional.md), we hold an immutable `Vector[String]` inside an `AtomicReference`. If two producers race, compare-and-swap retries the pure function safely without holding a lock.
 
-Recall the `-Yexplicit-nulls` setting from chapter [](20-imperative.md): `.nn` checks that a possibly null reference is not null and gives it a non-null type. In `AtomicWindow`, the reference starts with a non-null vector, and every update returns another non-null vector, so `.nn` is safe both on the callback argument and on the result of `updateAndGet`.
+Recall the `-Yexplicit-nulls` setting from [](20-imperative.md): `.nn` checks that a possibly null reference is not null and gives it a non-null type. In `AtomicWindow`, the reference starts with a non-null vector, and every update returns another non-null vector, so `.nn` is safe both on the callback argument and on the result of `updateAndGet`.
 
 ```scala
 import java.util.concurrent.atomic.AtomicReference
@@ -515,7 +515,7 @@ final class AtomicWindow(capacity: Int):
 
 #### Strategy 3: Single-owner confinement with a bounded queue
 
-Instead of sharing the window at all, producers submit `Some(word)` into a bounded `LinkedBlockingQueue[Option[String]]` and a single consumer thread owns the window exclusively. A full queue naturally applies **backpressure** (producers block until the consumer catches up), and sending `None` provides explicit, graceful **cancellation**. In `inbox.take().nn`, the check is safe because the queue does not accept `null`; `None` is a non-null `Option` value that the consumer handles as a stop signal.
+Instead of sharing the window at all, producers submit `Some(word)` into a bounded `LinkedBlockingQueue[Option[String]]` and a single consumer thread owns the window exclusively. A full queue naturally applies **backpressure** (producers block until the consumer catches up), and sending `None` provides explicit, graceful **cancelation**. In `inbox.take().nn`, the check is safe because the queue does not accept `null`; `None` is a non-null `Option` value that the consumer handles as a stop signal.
 
 ```scala
 import java.util.concurrent.LinkedBlockingQueue
@@ -561,7 +561,7 @@ Concurrent designs must balance four competing nonfunctional requirements:
 - **Fairness & starvation freedom:** Every runnable activity eventually makes progress rather than being indefinitely bypassed by faster or higher-priority peers.
 - **Performance:** Maximizing *throughput* (work per second), minimizing *latency* (time per request), and bounding *jitter* (latency variance) often pull against coarse locking and excessive synchronization.
 
-Type and memory safety do not imply concurrency safety. A race-free program can still deadlock, and a deadlock-free program can still starve some requests. Making progress is also different from meeting a deadline. Under sustained load, long queues, lock contention, or excessive context switching can make a correct program miss its latency target. More workers need not help: a bounded worker pool does not bound its queue. When measuring a design, report throughput and latency alongside queue depth and time spent waiting, not just CPU utilization. See the runtime failure categories in chapter [](50-representationinterpretation.md).
+Type and memory safety do not imply concurrency safety. A race-free program can still deadlock, and a deadlock-free program can still starve some requests. Making progress is also different from meeting a deadline. Under sustained load, long queues, lock contention, or excessive context switching can make a correct program miss its latency target. More workers need not help: a bounded worker pool does not bound its queue. When measuring a design, report throughput and latency alongside queue depth and time spent waiting, not just CPU utilization. See the runtime failure categories in [](50-representationinterpretation.md).
 
 (specific-concurrency-mechanisms)=
 ## Specific concurrency mechanisms
@@ -605,7 +605,7 @@ For a hands-on experiment with concurrent HTTP requests, see [playws-exploration
 ### Higher-level models and modern Scala 3 ecosystem
 
 - **The [actor model](https://en.wikipedia.org/wiki/Actor_model):** Models concurrency as isolated actors communicating exclusively via asynchronous messages—a conceptual generalization of the single-owner queue pattern above, independent of any specific framework (implemented on the JVM by libraries such as Apache Pekko or Akka).
-- **Structured concurrency & effect systems:** Plain `Future` values run eagerly upon creation and do not provide built-in cancellation or backpressure. Modern open-source Scala 3 libraries address these gaps:
+- **Structured concurrency & effect systems:** Plain `Future` values run eagerly upon creation and do not provide built-in cancelation or backpressure. Modern open-source Scala 3 libraries address these gaps:
   - **[Cats Effect](https://typelevel.org/cats-effect/) and [FS2](https://fs2.io/):** Purely functional structured concurrency (`IO`, fibers, resource safety) and pull-based, backpressured streaming.
   - **[ZIO](https://zio.dev/):** Typed-error functional effect system with structured fibers, scopes, and streams.
   - **[Ox](https://ox.softwaremill.com/):** Direct-style structured concurrency and channels built on Scala 3 and Java 21+ virtual threads.
@@ -633,9 +633,9 @@ For the shared-state and coordination techniques in this chapter:
 
 ## Where we go next
 
-The concurrent programming paradigm coordinates multiple overlapping activities. Regardless of mechanism, the same core tensions recur: safety versus liveness, shared state versus confinement, and eager asynchronous execution versus explicit cancellation and backpressure.
+The concurrent programming paradigm coordinates multiple overlapping activities. Regardless of mechanism, the same core tensions recur: safety versus liveness, shared state versus confinement, and eager asynchronous execution versus explicit cancelation and backpressure.
 
-| Mechanism | Shared mutable state? | Backpressure / cancellation | Best suited for |
+| Mechanism | Shared mutable state? | Backpressure / cancelation | Best suited for |
 |---|---|---|---|
 | `synchronized` / locks | Yes (protected) | Manual | Small, local critical sections |
 | `AtomicReference` + pure transition | No (immutable value) | Lock-free retries | Contended single-value state updates |
@@ -643,7 +643,7 @@ The concurrent programming paradigm coordinates multiple overlapping activities.
 | `Future` / `Promise` | Avoided via values | Limited (eager, no built-in cancel) | Independent async tasks & I/O composition |
 | Structured concurrency (Cats Effect / ZIO / Ox) | Avoided / confined | Built-in scopes & streams | Production services, cancelable workflows |
 
-Having explored imperative, object-oriented, functional, and concurrent computation, we turn in chapter [](70-logic.md) to a radically different declarative model: **logic programming**, where we state *what relations hold* and let unification and backtracking search for solutions.
+Having explored imperative, object-oriented, functional, and concurrent computation, we turn in [](70-logic.md) to a radically different declarative model: **logic programming**, where we state *what relations hold* and let unification and backtracking search for solutions.
 
 ## Further reading
 

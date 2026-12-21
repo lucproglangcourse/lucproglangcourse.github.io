@@ -49,7 +49,7 @@ Quality factors versus design operations, adapted from Table 2 in Kazman and Bas
 
 Language features help us meet NFRs without guaranteeing them outright. A type checker can reject incompatible arguments before execution and help us find callers affected by an interface change. A runtime bounds check prevents an invalid memory access by rejecting the operation; it does not make the index correct. A return type that represents either an error or a successful result can make expected failures explicit, but callers still need a recovery policy. Keeping I/O out of a pure transformation makes it easier to test; it does not make the transformation correct or cheap to run.
 
-The chapters from [](20-imperative.md) through [](75-otherparadigms.md) return to four design forces: **testability**, **reliability**, **maintainability**, and **constant-space scalability**. The last asks whether the amount of *live working storage* stays bounded as input grows, stating what is held fixed (for example, window capacity) and what is counted (for example, buffered input or retained output). Each chapter asks what its techniques guarantee, what they merely make easier, and what evidence we still need. Chapter [](50-representationinterpretation.md) takes up the distinction between type checks, memory safety, and runtime resource bounds.
+The chapters from [](20-imperative.md) through [](75-otherparadigms.md) return to four design forces: **testability**, **reliability**, **maintainability**, and **constant-space scalability**. The last asks whether the amount of *live working storage* stays bounded as input grows, stating what is held fixed (for example, window capacity) and what is counted (for example, buffered input or retained output). Each chapter asks what its techniques guarantee, what they merely make easier, and what evidence we still need. [](50-representationinterpretation.md) takes up the distinction between type checks, memory safety, and runtime resource bounds.
 
 ## Overview of a lightweight development process
 
@@ -95,11 +95,11 @@ Design patterns describe ways to solve recurring problems within a program. A *p
 
 The major paradigms covered in this course are:
 
-- **Imperative** ([](20-imperative.md)): computation as a sequence of state-changing statements; the dominant paradigm in languages like C, Java, and Python.
-- **Object-oriented** ([](30-objectoriented.md)): computation modelled through objects that encapsulate state and behaviour; extends the imperative paradigm with encapsulation, inheritance, and polymorphism.
-- **Functional** ([](40-functional.md)): computation as the evaluation of mathematical functions; emphasises immutability, higher-order functions, and algebraic data types; exemplified by Haskell, Scala, and Clojure.
-- **Logic** ([](70-logic.md)): computation as logical deduction; programs are sets of facts and rules and execution is query-driven; exemplified by Prolog.
-- **Concurrent** ([](60-concurrency.md)): computation as multiple simultaneous activities; raises issues of synchronisation, shared state, and nondeterminism.
+- [**Imperative**](20-imperative.md): computation as a sequence of state-changing statements; the dominant paradigm in languages like C, Java, and Python.
+- [**Object-oriented**](30-objectoriented.md): computation modelled through objects that encapsulate state and behaviour; extends the imperative paradigm with encapsulation, inheritance, and polymorphism.
+- [**Functional**](40-functional.md): computation as the evaluation of mathematical functions; emphasises immutability, higher-order functions, and algebraic data types; exemplified by Haskell, Scala, and Clojure.
+- [**Logic**](70-logic.md): computation as logical deduction; programs are sets of facts and rules and execution is query-driven; exemplified by Prolog.
+- [**Concurrent**](60-concurrency.md): computation as multiple simultaneous activities; raises issues of synchronisation, shared state, and nondeterminism.
 
 The [*Church-Turing thesis*](https://en.wikipedia.org/wiki/Church%E2%80%93Turing_thesis) states that every effectively computable function can be computed by a Turing machine (or equivalently, by a lambda calculus expression, or by a recursive function). A language capable of expressing every Turing-computable function is called [*Turing complete*](https://en.wikipedia.org/wiki/Turing_completeness). This equivalence helps explain why Turing-complete languages can differ in expressiveness of style without differing in fundamental computational power.
 
@@ -139,7 +139,7 @@ The exercises apply the same distinction between a claim and its evidence to req
 
 This chapter establishes the conceptual and practical context for the rest of the book. Software requirements—both functional and nonfunctional—motivate language and paradigm choices throughout the course: testability drives separation of concerns, performance motivates complexity analysis, and maintainability favors clean, modular designs. Lightweight development practices (automated testing, refactoring, continuous integration) and SOLID design principles recur in every paradigm chapter as the standards against which code quality is measured.
 
-Because all Turing-complete languages share the same theoretical expressive power, the interesting engineering questions concern expressiveness of *style*, safety guarantees, and fit to the problem domain. Before we dive into our first paradigm in Scala, chapter [](15-ai.md) establishes a disciplined framework for studying programming languages alongside AI coding assistants—treating compilers, tests, and formal specifications as external oracles.
+Because all Turing-complete languages share the same theoretical expressive power, the interesting engineering questions concern expressiveness of *style*, safety guarantees, and fit to the problem domain. Before we dive into our first paradigm in Scala, [](15-ai.md) establishes a disciplined framework for studying programming languages alongside AI coding assistants—treating compilers, tests, and formal specifications as external oracles.
 
 ## Further reading
 

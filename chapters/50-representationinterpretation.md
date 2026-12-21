@@ -262,7 +262,7 @@ exec(program, store)
 assert(store("x").get == 2 && store("y").get == 3)
 ```
 
-Notice how each `case` in `eval` and `exec` corresponds directly to one inference rule above. As in chapter [](40-functional.md), we could also formulate a purely functional store (`Map[String, Int]`) where `exec` returns an updated `Store` rather than mutating `Cell` instances in place.
+Notice how each `case` in `eval` and `exec` corresponds directly to one inference rule above. As in [](40-functional.md), we could also formulate a purely functional store (`Map[String, Int]`) where `exec` returns an updated `Store` rather than mutating `Cell` instances in place.
 
 The full project implementation is available in the [misc-scala imperative interpreter](https://github.com/lucproglangcourse/misc-scala/tree/master/src/main/scala/imperative) repository.
 A companion version based on F-algebras with explicit runtime error handling is available in [simpleimperative-algebraic-scala](https://github.com/lucproglangcourse/simpleimperative-algebraic-scala).
@@ -587,7 +587,7 @@ Even with static type safety and runtime memory safety, a program can fail in se
 - **Performance collapse:** Paging thrashing repeatedly moves pages between memory and storage. In [GC thrashing](https://docs.oracle.com/en/java/javase/25/troubleshoot/troubleshooting-memory-leaks.html), repeated collections may consume most of the runtime while reclaiming little space. Contention, scheduling overhead, or a growing backlog can also ruin throughput or latency without producing an exception.
 - **Environmental failures:** A device can fail, permissions can change, or a remote service can time out. A successful local type check does not make these events impossible.
 
-The sliding window in chapter [](40-functional.md) separates **live storage** from **allocation over time**. A window of fixed capacity $k$ retains $O(k)$ element references. An implementation that copies a full window at each of $n$ steps can allocate $O(nk)$ reference slots cumulatively even if each snapshot is consumed and discarded immediately. Keeping every snapshot can make $O(nk)$ of those slots live at once. These bounds do not count arbitrary-sized input elements, line buffering, or a downstream queue. A space bound for the algorithm is not a memory budget or a latency guarantee for the whole system.
+The sliding window in [](40-functional.md) separates **live storage** from **allocation over time**. A window of fixed capacity $k$ retains $O(k)$ element references. An implementation that copies a full window at each of $n$ steps can allocate $O(nk)$ reference slots cumulatively even if each snapshot is consumed and discarded immediately. Keeping every snapshot can make $O(nk)$ of those slots live at once. These bounds do not count arbitrary-sized input elements, line buffering, or a downstream queue. A space bound for the algorithm is not a memory budget or a latency guarantee for the whole system.
 
 Additional information is available in these references:
 
@@ -684,7 +684,7 @@ For the Scala interpreters and their operational rules:
 
 This chapter connects programming paradigms to the mechanisms that make programs executable and meaningful: lexers, parsers, abstract syntax trees, structured operational semantics (SOS), type systems, and domain-specific languages. Translating big-step SOS rules directly into a Scala 3.9.0 LTS interpreter demonstrates how algebraic data types and structural recursion implement formal semantics.
 
-So far, every program we have formalized has executed one step at a time in a single sequential thread. In chapter [](60-concurrency.md), we lift that assumption and examine what happens when multiple activities interleave over shared state—or avoid sharing state altogether through immutability, bounded queues, and futures.
+So far, every program we have formalized has executed one step at a time in a single sequential thread. In the [concurrency](60-concurrency.md), we lift that assumption and examine what happens when multiple activities interleave over shared state—or avoid sharing state altogether through immutability, bounded queues, and futures.
 
 ## Further reading
 

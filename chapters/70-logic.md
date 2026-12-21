@@ -283,9 +283,9 @@ For the Prolog relations and searches in this chapter:
 
 ## Where we go next
 
-Logic programming offers a radically different model of computation: programs declare *what is true* rather than prescribing *how to compute*. Prolog's execution model—depth-first search with backtracking, driven by unification—makes it natural for constraint satisfaction, pattern matching, parsing, type inference, and rule-based reasoning. Compared with functional programming ([](40-functional.md)), logic programming is relational rather than directional; compared with imperative programming ([](20-imperative.md)), control flow is managed by the inference engine rather than explicit loops.
+Logic programming offers a radically different model of computation: programs declare *what is true* rather than prescribing *how to compute*. Prolog's execution model—depth-first search with backtracking, driven by unification—makes it natural for constraint satisfaction, pattern matching, parsing, type inference, and rule-based reasoning. Compared with [functional programming](40-functional.md), logic programming is relational rather than directional; compared with [imperative programming](20-imperative.md), control flow is managed by the inference engine rather than explicit loops.
 
-In chapter [](75-otherparadigms.md), we widen the lens to survey six additional paradigms—including **constraint programming** (which extends Prolog with domain-specific solvers like `clpfd`), declarative query/transformation languages, reactive streams, dataflow graphs, event-driven runtimes, and aspect-oriented programming.
+In the chapter on [other paradigms](75-otherparadigms.md), we widen the lens to survey six additional paradigms—including **constraint programming** (which extends Prolog with domain-specific solvers like `clpfd`), declarative query/transformation languages, reactive streams, dataflow graphs, event-driven runtimes, and aspect-oriented programming.
 
 ## Further reading
 

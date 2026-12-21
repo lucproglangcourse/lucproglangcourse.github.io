@@ -276,7 +276,7 @@ This means `for` comprehensions work with *any* type that provides `flatMap`/`ma
 
 ### Examples
 
-Recall the average-length example from chapter [](20-imperative.md). We keep the language and the nonempty input the same; what changes is how we express the accumulation.
+Recall the average-length example from [](20-imperative.md). We keep the language and the nonempty input the same; what changes is how we express the accumulation.
 
 ```scala
 val incoming = Iterator("hello", "world", "what", "up")
@@ -497,7 +497,7 @@ for n <- nums do
 (functional-sliding-window)=
 ### Case study: the sliding window in a functional style
 
-Let us now complete our three-paradigm progression by revisiting the {ref}`shared sliding-window specification <sliding-window-specification>` from chapter [](20-imperative.md) and its [object-oriented refactoring](30-objectoriented.md#making-command-line-applications-testable) from chapter [](30-objectoriented.md). Keeping the exact same behavioral contract as an external oracle ensures that we are comparing paradigms rather than quietly changing the problem (*requirement drift* from chapter [](15-ai.md)).
+Let us now complete our three-paradigm progression by revisiting the {ref}`shared sliding-window specification <sliding-window-specification>` from [](20-imperative.md) and its [object-oriented refactoring](30-objectoriented.md#making-command-line-applications-testable) from [](30-objectoriented.md). Keeping the exact same behavioral contract as an external oracle ensures that we are comparing paradigms rather than quietly changing the problem (*requirement drift* from [](15-ai.md)).
 
 #### Represent the window as an immutable value and define a pure transition
 
@@ -1311,9 +1311,9 @@ For the functional techniques demonstrated here:
 
 ## Where we go next
 
-The functional paradigm treats computation as the evaluation of mathematical functions, emphasizing immutability, first-class and higher-order functions, recursion, and algebraic data types. These properties enable equational reasoning, compositional design, and strong static guarantees via the type system. Compared with the imperative paradigm ([](20-imperative.md)), functional code avoids mutable state and side effects; compared with the object-oriented paradigm ([](30-objectoriented.md)), it shifts the emphasis from class hierarchies to function composition and algebraic structure.
+The functional paradigm treats computation as the evaluation of mathematical functions, emphasizing immutability, first-class and higher-order functions, recursion, and algebraic data types. These properties enable equational reasoning, compositional design, and strong static guarantees via the type system. Compared with the [imperative paradigm](20-imperative.md), functional code avoids mutable state and side effects; compared with the [object-oriented paradigm](30-objectoriented.md  ), it shifts the emphasis from class hierarchies to function composition and algebraic structure.
 
-In chapter [](50-representationinterpretation.md), we put algebraic data types and structural recursion directly to work "under the hood": we represent programs as abstract syntax trees, formalize their meaning with structured operational semantics (SOS), and translate those rules directly into a Scala 3.9.0 LTS interpreter.
+In the [program representation chapter](50-representationinterpretation.md), we put algebraic data types and structural recursion directly to work "under the hood": we represent programs as abstract syntax trees, formalize their meaning with structured operational semantics (SOS), and translate those rules directly into a Scala 3.9.0 LTS interpreter.
 
 ## Further reading
 

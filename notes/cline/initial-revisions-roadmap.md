@@ -39,7 +39,7 @@ Your domain interests fit naturally into the course's core constraints (constant
 	• Why it fits: APRS (Automatic Packet Reporting System) or GPS NMEA-0183 sentences ($GPGGA,...) are compact, real-world wire protocols with strict syntax, checksums, and distinct packet variants (position reports, weather telemetry, messages).
 	• PL payoff: Modeling an AprsPacket as a Scala 3 enum (sum of products) and writing a parser combinator or recursive-descent parser in Chapter 3.7 is far more motivating than arithmetic expressions (1 + 2 * 3).
 3. Concurrent, Reactive & Dataflow Paradigms (3.8 & 3.10.2) — Cyberphysical / IoT Sensor & SDR Telemetry:
-	• Why it fits: A smart-home heat-pump/solar controller or a software-defined radio (SDR) / ADS-B aircraft receiver naturally exhibits concurrent producers (hardware interrupts/serial ports), backpressure, cancellation, and time-varying reactive streams (Rx / fs2).
+	• Why it fits: A smart-home heat-pump/solar controller or a software-defined radio (SDR) / ADS-B aircraft receiver naturally exhibits concurrent producers (hardware interrupts/serial ports), backpressure, cancelation, and time-varying reactive streams (Rx / fs2).
 	• PL payoff: Demonstrating why an actor or confined-state loop prevents race conditions when updating a cyberphysical control state (e.g., HVAC relay setpoint vs. outdoor temperature sensor) makes Section 3.8.7 (Shared State) concrete.
 4. Logic & Constraint Programming (3.9 & 3.10.6) — Repeater Frequency / Mesh Routing Allocation:
 	• Why it fits: Assigning non-interfering simplex/duplex radio channels or LoRa/Meshtastic node hops subject to geographic distance and band-plan rules maps cleanly onto Prolog backtracking and clpfd finite-domain constraints (a practical cousin to 8-Queens).
