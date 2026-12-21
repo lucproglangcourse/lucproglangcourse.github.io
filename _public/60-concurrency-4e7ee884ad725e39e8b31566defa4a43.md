@@ -568,7 +568,7 @@ Suppose two independent producer threads feed words into a shared sliding window
                                                          (sole window owner)
 ```
 
-Below are three contrasting Scala 3.9.0 LTS solutions using only the standard library and `java.util.concurrent`:
+Below are three contrasting Scala solutions using only the standard library and `java.util.concurrent`:
 
 #### Strategy 1: Mutual exclusion with immutable snapshots
 
@@ -698,7 +698,7 @@ Type and memory safety do not imply concurrency safety. A race-free program can 
 (specific-concurrency-mechanisms)=
 ## Specific concurrency mechanisms
 
-On the JVM and in Scala 3.9.0 LTS, concurrency mechanisms span low-level OS threads up to high-level composable abstractions:
+On the JVM and in Scala, concurrency mechanisms span low-level OS threads up to high-level composable abstractions:
 
 ### Foundational JVM & Scala standard-library primitives
 

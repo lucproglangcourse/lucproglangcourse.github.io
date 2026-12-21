@@ -1578,7 +1578,7 @@ For the functional techniques demonstrated here:
 
 The functional paradigm treats computation as the evaluation of mathematical functions, emphasizing immutability, first-class and higher-order functions, recursion, and algebraic data types. These properties enable equational reasoning, compositional design, and strong static guarantees via the type system. Compared with the [imperative paradigm](20-imperative.md), functional code avoids mutable state and side effects; compared with the [object-oriented paradigm](30-objectoriented.md  ), it shifts the emphasis from class hierarchies to function composition and algebraic structure.
 
-In the [program representation chapter](50-representationinterpretation.md), we put algebraic data types and structural recursion directly to work "under the hood": we represent programs as abstract syntax trees, formalize their meaning with structured operational semantics (SOS), and translate those rules directly into a Scala 3.9.0 LTS interpreter.
+In the [program representation chapter](50-representationinterpretation.md), we put algebraic data types and structural recursion directly to work "under the hood": we represent programs as abstract syntax trees, formalize their meaning with structured operational semantics (SOS), and translate those rules directly into a Scala interpreter.
 
 ## Further reading
 

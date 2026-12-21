@@ -42,13 +42,15 @@ There are several reasons to study programming languages deeply:
 
 ### How we use languages and tools
 
-**Scala 3.9.0 LTS** is our primary implementation language because it spans imperative, object-oriented, functional, and concurrent styles within one statically typed language. Early chapters include optional Python and Java bridges to connect with prior coursework, and later chapters use paradigm-defining languages such as Prolog, SQL, and AspectJ where they illuminate ideas best.
+**Scala 3.9.0 LTS** is our primary implementation language because it spans imperative, object-oriented, functional, and concurrent styles within one statically typed language. Throughout the chapters, we refer to this target simply as **Scala** (or **Scala 3** when contrasting with earlier versions), reserving exact version details for the [resources](83-resources.md) and [software](85-software.md) appendices.
+
+Early chapters include optional Python and Java bridges to connect with prior coursework, and later chapters use paradigm-defining languages such as Prolog, SQL, and AspectJ where they illuminate ideas best.
 
 ### Where to begin
 
 - Start with {ref}`chapter-overview` for the learning outcomes, course outline, and Bloom's taxonomy mapping.
 - Revisit {ref}`chapter-summary` to compare paradigms side by side and see how they combine in practice.
-- See {ref}`appendix-software` for cloud (Scastie, GitHub Codespaces) and local Scala 3.9.0 LTS setup options.
+- See {ref}`appendix-software` for cloud (Scastie, GitHub Codespaces) and local Scala setup options.
 - Consult {ref}`appendix-syllabus` for the detailed weekly outline and course policies.
 
 ## Build status and repository
