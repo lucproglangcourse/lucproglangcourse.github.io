@@ -356,14 +356,14 @@ Scala traits are *abstract* types that can serve as fully abstract interfaces as
 Unlike Java interfaces (prior to Java 8), Scala traits can have method implementations (and state).
 The [Thin Cake idiom](http://www.warski.org/blog/2014/02/using-scala-traits-as-modules-or-the-thin-cake-pattern/) shows how traits can help us achieve our design goals.
 
+:::{note}
+**The diamond problem and Scala's linearization**
+
 ```{index}
 single: diamond problem
 single: inheritance; multiple
 single: trait; linearization
 ```
-
-:::{note}
-**The diamond problem and Scala's linearization**
 
 When a class mixes in multiple traits that define the same method, the question arises: which implementation is used? This is the classical *{index}`diamond problem`* of multiple inheritance. Scala resolves it through *C3 linearization*: traits are ordered from right to left in the `extends` clause, with the class itself last. The first definition found in this order wins.
 

@@ -164,11 +164,11 @@ The community has also developed a body of [design patterns](https://sourcemakin
 
 In the summary tool, an Iterator lets the calculation read one record at a time without knowing how the records are stored. A Strategy lets the caller choose a summary algorithm without changing how records are read. The two patterns address different kinds of variation: where the data comes from and what the program does with it. We will revisit and compare these patterns with functional and Scala 3 idioms throughout the course.
 
+:::{note}
 ```{index}
 single: idiom
 ```
 
-:::{note}
 Language-specific design patterns are called *idioms*.
 :::
 

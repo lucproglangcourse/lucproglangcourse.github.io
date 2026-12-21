@@ -698,10 +698,6 @@ Type and memory safety do not imply concurrency safety. A race-free program can 
 (specific-concurrency-mechanisms)=
 ## Specific concurrency mechanisms
 
-On the JVM and in Scala, concurrency mechanisms span low-level OS threads up to high-level composable abstractions:
-
-### Foundational JVM & Scala standard-library primitives
-
 ```{index}
 single: JVM; concurrency primitives
 single: virtual thread
@@ -709,6 +705,10 @@ single: Future
 single: Promise
 seealso: Future; Promise
 ```
+
+On the JVM and in Scala, concurrency mechanisms span low-level OS threads up to high-level composable abstractions:
+
+### Foundational JVM & Scala standard-library primitives
 
 - **Threads, monitors, and `java.util.concurrent`:** Low-level `Thread` objects, `synchronized` monitors, locks, atomic variables (`AtomicInteger`, `AtomicReference`), thread-safe queues (`LinkedBlockingQueue`), and executor pools ([`java.util.concurrent` API](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html)). Java 21+ also adds **virtual threads** (`Executors.newVirtualThreadPerTaskExecutor()`), which make blocking I/O lightweight without manual callback pyramids.
 - **[Scala parallel collections](https://docs.scala-lang.org/overviews/parallel-collections/overview.html):** Data-parallel operations (`par.map`, `par.fold`) for CPU-bound work over associative, pure operations.
