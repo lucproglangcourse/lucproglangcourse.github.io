@@ -98,14 +98,6 @@ This course targets **Scala 3.9.0 LTS**. Start with the official Scala 3 documen
 - [Cats Documentation](https://typelevel.org/cats/) and [Cats Cheat Sheet](https://typelevel.org/cats/cheatsheet.html) — typeclass abstractions (`Functor`, `Monoid`, `Monad`, etc.) for Scala (advanced)
 - [parboiled2 parser generator](https://github.com/sirthias/parboiled2)
 
-### Historical Scala 2 tutorials (syntax may differ from Scala 3)
-
-- [Scala Exercises by 47 Degrees](https://www.scala-exercises.org) *(largely Scala 2.13)*
-- [The Neophyte's Guide to Scala](https://danielwestheide.com/scala/neophytes.html) *(Scala 2)*
-- [Twitter Scala School](https://twitter.github.io/scala_school/) *(Scala 2)*
-- [A Scala Tutorial for Java programmers](https://www.scala-lang.org/docu/files/ScalaTutorial.pdf) *(Scala 2, 2006; prefer the official Scala 3 Book)*
-- [Scala resources from an Applied Text Analysis course](http://ata-s12.utcompling.com/links) *(Scala 2)*
-
 ## Resources on program representation and interpretation
 
 - [Compiler design tutorial](http://www.tutorialspoint.com/compiler_design/compiler_design_tutorial.pdf)
