@@ -22,6 +22,10 @@ This option is recommended if you have any problems with your local setup or if 
 
 ### Zero-install option: Scastie
 
+```{index}
+single: ! Scastie
+```
+
 Scastie is an interactive playground for Scala with support for Scala 3 and sbt (Scala Build Tool) configuration.
 It allows you to save code snippets to your GitHub account, which you can access later.
 It is not suitable for working on full-fledged Scala projects, however.
@@ -39,6 +43,10 @@ Be sure to
   ```
 
 #### GitHub Codespaces (recommended)
+
+```{index}
+single: ! GitHub Codespaces
+```
 
 GitHub Codespaces is a cloud-based, containerized development environment based on Visual Studio Code running on Ubuntu LTS and closely integrated with GitHub.
 
@@ -136,6 +144,10 @@ Use this reference when running the examples or developing your own console appl
 (software-running-scala)=
 ### Running and packaging Scala code
 
+```{index}
+single: Scala; command-line execution
+```
+
 Start `scala` to evaluate expressions and definitions interactively. For example, enter `def f(x: Int): Int = x + 2` and then `f(3)` to see `5`. To run a single file as a command-line program, define an `@main` entry point. Save this example as `echoArgs.scala`:
 
 ```scala
@@ -146,6 +158,10 @@ Start `scala` to evaluate expressions and definitions interactively. For example
 
 Run `scala run echoArgs.scala -- hello world` to print each argument on a separate line. The `--` separates the runner's options from arguments to the program. Single-file programs can declare external libraries with `//> using dep` directives.
 
+```{index}
+single: sbt
+```
+
 In an sbt project, `sbt run` runs the application, `sbt "run hello world"` supplies arguments, and `sbt "runMain my.pkg.Main hello world"` selects an entry point by name. Use `sbt console` to explore your project's code and dependencies, or `sbt "Test / console"` to include the test scope. `sbt "~test"` reruns tests when sources change. In an IDE, use a run configuration to supply arguments.
 
 For a launcher that runs without sbt, enable `JavaAppPackaging` in `build.sbt` after installing [sbt-native-packager](https://github.com/sbt/sbt-native-packager) in `project/plugins.sbt`. Run `sbt stage` and look for the launcher under `target/universal/stage/bin/`.
@@ -153,9 +169,27 @@ For a launcher that runs without sbt, enable `JavaAppPackaging` in `build.sbt` a
 (software-testing-scala)=
 ### Testing and coverage
 
+```{index}
+single: MUnit
+single: testing; unit
+single: ! testing; example-based
+single: testing; property-based
+single: ScalaCheck
+```
+
 Use [MUnit](https://scalameta.org/munit/) for the course's unit tests and run them with `sbt test`. An example-based test checks one chosen input and expected result. A property-based test instead states a rule that should hold for every valid input: for example, joining two lists should give a list whose length is the sum of their lengths. [ScalaCheck](https://scalacheck.org/) generates many inputs to look for a counterexample; passing those checks is not a proof. To use it within MUnit, add `munit-scalacheck`. You may encounter JUnit, ScalaTest, or specs2 in other projects, but you do not need them for these exercises.
 
+```{index}
+single: testing; end-to-end
+single: command-line application; testing
+```
+
 For an end-to-end check, feed a small fixture into the program and compare standard output with the expected text using `diff`. Use this to check behavior at the application boundary, such as output format or argument handling. Test the underlying logic directly so a formatting change does not invalidate all your tests.
+
+```{index}
+single: code coverage
+single: Scoverage
+```
 
 With [sbt-scoverage](https://github.com/scoverage/sbt-scoverage) installed, run `sbt clean coverage test coverageReport`. Open `target/scala-*/scoverage-report/index.html` (replace `*` with the generated Scala version directory). Drill down to a class to see which statements or branches ran. Coverage helps identify untested paths; it does not tell you whether the tests checked the right results.
 
@@ -166,7 +200,18 @@ With [sbt-scoverage](https://github.com/scoverage/sbt-scoverage) installed, run 
 (software-command-line-tools)=
 ### Command-line application tools
 
-On a Unix-like shell, try `printf 'hello\nworld\n' | wc -l` to pass one program's output to another program's input. Use `< input.txt` to read from a file, `> output.txt` to replace a file with standard output, or `>> output.txt` to append. Standard error stays separate unless you redirect it as well. In a Unix-like terminal, Ctrl-D at an empty prompt signals end of input; an empty line entered with Return is still data.
+```{index}
+single: pipeline; shell
+single: pipe operator; shell
+single: redirection; shell input/output
+```
+
+In a Unix-like shell, try `printf 'hello\nworld\n' | wc -l` to pass one program's output to another program's input. Use `< input.txt` to read from a file, `> output.txt` to replace a file with standard output, or `>> output.txt` to append. Standard error stays separate unless you redirect it as well. In a Unix-like terminal, Ctrl-D at an empty prompt signals end of input; an empty line entered with Return is still data.
+
+```{index}
+single: command-line application; argument validation
+single: command-line application; argument parsing
+```
 
 In Scala, `sys.env` provides environment settings; command-line arguments arrive separately. For one positional option, validate the argument count, the numeric conversion, and the allowed range. For several named options, [mainargs](https://github.com/com-lihaoyi/mainargs) can handle conversion, defaults, and `--help` text. The sliding-window application's capacity is an option; the words it processes are input data.
 
@@ -176,6 +221,10 @@ When looking for a library, start with a curated directory such as [Awesome Scal
 
 (software-logging-progress)=
 ### Logging and progress
+
+```{index}
+single: logging
+```
 
 For a small CLI, an occasional message to standard error can be enough. For a larger application, [log4s](https://github.com/Log4s/log4s) provides a Scala wrapper for SLF4J; an SLF4J backend controls which levels are shown and where messages go. With `slf4j-simple`, for example, set `org.slf4j.simpleLogger.defaultLogLevel = debug` in `src/main/resources/simplelogger.properties` to include debug messages. Keep those messages out of the standard-output data stream.
 
