@@ -2,13 +2,11 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Matches Typst definition-list letter headings emitted by MyST, e.g.:
-// "/ C: CI: ..." or "/ *C*: ..."
-const DEF_HEADING_RE = /^\/\s+\*?([A-Za-z0-9])\*?:\s*(.*)$/;
+const HEADING_RE = /^\/ ([A-Za-z0-9]):\s*(.*)$/;
+// Exclude <index-heading-*> so `See #link(<index-heading-d>)[dependency injection]` keeps its label text!
 const LINK_RUN_RE =
-  /#link\(<index-[^>]+>\)\[[^\]]+\](?:\s*,\s*#link\(<index-[^>]+>\)\[[^\]]+\])*/g;
-const SINGLE_LINK_RE = /#link\(<(index-[^>]+)>\)\[[^\]]+\]/g;
-const SEE_SPLIT_RE = /\b(See(?:\s+also)?\s+#link\(<[^>]+>\)\[[^\]]+\].*)$/;
+  /#link\(<index-(?!heading-)[^>]+>\)\[[^\]]+\](?:\s*,\s*#link\(<index-(?!heading-)[^>]+>\)\[[^\]]+\])*/g;
+const SINGLE_LINK_RE = /#link\(<(index-(?!heading-)[^>]+)>\)\[[^\]]+\]/g;
 
 const TYPST_HELPER = `#let idx-pages(..labels) = context {
   let seen = ()
@@ -27,22 +25,15 @@ const TYPST_HELPER = `#let idx-pages(..labels) = context {
 }
 `;
 
-function rewritePageLinks(segment) {
-  return segment.replace(LINK_RUN_RE, (run) => {
+function replaceLinksWithPages(line) {
+  return line.replace(LINK_RUN_RE, (run) => {
     const labels = [...run.matchAll(SINGLE_LINK_RE)].map((m) => `<${m[1]}>`);
     return `#idx-pages(${labels.join(", ")})`;
   });
 }
 
-function rewriteEntryLine(line) {
-  const seeMatch = line.match(SEE_SPLIT_RE);
-  if (seeMatch) {
-    const idx = seeMatch.index;
-    const beforeSee = rewritePageLinks(line.slice(0, idx));
-    const seeTail = line.slice(idx);
-    return `${beforeSee}${seeTail}`;
-  }
-  return rewritePageLinks(line);
+function cmpCaseInsensitive(a, b) {
+  return a.localeCompare(b, "en", { sensitivity: "base" });
 }
 
 export function patchTypstIndex(typstDir = "_build/typst") {
@@ -57,22 +48,103 @@ export function patchTypstIndex(typstDir = "_build/typst") {
     const text = readFileSync(targetPath, "utf8");
     if (text.includes("#let idx-pages(")) continue;
 
-    const lines = text.split(/\r?\n/).flatMap((line) => {
-      const headMatch = line.match(DEF_HEADING_RE);
-      if (headMatch) {
-        const [, letter, rest] = headMatch;
-        const tag = `<index-heading-${letter.toLowerCase()}>`;
-        const headingLine = `#strong[${letter}] ${tag}`;
-        return rest.trim()
-          ? ["", headingLine, "", rewriteEntryLine(rest)]
-          : ["", headingLine, ""];
-      }
-      return [rewriteEntryLine(line)];
-    });
+    const rawLines = text.split(/\r?\n/);
+    const preamble = [];
+    /** @type {Map<string, Array<{ head: string, rest: string, children: string[] }>>} */
+    const groups = new Map();
+    let currentGroup = null;
+    let currentEntry = null;
 
-    const insertAt = lines[0]?.startsWith("#import") ? 1 : 0;
-    lines.splice(insertAt, 0, `\n${TYPST_HELPER}`);
-    writeFileSync(targetPath, lines.join("\n"), "utf8");
+    for (const rawLine of rawLines) {
+      const headMatch = rawLine.match(HEADING_RE);
+      if (headMatch) {
+        const letter = headMatch[1].toUpperCase();
+        if (!groups.has(letter)) groups.set(letter, []);
+        currentGroup = groups.get(letter);
+
+        const body = replaceLinksWithPages(headMatch[2].trim());
+        const colonIdx = body.indexOf(":");
+        const head = colonIdx >= 0 ? body.slice(0, colonIdx).trim() : body;
+        const rest = colonIdx >= 0 ? body.slice(colonIdx + 1).trim() : "";
+
+        currentEntry = { head, rest, children: [] };
+        currentGroup.push(currentEntry);
+        continue;
+      }
+
+      if (!currentGroup) {
+        preamble.push(rawLine);
+        continue;
+      }
+
+      const trimmed = rawLine.trim();
+      if (!trimmed) continue;
+
+      if (trimmed.startsWith("-") && currentEntry) {
+        currentEntry.children.push(replaceLinksWithPages(trimmed));
+      } else {
+        const body = replaceLinksWithPages(trimmed);
+        const colonIdx = body.indexOf(":");
+        const head = colonIdx >= 0 ? body.slice(0, colonIdx).trim() : body;
+        const rest = colonIdx >= 0 ? body.slice(colonIdx + 1).trim() : "";
+
+        currentEntry = { head, rest, children: [] };
+        currentGroup.push(currentEntry);
+      }
+    }
+
+    const sortedLetters = [...groups.keys()].sort(cmpCaseInsensitive);
+    const bodyLines = [];
+
+    for (const letter of sortedLetters) {
+      const rawEntries = groups.get(letter);
+
+      for (const e of rawEntries) {
+        if (e.rest.length === 0 && e.children.length === 0) {
+          console.warn(
+            `Index warning (${file}): "${e.head}" has no page numbers or sub-entries.`
+          );
+        }
+      }
+
+      const entries = rawEntries
+        .filter((e) => e.rest.length > 0 || e.children.length > 0)
+        .sort((a, b) => cmpCaseInsensitive(a.head, b.head));
+
+      if (entries.length === 0) continue;
+
+      entries.forEach((entry, idx) => {
+        entry.children.sort(cmpCaseInsensitive);
+        const formatted = entry.rest
+          ? `${entry.head}: ${entry.rest}`
+          : `${entry.head}:`;
+
+        if (idx === 0) {
+          bodyLines.push(
+            `/ ${letter}: ${formatted} <index-heading-${letter.toLowerCase()}>`
+          );
+        } else {
+          bodyLines.push("");
+          bodyLines.push(`  ${formatted}`);
+        }
+
+        for (const child of entry.children) {
+          bodyLines.push("");
+          bodyLines.push(`    ${child}`);
+        }
+      });
+
+      bodyLines.push("");
+    }
+
+    const insertAt = preamble[0]?.startsWith("#import") ? 1 : 0;
+    preamble.splice(insertAt, 0, `\n${TYPST_HELPER}`);
+
+    writeFileSync(
+      targetPath,
+      [...preamble, ...bodyLines].join("\n") + "\n",
+      "utf8"
+    );
   }
 }
 
