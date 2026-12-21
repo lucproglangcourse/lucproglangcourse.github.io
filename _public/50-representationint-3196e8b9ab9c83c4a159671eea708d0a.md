@@ -33,7 +33,9 @@ Turning human-readable source text into executing behavior requires a pipeline o
        v
   [ Lexer ] ----------> token stream
                              |
-                             v
+       +---------------------+
+       | 
+       v
   [ Parser ] ---------> Abstract Syntax Tree (AST)  <-- front/back boundary
                              |
                +-------------+-------------+
@@ -848,14 +850,14 @@ We identify two primary design dimensions—*domain* (business vs. technical) an
                            to generate code or interpret the DSL
 ```
 
-In addition, there is a continuum between ordinary APIs and internal DSLs:
+In addition, there is a continuum between ordinary APIs and internal DSLs, e.g.:
 
 ```text
-     API -------------------> "fluent" API -------------------> (internal) DSL
-      |                            |
-      v                            v
-  e.g., Java / Scala        e.g., test matchers,
-  collections               mocking frameworks
+API -------------------> "fluent" API -------------------> (internal) DSL
+ |                            |                                |
+ v                            v                                v
+Java/Scala              Java Stream,                     sbt settings,
+collections             StringBuilder                    ScalaTest matchers
 ```
 
 Additional information is available in these references:
