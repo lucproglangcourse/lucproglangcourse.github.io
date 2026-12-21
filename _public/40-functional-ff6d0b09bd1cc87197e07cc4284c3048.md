@@ -11,27 +11,59 @@ In this chapter, we study the functional programming paradigm, with examples and
 
 ## Core Elements
 
+```{index}
+single: ! functional programming
+see: FP; functional programming
+seealso: functional programming; immutability
+```
+
 The functional paradigm is characterized by **computation as the evaluation of functions**.
 Functions are *first-class citizens*, programs are expressed declaratively, and emphasis
 is placed on immutability and avoidance of side effects.
 
 ### Expression-Oriented Computation
 
+```{index}
+single: ! expression-oriented programming
+```
+
 Functional programs are built from expressions that yield values. In a purely functional language, there is no separate category of statements: even a conditional is an expression whose selected branch supplies its value. That value can in turn be used in a larger expression.
 
 ### Immutability
+
+```{index}
+single: ! immutability
+single: ! referential transparency
+```
 
 With immutable bindings, a variable is bound once and cannot be reassigned. A computation that needs an updated value produces a new one instead. Immutability supports *referential transparency*: an expression can be replaced with its value without changing the meaning of the program.
 
 ### First-Class and Higher-Order Functions
 
+```{index}
+single: ! first-class function
+single: ! higher-order function
+single: ! closure
+seealso: higher-order function; first-class function
+```
+
 As *first-class values*, functions can be passed as arguments, returned as results, and stored in data structures. A function that takes another function as a parameter or returns one is *higher-order*. For example, we can pass a lambda directly to `map` to specify what to do with each element. A function created this way can capture bindings from its lexical environment; the function together with its captured environment is a *closure*.
 
 ### Recursion
 
+```{index}
+single: ! recursion
+seealso: recursion; corecursion
+```
+
 Recursion is the primary mechanism for repetition in purely functional programming. In place of a loop that updates variables, a recursive definition passes the values for the next step as arguments. When processing a recursive data structure, we can use pattern matching to distinguish the base case from cases that require further calls.
 
 ### Pattern Matching
+
+```{index}
+single: ! pattern matching
+seealso: pattern matching; algebraic data type
+```
 
 Pattern matching is a central feature of functional programming languages.
 It provides a concise, declarative way to inspect the *shape* of a value and simultaneously *bind* its components to names:
@@ -53,7 +85,7 @@ Unlike a sequence of `if`-`else` checks, pattern matching is:
 :::{note}
 **Partial functions and `collect`**
 
-A *partial function* of type `PartialFunction[A, B]` is a function that is only defined for *some* inputs of type `A`.
+A *{index}`partial function<! partial function>`* of type `PartialFunction[A, B]` is a function that is only defined for *some* inputs of type `A`.
 In Scala, a `match` expression with fewer cases than possible inputs is, in effect, a partial function.
 
 The `collect` method on collections applies a partial function and keeps only the results where it is defined:
@@ -76,9 +108,19 @@ Using partial functions with `collect`, `orElse`, and `andThen` gives a powerful
 
 ### Lazy Evaluation
 
+```{index}
+single: ! lazy evaluation
+seealso: lazy evaluation; LazyList
+```
+
 Lazy evaluation delays evaluating an expression until its value is needed; this is the default in Haskell. Laziness can improve modularity by letting a producer describe a sequence independently of how much of it a consumer needs. It can also improve performance by avoiding work for values the consumer never requests.
 
 ### Other Elements
+
+```{index}
+single: type inference
+single: ! pure function
+```
 
 *Type inference* lets languages such as Haskell and Scala deduce many function and variable types automatically, so programmers need not annotate every binding. *Purity* concerns what a computation does, not how its type is written: pure computations avoid side effects. Languages can model I/O and state explicitly through mechanisms such as monads or uniqueness types.
 
@@ -216,6 +258,12 @@ Many of these, especially collection types and certain utility types, are *algeb
 
 A [`Seq`](https://www.scala-lang.org/api/current/scala/collection/Seq.html) represents elements in order; [`List`](https://www.scala-lang.org/api/current/scala/collection/immutable/List.html) is an immutable linked implementation. Unlike a sequence, a tuple has a fixed number of positions whose types may differ. The [`lists.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/lists.sc) shows how to work with lists.
 
+```{index}
+single: Map (collection trait)
+single: ! Option
+single: ! Either
+```
+
 A [`Map`](https://www.scala-lang.org/api/current/scala/collection/Map.html) associates keys with values. A lookup connects collections to another family of types: `Map.get` returns an `Option` because the key may be absent. The choice of outcome type depends on what information we need to retain:
 
 - `Option[A]` represents presence or absence; `Either[E, A]` can carry a reason for failure as well as a successful result.
@@ -249,7 +297,7 @@ A [`Map`](https://www.scala-lang.org/api/current/scala/collection/Map.html) asso
 
   The [`option.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/option.sc) illustrates optional results, while the [`either.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/either.sc) illustrates results with two alternatives. Scala's [`Either` is right-biased](http://robsscala.blogspot.com/2012/06/fixing-scalaeither-unbiased-vs-biased.html): `map` and `flatMap` operate on `Right` values and leave `Left` values alone.
 
-- [`Try[A]`](https://www.scala-lang.org/api/current/scala/util/Try.html) represents either a successful result or a nonfatal exception. The [`try.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/try.sc) shows how to work with both outcomes.
+- [`Try[A]`](https://www.scala-lang.org/api/current/scala/util/Try.html) {index}`represents<! Try>` either a successful result or a nonfatal exception. The [`try.sc` exploration](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/try.sc) shows how to work with both outcomes.
 
 By using Scala like a scripting language (such as Python or Ruby), one can solve many problems without even defining custom algebraic data types, except perhaps the occasional tuple, a lightweight aggregation of heterogeneous types based on the Cartesian product.
 The operation you choose depends on the result you need. Use `map` to transform elements and `flatMap` when each transformation produces results that should be combined into one sequence. Use `take` and `drop` to keep or skip a prefix, `filter` to select matching elements, and `find` to retrieve the first match if there is one. A guard in a `for` comprehension uses `withFilter`; `collect` selects and transforms elements in one step.
@@ -257,6 +305,13 @@ The operation you choose depends on the result you need. Use `map` to transform 
 For aggregation, `sum` adds elements, while `foldLeft` and `foldRight` let you choose how to combine them. When you need the intermediate accumulator values as well as the final result, use `scanLeft`. To combine two inputs position by position, use `zip`; to partition elements by a key, use `groupBy`. A `for` comprehension gives us another way to write a pipeline that sequences transformations and selections.
 
 **`for` comprehensions and `flatMap`**
+
+```{index}
+single: ! for comprehension
+single: for comprehension; desugaring
+single: syntactic sugar
+seealso: for comprehension; flatMap
+```
 
 A `for` comprehension is syntactic sugar that desugars into calls to `flatMap`, `map`, `withFilter`, and `foreach`. The translation is:
 
@@ -290,6 +345,10 @@ for s <- incoming do
 val result = sum.toDouble / count // 4.0
 ```
 
+```{index}
+single: tuple
+```
+
 Let's now explore the functional equivalent using an immutable *tuple* to hold the state instead of mutable variables.
 This function takes the old state `(sum, count)` and the next string, and returns the values for sum and count after processing the next string:
 
@@ -309,6 +368,11 @@ val step3 = step(step2, "what")   // (14, 3)
 val step4 = step(step3, "up")     // (16, 4)
 ```
 
+```{index}
+single: ! fold
+seealso: fold; scanLeft
+```
+
 The four calls above are specific to this input. For an arbitrary nonempty input, a *fold* applies `step` for us. Each alternative below starts with a fresh `incoming` iterator:
 
 ```scala
@@ -324,6 +388,10 @@ val (sum, count) = incoming.foldLeft((0, 0)):
     (sum + next.length, count + 1)
 ```
 
+```{index}
+single: iterator; single-pass consumption
+```
+
 As noted previously, you cannot "un-fuse" this loop equivalent, i.e., compute sum and count separately, because the iterator is stateful and you can iterate through it only once.
 On the other hand, if `incoming` is a finite, reusable collection, you can use `map` and `sum`, a specialized fold, for a terser equivalent:
 
@@ -331,6 +399,10 @@ On the other hand, if `incoming` is a finite, reusable collection, you can use `
 val sum = incoming.map(s => s.length).sum
 val count = incoming.size
 val result = sum.toDouble / count
+```
+
+```{index}
+single: collection; strict evaluation
 ```
 
 On a strict collection, `map` builds an intermediate collection before `sum` traverses it. The fold avoids that intermediate collection.
@@ -341,6 +413,11 @@ It is also common to have unbounded loops until a condition is met, e.g., readin
 val lines = scala.io.Source.stdin.getLines()
 while lines.hasNext do
   println(lines.next())
+```
+
+```{index}
+single: foreach
+single: side effect
 ```
 
 We can give the iteration to `foreach` instead. The iterator is still stateful and printing is still a side effect; the change is that the library handles the iteration:
@@ -356,6 +433,12 @@ scala.io.Source.stdin.getLines().foreach(line => println(line))
 - If we want to compute a *sequence of result values*, we can use `scanLeft` (see the [`scanLeft` examples in the Scala iterators repository](https://github.com/lucproglangcourse/iterators-scala)).
 - If we want to transform a *collection of result values* by independently applying the same function to each item while preserving the collection's skeletal structure, we can use `map`.
 - If we want to do the same as `map` but without introducing an additional level of structural nesting even though the item transformation function does so, we can use `flatMap`, which flattens the inner structure into the outer; an example is the splitting of lines to words seen in the section on console applications. `flatMap` is equivalent to `map` followed by `flatten`.
+
+```{index}
+single: map (higher-order function)
+single: ! flatMap
+seealso: flatMap; monad
+```
 
 The following example illustrates the difference between `map` and `flatMap` from an imperative perspective:
 
@@ -409,6 +492,11 @@ Note also that all of these are methods but look like control structures because
 
 ### Collection methods with a meaningful product type
 
+```{index}
+single: case class
+single: product type
+```
+
 Using a *product type* (case class) as the element type makes collection method examples more realistic and pedagogically compelling.
 Consider a `Person` domain model:
 
@@ -424,11 +512,19 @@ val people = List(
 )
 ```
 
+```{index}
+single: collection; projection
+```
+
 **Projection** — extract a single field (analogous to SQL `SELECT`):
 
 ```scala
 val names: List[String] = people.map(_.name)
 // List(Alice, Bob, Carol, Dave, Eve)
+```
+
+```{index}
+single: collection; filtering
 ```
 
 **Selection / filtering** — keep only records matching a predicate (analogous to SQL `WHERE`):
@@ -438,12 +534,20 @@ val chicagoans: List[Person] = people.filter(_.city == "Chicago")
 // List(Person(Alice,30,Chicago), Person(Bob,25,Chicago), Person(Dave,28,Chicago))
 ```
 
+```{index}
+single: collection; aggregation
+```
+
 **Aggregation** — compute a summary value over a collection (analogous to SQL aggregate functions):
 
 ```scala
 val totalAge: Int      = people.map(_.age).sum             // 140
 val averageAge: Double = totalAge.toDouble / people.size   // 28.0
 val oldest: Person     = people.maxBy(_.age) // Person(Carol,35,New York)
+```
+
+```{index}
+single: collection; grouping
 ```
 
 **Grouping** — partition records by a key (analogous to SQL `GROUP BY`):
@@ -462,6 +566,12 @@ These operations compose cleanly: `filter` followed by `map` is *selection then 
 Note also the connection to the [scalaworkshop tutorial](https://scalaworkshop.cs.luc.edu/) for further exercises.
 
 ### `foldLeft` vs. `scanLeft`: accumulating vs. recording each step
+
+```{index}
+single: ! foldLeft
+single: ! scanLeft
+single: fold; intermediate results
+```
 
 Both `foldLeft` and `scanLeft` traverse a collection from left to right, combining each element with an accumulator.
 The key difference is:
@@ -497,9 +607,18 @@ for n <- nums do
 (functional-sliding-window)=
 ### Case study: the sliding window in a functional style
 
+```{index}
+single: sliding window; functional implementation
+```
+
 Let us now complete our three-paradigm progression by revisiting the {ref}`shared sliding-window specification <sliding-window-specification>` from [](20-imperative.md) and its [object-oriented refactoring](30-objectoriented.md#making-command-line-applications-testable) from [](30-objectoriented.md). Keeping the exact same behavioral contract as an external oracle ensures that we are comparing paradigms rather than quietly changing the problem (*requirement drift* from [](15-ai.md)).
 
 #### Represent the window as an immutable value and define a pure transition
+
+```{index}
+single: functional programming; immutable state transition
+single: Vector; immutable window representation
+```
 
 Instead of mutating a `Queue` in place, we represent the window as an immutable `Vector[String]` and define a pure state-transition function that computes the next window from the previous window and the incoming word:
 
@@ -511,6 +630,10 @@ def nextWindow(capacity: Int)(
 ): Vector[String] =
   require(capacity > 0, "window capacity must be positive")
   (window :+ word).takeRight(capacity)
+```
+
+```{index}
+single: sliding window; snapshot independence
 ```
 
 Because `Vector` is immutable, every returned window is automatically a stable snapshot: subsequent transitions cannot alter an earlier window.
@@ -552,6 +675,13 @@ val windows = sample.scanLeft(Vector.empty[String])(nextWindow(3)).drop(1)
 
 Running `scanLeft` on a strict `List` materializes a new `List` containing *all* windows at once. For an unbounded stream of $m$ words, that would consume $O(m \cdot n)$ space (where $n$ is `capacity`) and violate our scalability requirement.
 
+```{index}
+single: iterator; incremental processing
+single: stream; pull-based
+single: unbounded input
+seealso: iterator; lazy evaluation
+```
+
 Switching the input and output type to `Iterator` keeps the exact same declarative pipeline while evaluating lazily—producing one window on demand as each word is consumed:
 
 ```scala
@@ -570,6 +700,11 @@ Because `Iterator.scanLeft` and `Iterator.drop(1)` are lazy with respect to `wor
 
 #### Push console I/O to the boundary and simplify testing
 
+```{index}
+single: command-line application; separation of concerns
+single: separation of concerns; computation and I/O
+```
+
 Console I/O now sits cleanly at the outer edge of the program:
 
 ```scala
@@ -577,6 +712,10 @@ val words = scala.io.Source.stdin.getLines()
   .flatMap(_.split("\\s+")).filter(_.nonEmpty)
 
 slidingWindows(3, words).foreach(window => println(window.mkString(" ")))
+```
+
+```{index}
+single: testability; pure function
 ```
 
 Testing no longer needs an `OutputObserver` trait or a mutable recording buffer. We simply pass a finite iterator in and compare the resulting values:
@@ -592,6 +731,14 @@ assert(observed == Vector(
 ```
 
 #### Immutability and scalability
+
+```{index}
+single: constant-space scalability
+single: sharing; structural
+single: sliding window; space complexity
+single: space complexity; live state
+single: space complexity; retained history
+```
 
 Producing a new immutable `Vector` on every word can sound incompatible with constant-space streaming, so it is worth separating several distinct concepts:
 
@@ -632,9 +779,13 @@ Representing computation as explicit transitions over immutable values is also t
 :::{note}
 **Definition (Reification)**
 
-*Reification* is the process of making an abstract concept *concrete* and *explicit* by representing it as a first-class value in the programming language.
+*{index}`Reification<! reification>`* is the process of making an abstract concept *concrete* and *explicit* by representing it as a first-class value in the programming language.
 Something is *reified* when it can be stored in a variable, passed to a function, returned from a function, and manipulated like any other value.
 :::
+
+```{index}
+single: error handling; explicit failure representation
+```
 
 Reification is a powerful idea that appears throughout programming language design. One of the clearest examples is the treatment of *failure* and *exceptions*:
 
@@ -671,6 +822,11 @@ Reification is a recurring theme as programming languages gain expressive power:
 
 ### Dealing with successive failures
 
+```{index}
+single: failure; successive
+single: error handling; composition
+```
+
 Suppose we have two strings for a numeric setting. Use the primary value if it parses, try the backup only if parsing the primary fails, and use `10` if neither parses. We can express that policy with nested exception handlers:
 
 ```scala
@@ -701,6 +857,10 @@ Earlier versions of the [process tree](https://github.com/lucproglangcourse/proc
 
 ### Using `for` comprehensions with stateful steps
 
+```{index}
+single: for comprehension; stateful computation
+```
+
 `for` comprehensions are syntactic sugar over `flatMap` / `map` / `foreach`, making sequences of transformations readable.
 They also work nicely when you want to embed *stateful side-effects* (like logging) inside an otherwise functional pipeline.
 
@@ -716,6 +876,10 @@ val result: Option[String] =
 ```
 
 The `_  <- Some(...)` idiom embeds a side-effect (here, logging) as a step inside the `for` comprehension: wrapping the effectful call in `Some(...)` gives it the correct type for the generator, while binding to `_` discards the unit result.
+
+```{index}
+single: for comprehension; failure propagation
+```
 
 Similarly, `for` comprehensions over `Try` allow you to sequence fallible steps cleanly:
 
@@ -740,6 +904,10 @@ Now try the reverse direction. Can `map` express `foldLeft` or `foldRight`? Can 
 These two classic algorithms illustrate the progression from imperative to functional style and the power of lazy, corecursive streams.
 
 **Fibonacci numbers**
+
+```{index}
+single: Fibonacci sequence
+```
 
 The imperative version uses a simple loop with mutable state:
 
@@ -770,6 +938,11 @@ def fib(k: Int, i: Int = 0, m: BigInt = 0, n: BigInt = 1): BigInt =
   if i >= k then m else fib(k, i + 1, n, m + n)
 ```
 
+```{index}
+single: LazyList
+single: recursion scheme; anamorphism
+```
+
 As a corecursive `LazyList` (the stream approach), the sequence defines itself in terms of its own tail—this generates *all* Fibonacci numbers on demand:
 
 ```scala
@@ -797,6 +970,10 @@ val firstTenFibs: Seq[BigInt] =
 
 **Sieve of Eratosthenes**
 
+```{index}
+single: Sieve of Eratosthenes
+```
+
 The classic sieve can be expressed as a corecursive stream.
 This `Iterator`-based version produces an infinite stream of primes:
 
@@ -814,13 +991,18 @@ primes.take(10).toList  // List(2, 3, 5, 7, 11, 13, 17, 19, 23, 29)
 ```
 
 :::{note}
-Both Fibonacci and the Sieve are examples of *corecursion* (also called *anamorphism* or *unfold*):
+Both Fibonacci and the Sieve are examples of *{index}`corecursion<! corecursion>`* (also called *anamorphism* or *unfold*):
 instead of consuming a structure by recursing down to a base case (*catamorphism* / fold),
 they *produce* a potentially infinite structure by repeatedly applying a step function to a seed.
 `LazyList.iterate` and `Seq.unfold` are the canonical ways to express this pattern in Scala.
 :::
 
 ### Modularity and dependency injection in the functional style
+
+```{index}
+single: functional programming; dependency injection
+single: modularity
+```
 
 In the functional programming paradigm, first-class functions, i.e., the ability to pass functions as argument values to other functions, methods, and constructors, provides an alternative modular composition mechanism to the object-oriented ones discussed previously.
 
@@ -834,6 +1016,13 @@ Most structures fall into one of these categories:
 - sublinear structures: (infinite set of) natural numbers, option
 - linear structures: lists, maps
 - nonlinear structures: trees, graphs, many custom domain models
+
+```{index}
+single: algebraic data type
+single: algebraic data type; recursive
+single: sum type
+seealso: algebraic data type; pattern matching
+```
 
 The fundamental building blocks of these *algebraic data types* are
 related to those discussed in {ref}`secdomainmodelsoo`:
@@ -868,6 +1057,11 @@ So far, structure and content are combined within the definition of an algebraic
 
 ### Separation of structural concerns
 
+```{index}
+single: algebraic data type; structural decomposition
+single: polymorphism; parametric
+```
+
 We can, however, achieve a separation between structure and content with the help of *parametric polymorphism*, that is, making the algebraic data type *generic* in terms of the content.
 The predefined collections are an example of this separation, as well as the [generic org chart](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/orgchartGeneric.sc) example.
 
@@ -885,6 +1079,11 @@ As expected, for recursive types, the behaviors are typically recursive as well.
 In these examples, the traversal and processing concerns identified above remain combined.
 
 ### Behaviors based on recursive thinking
+
+```{index}
+single: enum
+single: structural recursion
+```
 
 To understand recursive thinking, let us explore the familiar [shapes example](https://github.com/lucproglangcourse/shapes-oo-scala).
 Like `Tree` in the [object-oriented chapter](30-objectoriented.md), `Shape` uses a Scala `enum` to declare a closed set of alternatives, each with its own fields. `Location` and `Group` can contain other shapes, so the same definition describes both leaf and composite nodes and lets the compiler check whether a pattern match covers every case.
@@ -962,6 +1161,10 @@ Some points to think about:
 
 ### Separation of behavioral concerns
 
+```{index}
+single: algebraic data type; behavioral decomposition
+```
+
 A question that comes to mind is whether they can be separated, similarly to the predefined higher-order methods on collections, such as `foldLeft`, `foldRight`, `map`, etc.
 These methods go a step further than the Visitor pattern or our equivalent recursive behaviors:
 They handle the *traversal* concern for us and separate it from the *processing* concern, which we handle by providing a suitable argument function.
@@ -988,14 +1191,32 @@ In terms of performance, we must keep in mind that [lists are head/tail-optimize
 In other words, these are basically singly-linked lists, so any behaviors where we access the first node of the list are constant-time, while behaviors involving nodes further down in the list are linear-time.
 In practice, acceptable performance usually means linear time for behavior where we process the entire list.
 
+```{index}
+single: space complexity
+```
+
 In addition, we need to be aware of *space complexity*.
 Clearly, we are already using space for the arguments we are about to pass to the behavior and are willing to dedicate space to the result we are getting back, so the focus is on *additional* temporary space on the stack, which we like to keep constant if possible.
 (This discussion is closely related to {ref}`subsecconstantspace`, where the assumption is that the arguments and the result are stored *externally*.)
+
+```{index}
+single: ! tail recursion
+single: recursion; tail recursion
+single: recursion; accumulator
+single: list; recursive processing
+seealso: tail recursion; space complexity
+```
 
 *Tail recursion*, where the very last step in a method or function body is the recursive invocation of the method itself, is an effective technique for achieving constant-space complexity as long the behavior can be expressed in a tail-recursive way.
 In some cases, we can rewrite an implementation in a tail-recursive way by introducing an *accumulator* argument, where we essentially build up the result in the accumulator and then return that result once we reach the base case of the recursion.
 A tail-recursive implementation can easily be transformed to a `while` loop by introducing a mutable variable to represent the progress into the list structure.
 This [reverse example](https://github.com/lucproglangcourse/misc-explorations-scala/blob/master/functionsOnLists.sc) illustrates these concepts and techniques in more detail.
+
+```{index}
+single: fold; left
+single: fold; right
+single: foldRight
+```
 
 Here are some observations:
 
@@ -1030,6 +1251,10 @@ For more details on space complexity and tail recursion, please take a look at t
 This section is aimed primarily at graduate students, but advanced undergraduates are encouraged to work through it as well.
 :::
 
+```{index}
+single: separation of concerns; type-level
+```
+
 In the list folds we just examined, the library handles the traversal while the caller supplies the operation to apply at each step. Could we reuse that division of labor for a different recursive structure, such as a tree? To do so, we describe the shape of a single layer separately from the recursion that connects those layers. Formalizing recursive algebraic data types as initial F-algebras gives us a way to make that separation precise.
 
 ### Key concepts
@@ -1039,7 +1264,7 @@ We first need to define some key concepts:
 :::{note}
 **Definition (Endofunctor)**
 
-An *(endo)functor* is a type constructor (generic collection) with a `map` method satisfying the *identity* and *composition* laws:
+An *{index}`(endo)functor<! endofunctor>`* is a type constructor (generic collection) with a `map` method satisfying the *{index}`identity<single: endofunctor; identity law>`* and *{index}`composition<single: endofunctor; composition law>`* laws:
 
 ```scala
 c.map(identity) == c
@@ -1052,22 +1277,26 @@ Some familiar examples of endofunctors are `Option`, `List`, and generic trees s
 :::{note}
 **Definition (F-algebra and catamorphism)**
 
-An *F-algebra* is a pair `(carrier, algebra)` where `carrier` is a type and `algebra :: F[carrier] => carrier` maps the functor `F` applied to the carrier into the carrier.
-A *catamorphism* (`cata`, generalized `fold`) folds an F-algebraic structure down to a result value of type `carrier`.
+An *{index}`F-algebra<! F-algebra>`* is a pair `(carrier, algebra)` where `carrier` is a type and `algebra :: F[carrier] => carrier` maps the functor `F` applied to the {index}`carrier<single: F-algebra; carrier>` into the carrier.
+A *{index}`catamorphism<! catamorphism>`* (`cata`, generalized `fold`) folds an F-algebraic structure down to a result value of type `carrier`.
 :::
 
 :::{note}
 **Definition (F-coalgebra and anamorphism)**
 
-An *F-coalgebra* is a pair `(carrier, coalgebra)` where `coalgebra :: carrier => F[carrier]` generates the next layer of the structure from a seed value.
-An *anamorphism* (`unfold`) builds up a data structure from a seed using an F-coalgebra.
+An *{index}`F-coalgebra<! F-coalgebra>`* is a pair `(carrier, coalgebra)` where `coalgebra :: carrier => F[carrier]` generates the next layer of the structure from a seed value.
+An *{index}`anamorphism<! anamorphism>`* (`unfold`) builds up a data structure from a seed using an F-coalgebra.
 :::
 
 - The `Fix`-combinator handles the *recursion* concern *for structures* and separates it from the nature of the structure itself.
-- *Initial F-algebra*: the least fixpoint of the functor `F`, equivalent to our original recursive type, obtained by applying the `Fix`-combinator to `F`.
+- *{index}`Initial F-algebra<single: ! F-algebra; initial>`*: the least fixpoint of the functor `F`, equivalent to our original recursive type, obtained by applying the `Fix`-combinator to `F`.
 - We get our original recursive behaviors back by combining `cata` and our specific F-algebraic version of the behavior.
 
 ### Practical applications
+
+```{index}
+single: recursion scheme
+```
 
 F-algebras are used in practice wherever a program needs to separate the *shape* of a recursive data structure from the *logic* that processes it:
 
@@ -1085,6 +1314,12 @@ It is perhaps best to look at some conventional and F-algebra-based examples sid
 See the [Droste recursion-scheme examples](https://github.com/lucproglangcourse/droste-explorations-scala/) for more.
 
 ### What `Fix` does
+
+```{index}
+single: ! Fix
+single: fixed point; recursive type
+single: type constructor
+```
 
 In Scala, a declaration such as `Fix[F[_]]` takes a *higher-kinded* parameter: `F` is a type constructor with one type argument, like `List` or `Option`, rather than a type such as `List[Int]` or `Option[Int]`. `F[A]` describes one layer with children of type `A`. To tie the recursive knot, `Fix[F]` wraps one layer of type `F[Fix[F]]`: each child is itself a `Fix[F]`. This forms the *fixpoint* of `F`, giving values of different depths the same type instead of a different nested type at each depth.
 
@@ -1117,6 +1352,13 @@ That's why we usually define such types recursively to begin with.
 
 ### Generalized fold (catamorphism)
 
+```{index}
+single: fold; generalized
+single: recursion scheme; catamorphism
+seealso: catamorphism; F-algebra
+seealso: catamorphism; fold
+```
+
 The next question is what the implementation of the universal fold method for `Fix` looks like, also known as the *catamorphism*.
 Continuing with our `Fix` over `(Int, Option[A])` example, we perform recursion over this functor by using `map`, which preserves the first component and invokes a suitable `map` on the second component of the pair:
 
@@ -1143,7 +1385,7 @@ Instead, the catamorphism takes care of the recursion.
 :::{note}
 **Reading Scala 3 typeclass signatures**
 
-A *typeclass* specifies operations separately from the types they work on. An *instance* supplies those operations for a particular type or type constructor. Scala 3's `given` declares a contextual value, such as a typeclass instance. A method with a parameter like `(using functor: Functor[F])` asks for that instance. The compiler can supply a matching instance automatically, or the caller can pass one explicitly with `(using myFunctor)`.
+A *{index}`typeclass<! typeclass>`* specifies operations separately from the types they work on. An *instance* supplies those operations for a particular type or type constructor. Scala 3's `given` declares a contextual value, such as a typeclass instance. A method with a parameter like `(using functor: Functor[F])` asks for that instance. The compiler can supply a matching instance automatically, or the caller can pass one explicitly with `(using myFunctor)`.
 
 A *context bound* is shorthand for this requirement. In the examples later in the chapter, `[A: Monoid]` requires a `Monoid[A]` for an element type such as `Int`. In `[F[_]: Monad]`, `F` is a one-argument type constructor, just as in `Fix`: if `F` is `Option`, then `F[Int]` is `Option[Int]`. The bound requires a `Monad[F]` that supplies operations for that constructor at any element type.
 :::
@@ -1167,6 +1409,11 @@ The initial `F`-algebra has carrier `Fix[F]` and wraps a layer of type `F[Fix[F]
 ### Key insights
 
 Taking an F-algebraic perspective brings out structural similarities among non-generic types such as `Nat`, `Expr`, and `Shape` and generic types such as `List`, `Tree`, and `OrgChart`. To see the similarities, compare an `Option`, which holds at most one element, with a `List`, whose nonempty case holds an element and a tail. Then compare a list's single tail with a tree node that can have several children. What structure would generalize a tree further, and how would each representation express an *empty* structure?
+
+```{index}
+single: stack safety
+seealso: stack safety; tail recursion
+```
 
 Now trace `cata` on the linked nodes above until you reach the last node, whose next link is `None`. Why does the generic `cata` need no explicit branch for that case, and when does it stop recursing? Check what work remains after a recursive call returns. Does that make this implementation tail-recursive? Consider whether you could make the fold stack-safe and when that would matter.
 
@@ -1197,6 +1444,13 @@ This section is aimed primarily at graduate students, but advanced undergraduate
 The generalized fold used `Functor[F]` to obtain `map` without committing to a particular structure. We can use the same approach to obtain other operations: `Monoid` tells a fold how to combine values, while `Monad` tells a pipeline how to sequence steps in a context such as `Option` or `List`.
 
 ### Monoid
+
+```{index}
+single: ! monoid
+single: monoid; associative law
+single: monoid; identity element
+seealso: monoid; fold
+```
 
 A [Monoid](https://en.wikipedia.org/wiki/Monoid_(disambiguation)) is a type with an associative binary operation and an identity element.
 (This is equivalent to a semigroup with an identity element.)
@@ -1237,10 +1491,21 @@ In `sum`, `Monoid[A]` retrieves the instance provided by the `[A: Monoid]` conte
 
 ### Monad
 
+```{index}
+single: ! monad
+single: monad; pure
+single: monad; bind
+seealso: monad; for comprehension
+```
+
 A [Monad](https://en.wikipedia.org/wiki/Monad_(functional_programming)) is a type constructor (generic container) with two operations:
 
 - `pure` (also called `point`, `return`, or `unit`): lifts a plain value into the context — e.g., `Some(x)`, `List(x)`.
 - `flatMap` (also called `bind`): sequences a context-aware computation — i.e., applies a function that itself returns a wrapped value.
+
+```{index}
+single: monad; computational context
+```
 
 Monads represent the *context* in which a computation runs, allowing the concern of context management to be separated from the computation itself. The wrapper types introduced earlier in this chapter are all monads:
 

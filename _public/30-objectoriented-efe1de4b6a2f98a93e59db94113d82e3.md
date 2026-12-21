@@ -12,31 +12,71 @@ As discussed, we take object-oriented code to mean code that includes definition
 
 ## Core elements
 
+```{index}
+single: object-oriented programming
+see: OOP; object-oriented programming
+```
+
 The object-oriented paradigm is characterized by **modeling computation in terms of objects**.
 Objects encapsulate both state (fields) and behavior (methods),
 and interact with one another through message passing (method calls).
 
 ### Encapsulation
 
+```{index}
+single: encapsulation
+single: object
+```
+
 An **object** bundles data (fields) with the operations (methods) that manipulate it. This makes the object a unit of modularity: callers can use its public operations without knowing how it represents its state. Keeping those representation details out of the public interface is a form of information hiding.
 
 ### Classes and Instances
+
+```{index}
+single: class
+single: class; instance
+single: instance
+```
 
 A **class** defines a blueprint for objects: it specifies the fields and methods its objects will have. Each object created from the class is an **instance** of that class, with its own values for the instance fields.
 
 ### Inheritance
 
+```{index}
+single: inheritance
+seealso: inheritance; polymorphism
+```
+
 **Inheritance** lets us define a new class that reuses, extends, or modifies the behavior of an existing class. It supports code reuse and lets us organize classes into hierarchies that classify more specialized objects under more general ones.
 
 ### Polymorphism
+
+```{index}
+single: polymorphism
+single: polymorphism; inclusion
+single: subtype polymorphism
+single: method overriding
+single: dynamic dispatch
+```
 
 **Polymorphism** lets us treat objects of different classes uniformly through a common interface. A class can override a method to provide behavior specific to its objects. When a caller invokes that method through the common interface, dynamic dispatch selects the implementation for the actual object.
 
 ### Abstraction
 
+```{index}
+single: abstraction
+single: abstract class
+single: interface
+```
+
 **Abstract classes** and **interfaces or traits** let us specify a contract without providing a complete implementation. Callers can depend on what the contract promises while concrete classes decide how to fulfill it. This separation of concerns lets us change or substitute implementations without changing the callers.
 
 ### Other Elements
+
+```{index}
+single: message passing
+single: operator overloading
+```
 
 Objects interact primarily through **message passing**: one object invokes a method on another. Constructors and, where the language provides them, destructors help control the lifecycle of an object. Some languages, including C++ and Scala, also support **operator overloading**, so operations on objects can use familiar operator notation.
 
@@ -109,6 +149,18 @@ many mainstream languages, often blended with imperative and functional features
 (making-command-line-applications-testable)=
 ## Making command-line applications testable
 
+```{index}
+single: command-line application; separation of concerns
+single: separation of concerns; computation and I/O
+single: refactoring; object-oriented decomposition
+single: sliding window; object-oriented implementation
+single: queue; mutable sliding window
+single: mutable state; encapsulation
+single: callback
+single: design pattern; Observer
+single: port
+```
+
 The sliding-word script in [](20-imperative.md) satisfies the {ref}`shared sliding-window specification <sliding-window-specification>`, but it reads from the console, mutates a queue, and prints after each update in one tangled loop. We can keep the same loop and move the decisions about where words come from and where windows go to the caller. An output observer is a port: it says what the processor can ask for without saying how the request is fulfilled.
 
 ```scala
@@ -141,6 +193,11 @@ val words = scala.io.Source.stdin.getLines()
   .flatMap(_.split("\\s+")).filter(_.nonEmpty)
 val printWindow: OutputObserver = window => println(window.mkString(" "))
 new SlidingWindow(3, printWindow).process(words)
+```
+
+```{index}
+single: immutability; snapshot independence
+single: sliding window; snapshot independence
 ```
 
 For the test, supply a finite iterator and a recording observer. Check the whole sequence, not just the final state: this catches both incorrect eviction and missing updates.
@@ -180,13 +237,34 @@ The window example used an object-oriented abstraction to separate processing fr
 (secdomainmodelsoo)=
 ## Defining domain models in object-oriented languages
 
+```{index}
+single: domain model
+single: object-oriented programming; domain modeling
+```
+
 In this section, we'll discuss how to use object-oriented language constructs to define a domain model, i.e., a set of domain-specific building blocks for our application, in contrast with general-purpose library classes.
+
+```{index}
+single: structural recursion
+```
 
 Typical imperative languages provide **addressing** through pointers and references and **aggregation** through structs or records and arrays. A singly linked list node, for instance, aggregates a value and a link to its successor. The successor, when present, is itself a node. This is **structural recursion**: the type is defined in terms of itself, usually in combination with aggregation so that each node has information of its own as well as a link to the rest of the structure.
 
 Object-oriented languages also commonly support **variation**, expressed through tagged unions or multiple implementations of an interface. Consider a mutable set: its interface can specify how to add and remove an element, check membership, test whether the set is empty, and report its size. None of those operations commits the interface to a particular representation. A binary search tree or hash table can be a reasonable implementation, as can a bit vector when the underlying domain is small. An array or linked list is generally less suitable when membership tests are frequent because it may have to scan the elements. The [table of collection implementations](http://docs.oracle.com/javase/tutorial/collections/implementations) gives more examples of how collection interfaces and representations relate.
 
+```{index}
+single: genericity
+see: generics; genericity
+```
+
 **Genericity**, or type parameterization, lets a type take one or more types as parameters. A collection can thus specify its operations independently of its element type. A tree combines genericity with aggregation, structural recursion, and variation: leaf and interior nodes share the same tree type, and all leaf values in a given tree have the same element type.
+
+```{index}
+single: algebraic data type
+single: enum
+see: ADT; algebraic data type
+seealso: algebraic data type; structural recursion
+```
 
 In Scala, an `enum` can describe an algebraic data type (ADT) with a fixed set of alternatives, each of which can carry its own data. Here `Tree[A]` has two alternatives: a `Leaf` carries a value of type `A`, while a `Node` carries zero or more children of type `Tree[A]`. The `deriving CanEqual` clause asks the compiler to generate evidence used to check equality comparisons involving trees when strict equality checking is enabled.
 
@@ -208,11 +286,29 @@ Object-oriented designs often combine patterns based on these abstractions to re
 (object-oriented-scala-as-a-better-java)=
 ## From familiar object-oriented languages to Scala
 
+```{index}
+single: Java; comparison with Scala
+```
+
 Some Scala features have close counterparts in Java or Python; others express familiar designs in a different way. Consider `final class SlidingWindow(capacity: Int, output: OutputObserver)`: the parameters appear in the class header and the body uses them directly, without a separate constructor declaration. The class depends on `OutputObserver`, a [trait](https://docs.scala-lang.org/scala3/book/domain-modeling-oop.html) that declares a single method. A Scala trait can act as an interface or, like a restricted abstract class, supply part of an implementation. Unlike a superclass, it can also be combined with other traits, including in layers that build on one another.
+
+```{index}
+single: lambda expression
+```
 
 In the console example, `window => println(window.mkString(" "))` is a lambda, a function value written without a named class. Scala can use it to implement `OutputObserver` because the trait has just one abstract method. More generally, functions are values in their own right and can be passed to or returned from [higher-order functions](https://docs.scala-lang.org/scala3/book/taste-functions.html). Scala also supports [standalone objects](https://docs.scala-lang.org/scala3/book/taste-objects.html): an `object` declaration names a single instance rather than defining a class for callers to instantiate. Scala's package structure need not mirror its folder hierarchy.
 
+```{index}
+single: type hierarchy; Scala
+```
+
 Scala's [unified type hierarchy](https://docs.scala-lang.org/scala3/book/first-look-at-types.html) places value types such as `Int` and reference types under a common root. For modeling data, a [tuple](https://docs.scala-lang.org/scala3/book/taste-collections.html#tuples) such as `(3, "words")` groups values by position without naming a new type. A [case class](https://docs.scala-lang.org/scala3/book/taste-modeling.html#case-classes), such as `case class WordCount(word: String, count: Int)`, gives that kind of grouping a name and gives its fields names. An [enum](https://docs.scala-lang.org/scala3/book/taste-modeling.html#enums) instead names a fixed set of alternatives, as `Tree[A]` does with `Leaf` and `Node`. [Pattern matching](https://docs.scala-lang.org/scala3/book/domain-modeling-fp.html#modeling-the-operations) can distinguish those cases and bind their data; for example, `case Tree.Leaf(data) => data` extracts the value from a leaf.
+
+```{index}
+single: explicit nulls
+single: null safety
+single: equality; multiversal
+```
 
 Two optional checks help document assumptions about values. With [explicit nulls](https://docs.scala-lang.org/scala3/reference/other-new-features/explicit-nulls.html), a `String` cannot be null, whereas `String | Null` makes that possibility explicit in the type. With strict [multiversal equality](https://docs.scala-lang.org/scala3/book/ca-multiversal-equality.html), the compiler also checks whether the types of two operands may be compared with `==` or `!=`. The tree's `deriving CanEqual` clause supplies evidence for appropriate tree-to-tree comparisons; it does not change how trees are compared at runtime. Scala also supports [higher-kinded types](https://earldouglas.com/posts/higher-kinded.html), an advanced form of genericity that lets us abstract over a type constructor such as `List` rather than a concrete type such as `List[Int]`.
 
@@ -238,20 +334,38 @@ In this section and the pertinent examples, we are achieving basically the same 
 
 ### Design goals
 
+```{index}
+single: modularity
+single: object-oriented programming; modularity
+single: separation of concerns
+single: maintainability; separation of concerns
+```
+
 We want code that is easy to test, modular enough to separate concerns, and reusable enough to avoid duplication ("DRY"). One way to manage growing complexity is to separate decisions that can vary independently. Choosing an implementation of an interface, for instance, is a different decision from choosing whether to run the application or test it. If those choices are independent, we can exercise several implementations with the same tests or use the same application logic with several implementations.
 
 Object-oriented languages often use classes and interfaces to express these boundaries. Scala traits can go a step further: they let us define the contracts and compose the reusable parts that depend on them.
 
 ### Scala traits
 
+```{index}
+single: trait
+single: trait; composition
+```
+
 Scala traits are *abstract* types that can serve as fully abstract interfaces as well as partially implemented, composable building blocks (mixins).
 Unlike Java interfaces (prior to Java 8), Scala traits can have method implementations (and state).
 The [Thin Cake idiom](http://www.warski.org/blog/2014/02/using-scala-traits-as-modules-or-the-thin-cake-pattern/) shows how traits can help us achieve our design goals.
 
+```{index}
+single: diamond problem
+single: inheritance; multiple
+single: trait; linearization
+```
+
 :::{note}
 **The diamond problem and Scala's linearization**
 
-When a class mixes in multiple traits that define the same method, the question arises: which implementation is used? This is the classical *diamond problem* of multiple inheritance. Scala resolves it through *C3 linearization*: traits are ordered from right to left in the `extends` clause, with the class itself last. The first definition found in this order wins.
+When a class mixes in multiple traits that define the same method, the question arises: which implementation is used? This is the classical *{index}`diamond problem`* of multiple inheritance. Scala resolves it through *C3 linearization*: traits are ordered from right to left in the `extends` clause, with the class itself last. The first definition found in this order wins.
 
 ```scala
 trait A:
@@ -305,8 +419,20 @@ in this case, the additional complexity introduced to achieve testability would 
 
 ### Trait-based dependency injection
 
+```{index}
+single: dependency injection
+see: DI; dependency injection
+seealso: dependency injection; dependency inversion
+```
+
 In the presence of modularity, [dependency injection](https://en.wikipedia.org/wiki/Dependency_injection) (DI) is a technique for supplying a dependency to a client from outside, thereby relieving the client from the responsibility of "finding" its dependency, i.e., performing *dependency lookup*.
 In response to the popularity of dependency injection, numerous DI frameworks, such as Spring and Guice, have arisen.
+
+```{index}
+single: Thin Cake idiom
+single: dependency injection; trait-based
+single: testability; dependency injection
+```
 
 The Thin Cake idiom provides basic DI in Scala without the need for a DI framework.
 The following standalone Scala 3 example keeps the roles in the figure but reduces the domain to a root process and its immediate children. This lets us trace the wiring without having to follow the full tree-building algorithm.
@@ -346,6 +472,11 @@ package fold:
 Read the listing from the contract to the entry point. By extending `TreeBuilder`, `common.Main` can call `buildTree`, but it leaves that method abstract and cannot be instantiated on its own. `FoldTreeBuilder` supplies the method: its `foldLeft` starts with an empty vector and appends each child in turn. The injection occurs in `fold.Main`, where mixing the two traits together gives `run` a concrete `buildTree` to call. Running `fold.Main` prints `ProcessTree(init,Vector(shell, editor))`.
 
 ### The Dependency Inversion Principle
+
+```{index}
+single: dependency inversion
+single: SOLID principles; dependency inversion
+```
 
 The [Dependency Inversion Principle](https://en.wikipedia.org/wiki/Dependency_inversion_principle) (DIP), one of the SOLID design principles, states:
 
