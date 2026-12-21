@@ -96,7 +96,7 @@ Blocks group statements and establish scopes that delimit where variable names a
 
 The table compares how C, Java, Scala, and Python express these elements. Look for the same operations across columns even where their syntax differs.
 
-```{list-table}
+::::{list-table}
 :header-rows: 1
 
 * - Element
@@ -105,42 +105,139 @@ The table compares how C, Java, Scala, and Python express these elements. Look f
   - Scala
   - Python
 * - Named mutable state
-  - `int x = 0; x = 5;`
-  - `int x = 0; x = 5;`
-  - `var x = 0; x = 5`
-  - `x = 0; x = 5`
+  - ```c
+    int x = 0;
+    x = 5;
+    ```
+  - ```java
+    int x = 0;
+    x = 5;
+    ```
+  - ```scala
+    var x = 0;
+    x = 5
+    ```
+  - ```python
+    x = 0;
+    x = 5
+    ```
 * - Sequential execution
-  - `x = 1; y = 2;`
-  - `x = 1; y = 2;`
-  - `val a = 1; val b = 2`
-  - `a = 1; b = 2`
+  - ```c
+    x = 1;
+    y = 2;
+    ```
+  - ```java
+    x = 1;
+    y = 2;
+    ```
+  - ```scala
+    val a = 1;
+    val b = 2
+    ```
+  - ```python
+    a = 1;
+    b = 2
+    ```
 * - Branching
-  - `if (x > 0) {...} else {...}`
-  - `if (x > 0) {...} else {...}`
-  - `if x > 0 then ... else ...`
-  - `if x > 0:`
+  - ```c
+    if (x > 0) {
+      ...
+    } else {
+      ...
+    }
+    ```
+  - ```java
+    if (x > 0) {
+      ...
+    } else {
+      ...
+    }
+    ```
+  - ```scala
+    if x > 0 then 
+      ... 
+    else
+      ...
+    ```
+  - ```python
+    if x > 0:
         ...
-    `else:`
+    else:
         ...
+    ```
 * - Switching
-  - `switch (x) { case 1: ...; break; default: ...; }`
-  - `switch (x) { case 1: ...; break; default: ...; }`
-  - `x match`
-      `case 1 => ...`
-      `case _ => ...`
-  - `match x:`
-      `case 1: ...`
-      `case _: ...`
+  - ```c
+    switch (x) {
+    case 1:
+      ...; 
+      break;
+    default: 
+      ...; 
+    }
+    ```
+  - ```java
+    switch (x) {
+    case 1:
+      ...; 
+      break;
+    default: 
+      ...; 
+    }
+    ```
+  - ```scala
+    x match
+      case 1 =>
+        ...
+      case _ =>
+        ...
+    ```
+  - ```python
+    match x:
+      case 1: ...
+      case _: ...
+    ```
 * - Iteration
-  - `for (i=0;i<n;i++) {...}`
-  - `for (int i=0;i<n;i++) {...}`
-  - `for i <- 0 until n do ...`
-  - `for i in range(n): ...`
+  - ```c
+    for (int i=0;
+      i<n; i++) {
+        ...
+    }
+    ```
+  - ```java
+    for (int i=0;
+      i<n; i++) {
+        ...
+    }
+    ```
+  - ```scala
+    for i <- 0 
+      until n do
+        ...
+    ```
+  - ```python
+    for i in
+      range(n):
+        ...
+    ```
 * - Procedure / method
-  - `int f(int x){ return x+1; }`
-  - `int f(int x){ return x+1; }`
-  - `def f(x:Int) = x+1`
-  - `def f(x): return x+1`
+  - ```c
+    int f(int x){
+      return x+1; 
+    }
+    ```
+  - ```java
+    int f(int x){
+      return x+1; 
+    }
+    ```
+  - ```scala
+    def f(x:Int) =
+      x+1
+    ```
+  - ```python
+    def f(x):
+      return x+1
+    ```
 * - Call by value
   - Default (`f(x)`)
   - Default (`f(x)`)
@@ -154,19 +251,34 @@ The table compares how C, Java, Scala, and Python express these elements. Look f
 * - Call by name
   - Not directly supported (simulated with macros)
   - Not supported
-  - `def f(x: => Int)` (lazy eval of argument)
+  - ```scala
+    def f(
+      x: => Int)
+    ```
   - Not supported
 * - Scope
-  - `{ int y = 0; }`
-  - `{ int y = 0; }`
+  - ```c
+    { int y = 0; }
+    ```
+  - ```java
+    { int y = 0; }
+    ```
   - Indentation-based block
   - Indentation-based block
 * - Side effect
-  - `x++`
-  - `x++`
-  - `x += 1`
-  - `x += 1`
-```
+  - ```c
+    x++
+    ```
+  - ```java
+    x++
+    ```
+  - ```scala
+    x += 1
+    ```
+  - ```python
+    x += 1
+    ```
+::::
 
 ### Discussion
 
