@@ -175,7 +175,7 @@ final var result = (double) sum / count;
 
 The algorithm transfers unchanged; the declarations don't. Scala infers the type of both `val` and `var`: `val` prevents reassignment and `var` allows it. Java's `var` asks for type inference; `final` separately prevents reassignment. Unlike ordinary Python assignment, Scala's inferred type is checked at compile time: `sum` starts as an `Int` and cannot later hold a string. Also note the explicit conversion before dividing: `/` on two `Int` values in Scala truncates, unlike Python's `/`.
 
-All three versions consume a one-pass iterator. If you tried to compute the count in a second pass over the same iterator, it would already be exhausted. We'll revisit this in chapter [](40-functional.md).
+All three versions consume a one-pass iterator. If you tried to compute the count in a second pass over the same iterator, it would already be exhausted. We'll revisit this in [](40-functional.md).
 
 For a *word-frequency histogram*, two counters no longer suffice: we need a separate count for each distinct word. A mutable map, like a Python dictionary or a Java map, lets us update one count at a time. The example reads standard input one line at a time. The `flatMap` call splits each line and feeds the resulting pieces into a single iterator for the counting loop:
 
@@ -194,7 +194,7 @@ for (word, count) <- freq do
 
 The loop skips empty pieces and lowercases each word before looking it up. If the word is new, `getOrElse` supplies zero; otherwise, it supplies the count so far. The final loop prints the accumulated counts. Unlike the average-length example, this program retains one map entry per distinct normalized word.
 
-In chapter [](40-functional.md), we will explore how to define custom types and abstractions to model more complex domains and problems.
+In [](40-functional.md), we will explore how to define custom types and abstractions to model more complex domains and problems.
 For now, these two loops give us examples to run: one works on input supplied in the code, and the other reads from the console. The sliding-window case study will likewise read from standard input, but it will keep only the most recent words rather than a count for every distinct word.
 
 (subsecconstantspace)=
@@ -304,7 +304,7 @@ for word <- words do
 
 **Goal:** How can we test the sequence of windows without touching the console or retaining the whole input in production? The queue uses $O(n)$ space bounded by `capacity`, regardless of the number of words processed. The input reader holds one line at a time, so this is a bound on the window state, not on the size of an arbitrarily long line or word.
 
-In the [object-oriented refactoring](30-objectoriented.md#making-command-line-applications-testable), we'll satisfy the same specification and window-state bound while separating the update logic from the console. Chapter [](40-functional.md) gives a {ref}`functional implementation <functional-sliding-window>`. Later we revisit the contract as a {ref}`Prolog relation <relational-sliding-window>` and compare it with queries, streams, events, and constraints in chapter [](75-otherparadigms.md).
+In the [object-oriented refactoring](30-objectoriented.md#making-command-line-applications-testable), we'll satisfy the same specification and window-state bound while separating the update logic from the console. [](40-functional.md) gives a {ref}`functional implementation <functional-sliding-window>`. Later we revisit the contract as a {ref}`Prolog relation <relational-sliding-window>` and compare it with queries, streams, events, and constraints in [](75-otherparadigms.md).
 
 :::{tip} NFR Scorecard
 For the imperative sliding-window CLI:
@@ -316,6 +316,8 @@ For the imperative sliding-window CLI:
 :::
 
 ## Quick reference for the exercises
+
+The notes below summarize the minimal workflow for this chapter; full details live in [](85-software.md).
 
 ### Options for running Scala code
 
@@ -344,7 +346,7 @@ Send diagnostics and progress updates to standard error, not standard output. Th
 
 The imperative paradigm is the foundational model of computation, directly reflecting the von Neumann machine architecture. Its core ideas—named mutable state, sequencing, branching, iteration, and procedural abstraction—appear in virtually every programming language and provide the baseline against which other paradigms are defined.
 
-Working with built-in types, the Scala 3.9.0 LTS REPL, and single-file scripts offers a low-friction entry point into practical programming. As applications grow, nonfunctional requirements such as testability, constant-space complexity, and separation of logic from I/O motivate custom abstractions. In chapter [](30-objectoriented.md), we decouple the sliding-window logic from console I/O using object-oriented traits and dependency inversion.
+Working with built-in types, the Scala 3.9.0 LTS REPL, and single-file scripts offers a low-friction entry point into practical programming. As applications grow, nonfunctional requirements such as testability, constant-space complexity, and separation of logic from I/O motivate custom abstractions. In the [object-oriented chapter](30-objectoriented.md), we decouple the sliding-window logic from console I/O using object-oriented traits and dependency inversion.
 
 ## Further reading
 

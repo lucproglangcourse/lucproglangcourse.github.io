@@ -1,7 +1,7 @@
 (appendix-syllabus)=
 # Appendix: Course Syllabus
 
-This appendix presents the current sample syllabus, based on the Fall 2026 offering.
+This appendix presents the current sample syllabus, based on recent offerings of the course.
 
 - Course: COMP 371/471 Programming Languages
 - Prerequisites:

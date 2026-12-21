@@ -4,11 +4,11 @@ In this chapter, we survey six additional paradigms that complement the core par
 
 | Paradigm | Central question |
 |---|---|
-| Imperative ([](20-imperative.md)) | Which state should I update next? |
-| Object-oriented ([](30-objectoriented.md)) | Which object is responsible for processing this observation? |
-| Functional ([](40-functional.md)) | What pure transformation produces the next value? |
-| Concurrent ([](60-concurrency.md)) | Which activities can progress independently? |
-| Logic ([](70-logic.md)) | Which facts and rules entail this query? |
+| [Imperative](20-imperative.md) | Which state should I update next? |
+| [Object-oriented](30-objectoriented.md) | Which object is responsible for processing this observation? |
+| [Functional](40-functional.md) | What pure transformation produces the next value? |
+| [Concurrent](60-concurrency.md) | Which activities can progress independently? |
+| [Logic](70-logic.md) | Which facts and rules entail this query? |
 | **Declarative** | What result do I want, independent of step-by-step control flow? |
 | **Reactive** | How should changes propagate through composable event streams? |
 | **Aspect-oriented** | How do I modularize concerns that cut across many modules? |
@@ -25,7 +25,7 @@ In this chapter, we survey six additional paradigms that complement the core par
 
 ## Declarative Programming
 
-Declarative programming shifts the programmer's focus from *how* to compute a result step by step to *what* result is desired. The runtime or query engine—rather than explicit loops written by the programmer—chooses the execution strategy. Both functional ([](40-functional.md)) and logic ([](70-logic.md)) programming sit on the declarative side of the spectrum, alongside domain-specific languages for queries, markup, and document transformation.
+Declarative programming shifts the programmer's focus from *how* to compute a result step by step to *what* result is desired. The runtime or query engine—rather than explicit loops written by the programmer—chooses the execution strategy. Both [functional](40-functional.md) and [logic](70-logic.md) programming sit on the declarative side of the spectrum, alongside domain-specific languages for queries, markup, and document transformation.
 
 Declarative notation tends to be concise and close to domain concepts, making correctness easier to inspect. The trade-off is reduced visibility into execution mechanics: an innocent-looking query or stylesheet can hide expensive scans unless you understand the underlying optimizer or evaluator.
 
@@ -107,9 +107,9 @@ The stylesheet below builds an HTML list of students whose grades exceed 90. The
 
 ## Reactive Programming
 
-Reactive programming models computation around asynchronous data streams and the automatic propagation of change. Whereas chapter [](40-functional.md) used *pull-based* `Iterator` pipelines (where the consumer asks for the next word), reactive streams are often *push-based* (or demand-signaled): producers emit events as they occur, and downstream operators (`map`, `filter`, `scan`) transform and forward updates automatically.
+Reactive programming models computation around asynchronous data streams and the automatic propagation of change. Whereas [](40-functional.md) used *pull-based* `Iterator` pipelines (where the consumer asks for the next word), reactive streams are often *push-based* (or demand-signaled): producers emit events as they occur, and downstream operators (`map`, `filter`, `scan`) transform and forward updates automatically.
 
-This model fits user interfaces, live dashboards, and telemetry streams naturally, and brings functional composition to time-varying values. The trade-off is extra conceptual overhead for reasoning about time, error propagation, subscription lifetimes, and **backpressure** (what happens when a fast producer outruns a slow consumer—the same tension we saw with bounded queues in chapter [](60-concurrency.md)).
+This model fits user interfaces, live dashboards, and telemetry streams naturally, and brings functional composition to time-varying values. The trade-off is extra conceptual overhead for reasoning about time, error propagation, subscription lifetimes, and **backpressure** (what happens when a fast producer outruns a slow consumer—the same tension we saw with bounded queues in [](60-concurrency.md)).
 
 **Representative framework/library:** RxJS (Reactive Extensions for JavaScript)
 
@@ -156,7 +156,7 @@ Aspect-oriented programming (AOP) addresses *cross-cutting concerns*—responsib
    Metrics  ===========|============|============>  (cross-cutting)
 ```
 
-AOP encapsulates each cross-cutting concern in an *aspect* consisting of *pointcuts* (where to intercept execution) and *advice* (what to run before, after, or around matching join points). While this keeps core business logic uncluttered, implicit interception can obscure control flow and make local reasoning harder. In Scala and OO/functional designs, decorators/traits (chapter [](30-objectoriented.md)) or higher-order function wrappers (chapter [](40-functional.md)) often achieve similar separation more explicitly.
+AOP encapsulates each cross-cutting concern in an *aspect* consisting of *pointcuts* (where to intercept execution) and *advice* (what to run before, after, or around matching join points). While this keeps core business logic uncluttered, implicit interception can obscure control flow and make local reasoning harder. In Scala and OO/functional designs, decorators/traits ([](30-objectoriented.md)) or higher-order function wrappers ([](40-functional.md)) often achieve similar separation more explicitly.
 
 **Paradigm-defining language:** AspectJ
 
@@ -252,11 +252,11 @@ Because event-driven, reactive, dataflow, and concurrent models frequently overl
   Concurrent:    multiple activities overlapping in time (threads/fibers)
 ```
 
-Plain event-driven code wires individual callbacks manually (which can degenerate into nested callback chains), whereas reactive programming lifts events into composable streams, dataflow structures computation as a dependency graph, and concurrency (chapter [](60-concurrency.md)) governs overlapping execution and synchronization.
+Plain event-driven code wires individual callbacks manually (which can degenerate into nested callback chains), whereas reactive programming lifts events into composable streams, dataflow structures computation as a dependency graph, and [concurrency](60-concurrency.md) governs overlapping execution and synchronization.
 
 ## Constraint Programming
 
-Constraint programming extends logic programming (chapter [](70-logic.md)) by declaring mathematical constraints over variable domains (integers, reals, finite sets) and delegating search to a specialized solver. Instead of blindly generating candidate values and testing them afterward, a constraint solver *propagates* constraints to prune impossible domain values before backtracking (`label/1`).
+Constraint programming extends [logic programming](70-logic.md) by declaring mathematical constraints over variable domains (integers, reals, finite sets) and delegating search to a specialized solver. Instead of blindly generating candidate values and testing them afterward, a constraint solver *propagates* constraints to prune impossible domain values before backtracking (`label/1`).
 
 In `clpfd`, `X in 1..9` restricts `X` to the integers from 1 through 9. The operators `#=` (arithmetic equality) and `#=<` (less than or equal to) post constraints even when variables are not yet bound. Plain Prolog `=` unifies terms without evaluating arithmetic, while `=<` evaluates and compares arithmetic expressions and requires their variables to have values. After propagation, `label/1` enumerates assignments that satisfy the constraints.
 
@@ -308,16 +308,16 @@ Compare the examples rather than assigning one rating to every paradigm in the s
 
 ## Practice
 
-1. **Contrast pull vs. push streams.** Compare our pull-based `Iterator.scanLeft` sliding window from chapter [](40-functional.md) with a push-based reactive stream. What happens in each model when the producer emits words ten times faster than the consumer can print them?
-2. **Replace an aspect with explicit composition.** Take the `LoggingAspect` example and rewrite the same cross-cutting logging behavior in Scala 3 using either a stackable trait (chapter [](30-objectoriented.md)) or a higher-order function wrapper (chapter [](40-functional.md)). Compare what becomes more explicit and what becomes more verbose.
+1. **Contrast pull vs. push streams.** Compare our pull-based `Iterator.scanLeft` sliding window from [](40-functional.md) with a push-based reactive stream. What happens in each model when the producer emits words ten times faster than the consumer can print them?
+2. **Replace an aspect with explicit composition.** Take the `LoggingAspect` example and rewrite the same cross-cutting logging behavior in Scala 3 using either a stackable trait ([](30-objectoriented.md)) or a higher-order function wrapper ([](40-functional.md)). Compare what becomes more explicit and what becomes more verbose.
 3. **Sketch a dataflow graph.** Draw an ASCII dataflow graph for computing `(a + b) * (c - d)` and identify which operations can fire in parallel as soon as their inputs arrive.
 4. **Add a constraint in `clpfd`.** Extend the SWI-Prolog `solve(X, Y)` example to three variables `X, Y, Z in 1..9` with `all_different([X, Y, Z])` and `X + Y + Z #= 15`. Explain how constraint propagation reduces the search space before `label/1` runs.
 
 ## Where we go next
 
-Beyond the core paradigms covered in earlier chapters, declarative, reactive, aspect-oriented, dataflow, event-driven, and constraint programming offer specialized models tailored to particular problem structures. Declarative languages (SQL, HTML, XSLT) separate *what* from *how*, sharing roots with functional ([](40-functional.md)) and logic ([](70-logic.md)) programming; reactive programming adds composable stream transformations to event-driven systems; dataflow schedules work by data availability; AOP modularizes cross-cutting concerns; and constraint programming strengthens logic programming with domain-specific solvers.
+Beyond the core paradigms covered in earlier chapters, declarative, reactive, aspect-oriented, dataflow, event-driven, and constraint programming offer specialized models tailored to particular problem structures. Declarative languages (SQL, HTML, XSLT) separate *what* from *how*, sharing roots with [functional](40-functional.md) and [logic](70-logic.md) programming; reactive programming adds composable stream transformations to event-driven systems; dataflow schedules work by data availability; AOP modularizes cross-cutting concerns; and constraint programming strengthens logic programming with domain-specific solvers.
 
-In practice, modern applications routinely blend paradigms—combining OO domain modeling, functional data transformations, backpressured reactive streams, and structured concurrency. In chapter [](78-summary.md), we step back to synthesize all five course learning outcomes, compare paradigms side by side, and highlight cross-cutting themes across the entire book.
+In practice, modern applications routinely blend paradigms—combining OO domain modeling, functional data transformations, backpressured reactive streams, and structured concurrency. In the [summary chapter](78-summary.md), we step back to synthesize all five course learning outcomes, compare paradigms side by side, and highlight cross-cutting themes across the entire book.
 
 ## Further reading
 
