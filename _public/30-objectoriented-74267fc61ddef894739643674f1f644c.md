@@ -84,7 +84,7 @@ Objects interact primarily through **message passing**: one object invokes a met
 
 The table compares how these concepts appear in four languages. Read across a row to distinguish the underlying idea from the syntax or language convention used to express it.
 
-```{list-table}
+::::{list-table}
 :header-rows: 1
 
 * - Element
@@ -93,51 +93,182 @@ The table compares how these concepts appear in four languages. Read across a ro
   - Scala
   - Python
 * - Class definition
-  - `class Point { int x,y; };`
-  - `class Point { int x, y; }`
-  - `class Point(var x:Int, var y:Int)`
-  - `class Point:\n    def __init__(self,x,y): ...`
+  - ```cpp
+    class Point {
+     int x,y;
+    };
+    ```
+  - ```java
+    class Point {
+     int x,y;
+    }
+    ```
+  - ```scala
+    class Point(
+     var x:Int,
+     var y:Int
+    ):
+      ...
+    ```
+  - ```python
+    class Point:
+     def __init__(
+      self,x,y
+     ): 
+       ...
+    ```
 * - Object creation
-  - `Point p;`
-  - `Point p = new Point();`
-  - `val p = Point(0,0)`
-  - `p = Point(0,0)`
+  - ```cpp
+    Point p;
+    ```
+  - ```java
+    Point p =
+     new Point();
+    ```
+  - ```scala
+    val p =
+     Point(0,0)
+    ```
+  - ```python
+    p = Point(
+     0,0
+    )
+    ```
 * - Encapsulation
-  - `private int x;`
-  - `private int x;`
-  - `private var x = 0`
-  - Convention: `_x = 0`
+  - ```cpp
+    private int x;
+    ```
+  - ```java
+    private int x;
+    ```
+  - ```scala
+    private var
+     x = 0
+    ```
+  - ```python
+    # Convention
+    _x = 0
+    ```
 * - Inheritance
-  - `class C: public B { ... };`
-  - `class C extends B { ... }`
-  - `class C extends B`
-  - `class C(B): ...`
+  - ```cpp
+    class C:
+     public B {
+     //...
+    };
+    ```
+  - ```java
+    class C
+     extends B {
+     //...
+    }
+    ```
+  - ```scala
+    class C
+      extends B:
+      ...
+    ```
+  - ```python
+    class C(B):
+     ...
+    ```
 * - Polymorphism (override)
-  - `virtual void f();`
-  - `@Override void f()`
-  - `override def f = ...`
-  - `def f(self): ...` (runtime override)
+  - ```cpp
+    virtual
+     void f();
+    ```
+  - ```java
+    @Override
+    void f()
+    ```
+  - ```scala
+    override
+     def f = ...
+    ```
+  - ```python
+    def f(self):
+     ...
+    # runtime
+    # override
+    ```
 * - Abstract / interface
-  - `virtual void f()=0;`
-  - `interface I { void f(); }`
-  - `trait T { def f: Int }`
-  - Abstract base class (`abc` module)
+  - ```cpp
+    virtual
+     void f()=0;
+    ```
+  - ```java
+    interface I {
+     void f();
+    }
+    ```
+  - ```scala
+    trait T:
+      def f: Int
+    ```
+  - ```python
+    # abc module
+    class I(ABC):
+     @abstractmethod
+     def f(self):
+      ...
+    ```
 * - Message passing
-  - `p.move(1,2);`
-  - `p.move(1,2);`
-  - `p.move(1,2)`
-  - `p.move(1,2)`
+  - ```cpp
+    p.move(1,2);
+    ```
+  - ```java
+    p.move(1,2);
+    ```
+  - ```scala
+    p.move(1,2)
+    ```
+  - ```python
+    p.move(1,2)
+    ```
 * - Constructor
-  - `Point(): x(0), y(0) {}`
-  - `Point() { this.x=0; }`
-  - `class C(x:Int)` with body
-  - `def __init__`
+  - ```cpp
+    Point():
+     x(0),y(0) {
+    }
+    ```
+  - ```java
+    Point() {
+     this.x=0;
+    }
+    ```
+  - ```scala
+    class C(
+      x: Int):
+      // body
+    ```
+  - ```python
+    def __init__(
+     self
+    ): ...
+    ```
 * - Destructor / finalizer
-  - `~Point(){...}`
-  - `protected void finalize(){}`
-  - `def finalize() = ...` (deprecated)
-  - `__del__` (rarely used)
-```
+  - ```cpp
+    ~Point(){
+     //...
+    }
+    ```
+  - ```java
+    protected
+     void finalize(){
+     //...
+    }
+    ```
+  - ```scala
+    def finalize()
+     = ...
+    // deprecated
+    ```
+  - ```python
+    def __del__(
+     self
+    ): ...
+    # rare
+    ```
+::::
 
 ### Discussion
 
