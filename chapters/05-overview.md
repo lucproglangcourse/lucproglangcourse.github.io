@@ -1,6 +1,14 @@
 (chapter-overview)=
 # Overview
 
+```{index}
+single: sliding window
+single: sliding queue
+single: queue; sliding
+single: constant-space scalability
+single: scalability; constant-space
+```
+
 Suppose you write a program to report the most frequent words in a sliding window over a live text stream. On every small test file, the program produces the exact right counts. Then you point it at a multi-gigabyte log stream and it crashes with an out-of-memory error—because the implementation quietly buffered the entire input or retained every past window in memory.
 
 Nothing was wrong with the program's *functional* output on small inputs. The failure came from how the design handled state, evaluation order, and resource bounds. Programming paradigms exist precisely to give us different mental models and language mechanisms for structuring computation so that **correctness**, **testability**, **maintainability**, and **constant-space scalability** are designed in rather than bolted on afterward.

@@ -12,6 +12,19 @@ To this end, we need to talk about the toolchain required to do so, as well as t
 
 ## Programming language toolchains
 
+```{index}
+single: programming language toolchain
+single: ! abstract syntax tree
+single: ! compiler
+single: compilation
+single: ! interpreter
+single: interpretation
+see: AST; abstract syntax tree
+seealso: abstract syntax tree; interpreter
+seealso: compiler; interpreter
+seealso: interpreter; structured operational semantics
+```
+
 Turning human-readable source text into executing behavior requires a pipeline of transformations—either a [compiler](https://en.wikipedia.org/wiki/Compiler) (translating ahead of time to machine code or bytecode) or an [interpreter](https://en.wikipedia.org/wiki/Interpreter_(computing)) (evaluating the structured representation directly). The **abstract syntax tree (AST)** serves as the clean architectural boundary between the *front end* (understanding source syntax) and the *back end* (analyzing, optimizing, and executing the program):
 
 ```text
@@ -41,6 +54,10 @@ Turning human-readable source text into executing behavior requires a pipeline o
 For a systematic textbook treatment of each stage, see Torben Mogensen's [Introduction to Compiler Design](http://hjemmesider.diku.dk/~torbenm/Basics/).
 
 ### Cross-compilation
+
+```{index}
+single: ! cross-compilation
+```
 
 Cross-compilation is a useful technique when the target environment does not provide sufficient computational resources to compile software in the target environment itself.
 Common examples include mobile phones and other embedded devices.
@@ -76,17 +93,42 @@ The following example shows cross-compilation of a small C program on a developm
 
 ## Compiler front-end concepts and techniques
 
+```{index}
+single: compiler; front end
+```
+
 The compiler front end transforms raw character streams into structured abstract syntax trees in two cooperating stages: *lexical analysis* and *syntax analysis*.
 
 ### Lexical analysis
+
+```{index}
+single: ! lexer
+single: lexical analysis
+single: token; lexical analysis
+see: scanner; lexer
+seealso: lexical analysis; syntax analysis
+```
 
 A *lexer* (or scanner) groups raw characters into meaningful *tokens* (identifiers, integer literals, keywords, operators) while discarding whitespace and comments. Token patterns are formally specified with *regular expressions* and compiled into finite automata—first a nondeterministic finite automaton (NFA) and then a deterministic finite automaton (DFA) for linear-time scanning (see Mogensen, ch. 2; [An Introduction to Regular Expressions](https://learning.oreilly.com/library/view/an-introduction-to/9781492082569); and the JVM [`java.util.regex.Pattern` API](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html), which Scala's `.r` string helper builds on).
 
 ### Syntax analysis
 
+```{index}
+single: ! parser
+single: syntax analysis
+single: context-free grammar
+seealso: parser; abstract syntax tree
+```
+
 A *parser* checks whether the token stream obeys the language's *context-free grammar* (typically written in BNF or Extended BNF) and constructs the corresponding AST (Mogensen, ch. 3). Historically, teams have often generated parsers from external grammar files using [parser generators](https://en.wikipedia.org/wiki/Compiler-compiler) such as ANTLR, [JavaCC](https://javacc.github.io/javacc/), or [scala-bison](https://github.com/djspiewak/scala-bison).
 
 ### Alternative front-end approaches
+
+```{index}
+single: ! parser combinator
+single: ! parsing expression grammar
+see: PEG; parsing expression grammar
+```
 
 In functional and multiparadigm languages like Scala, parsers can also be written directly inside the host language as composable libraries—avoiding a separate code-generation step:
 
@@ -95,10 +137,30 @@ In functional and multiparadigm languages like Scala, parsers can also be writte
 
 ## Programming language semantics
 
+```{index}
+single: ! semantics
+single: syntax
+single: static semantics
+single: dynamic semantics
+single: denotational semantics
+single: axiomatic semantics
+single: semantics; static
+single: semantics; dynamic
+single: semantics; denotational
+single: semantics; axiomatic
+seealso: semantics; syntax
+seealso: dynamic semantics; operational semantics
+seealso: axiomatic semantics; operational semantics
+```
+
 Syntax tells us which programs are well-formed; *semantics* formalizes what those programs *mean*. Semantics is divided into two complementary layers:
 
 - **[Static semantics](https://en.wikipedia.org/wiki/Programming_language#Semantics) (compile-time):** Rules checked before execution, including *type checking* (ensuring operations receive compatible operands) and *dataflow/control-flow analysis* (detecting uninitialized variables, unreachable code, or null-safety violations).
 - **[Dynamic semantics](https://en.wikipedia.org/wiki/Semantics_of_programming_languages) (run-time):** Rules describing what happens when a program runs. Three classical frameworks exist: *operational semantics* (defining execution via state transitions—the approach behind our interpreters), *denotational semantics* (mapping programs to mathematical functions), and *axiomatic semantics* (specifying pre- and postconditions via Hoare logic).
+
+```{index}
+single: design pattern; Interpreter
+```
 
 In object-oriented design, implementing dynamic semantics directly over an AST corresponds to the [Interpreter pattern](https://en.wikipedia.org/wiki/Interpreter_pattern) (see also the [C2 wiki discussion](http://c2.com/cgi/wiki?InterpreterPattern)).
 
@@ -122,6 +184,11 @@ We are leading toward building an interpreter for a language resembling JavaScri
 - To understand better the object-oriented and functional design patterns that we have learned by using them in the context of a small but somewhat sophisticated program.
 
 ### Syntax
+
+```{index}
+single: Backus–Naur form
+see: BNF; Backus–Naur form
+```
 
 Our language has the following features:
 
@@ -147,6 +214,15 @@ In the context of the lectures so far, we have made the following changes. We ha
 (simple-imperative-sos)=
 ### Structured operational semantics (SOS)
 
+```{index}
+single: ! structured operational semantics
+single: operational semantics
+single: semantics; operational
+see: SOS; structured operational semantics
+seealso: structured operational semantics; inference rule
+seealso: operational semantics; memory store
+```
+
 We first formalize the intuitive execution semantics of the toy language. The point of doing this is to present the basic ideas in the interpreter without getting tied up in the programming details of the interpreter. In any case, these details are presented later in this lecture. Since our toy language has variables, we need to keep track of the state of variables. We view variables as objects with two capabilities:
 
 :::{note}
@@ -156,7 +232,20 @@ We write *M* for the *memory store* (also called *state* or *store*), a map from
 - `v.get` returns the current value of the variable
 - `v.set(i: Int)` changes the current value of the variable to `i`
 
+```{index}
+single: ! memory store
+single: operational semantics; memory store
+```
+
 We think of the state of the program (memory store), which we write $M$, as a map that associates identifiers with variable objects.
+
+```{index}
+single: ! semantics; big-step
+single: inference rule
+single: operational semantics; big-step judgment
+single: operational semantics; expression evaluation
+single: variable; operational semantics
+```
 
 We write $(e, M) \Downarrow r$ to mean "expression $e$ evaluates to integer value $r$ in store $M$." The big-step evaluation rules are:
 
@@ -173,6 +262,11 @@ $$
 $$
 \text{(E-Minus)}\quad \frac{(e_1, M) \Downarrow r_1 \qquad (e_2, M) \Downarrow r_2}{(e_1 - e_2, M) \Downarrow r_1 - r_2}
 $$
+
+```{index}
+single: operational semantics; statement execution
+single: operational semantics; assignment
+```
 
 In contrast to expression evaluation, statement execution does not yield a value; its consequence is the resulting memory store $M'$. We write $(S, M) \Downarrow M'$ to mean "executing statement $S$ in store $M$ terminates in store $M'$":
 
@@ -201,6 +295,14 @@ $$
 Note that the connection between the various statements is that they share a single store: in `x = 2; y = x + 1`, the second reference to `x` reflects the effect of the first assignment because both statements operate on the shared store $M$.
 
 ### The interpreter program
+
+```{index}
+single: imperative programming; interpreter
+single: algebraic data type; interpreter representation
+single: interpreter; expression evaluation
+single: interpreter; statement execution
+single: pattern matching
+```
 
 The operational semantics rules above translate almost line-for-line into a Scala 3.9.0 LTS interpreter using algebraic data types (`enum`) and structural recursion. Keeping `Cell` as a mutable variable object preserves the distinction between a variable's *identity* (the cell stored in `M`) and its current *value*:
 
@@ -248,6 +350,10 @@ def exec(stmt: Stmt, store: Store): Unit = stmt match
       exec(stmt, store)
 ```
 
+```{index}
+single: interpreter; mutable store
+```
+
 Tracing the assignment sequence `x = 2; y = x + 1` through a shared store:
 
 ```scala
@@ -268,6 +374,10 @@ The full project implementation is available in the [misc-scala imperative inter
 A companion version based on F-algebras with explicit runtime error handling is available in [simpleimperative-algebraic-scala](https://github.com/lucproglangcourse/simpleimperative-algebraic-scala).
 
 ## Case study: a simple imperative language with records
+
+```{index}
+single: ! record
+```
 
 In this section, we discuss the design of an interpreter and programming environment for a simple imperative language with records (like classes with public fields and without methods).
 
@@ -333,6 +443,11 @@ class StudentSemRecord(
 )
 ```
 
+```{index}
+single: ! L-value
+single: ! R-value
+```
+
 Formally, we proceed via the following BNF grammars. To simplify life for us, we will ignore type information. In this BNF grammar, we are a little bit more careful to separate L(eft) values and R(ight) values. L-values are those that can appear on the left hand side of an assignment statement, and R-values are those that appear on the right hand side of an assignment.
 
 Record definitions are given by the BNF grammar:
@@ -374,6 +489,10 @@ S   ::=     Lval = e
 
 ### Structured operational semantics (SOS)
 
+```{index}
+single: operational semantics; records
+```
+
 We first formalize the intuitive execution semantics of the toy language. As before, the point of doing this is to present the basic ideas in the interpreter without getting tied up in the programming details of the interpreter. In any case, these details are presented later in this lecture. In particular, in this initial first cut, we will begin by ignoring declarations. Also, in this new presentation, we extend the memory store to map identifiers not only to integer variable objects but also to record objects, each of which maps field names to their corresponding variable objects.
 
 Recall that we viewed variables as objects with two capabilities:
@@ -390,6 +509,12 @@ A **record** extends this model with a third capability:
 
 Separating L-values (mutable storage locations such as `x` or `e.f`) from R-values (the values stored in those locations) is what lets an operational semantics model assignment and aliasing cleanly. Both `evalL` and `evalR` mirror this distinction directly in the interpreter below.
 :::
+
+```{index}
+single: evaluation; L-value
+single: evaluation; R-value
+single: record; field selection
+```
 
 We now distinguish three big-step judgments over the memory store $M$:
 
@@ -432,6 +557,10 @@ $$
 where $M'(\ell) = v$ and $M'(y) = M(y)$ for all $y \neq \ell$.
 
 ### Implementation
+
+```{index}
+single: interpreter; record extension
+```
 
 The Scala 3.9.0 LTS interpreter below implements `evalL`, `evalR`, and `exec` directly from the rules above; `Value` includes `deriving CanEqual` (introduced in [](30-objectoriented.md)) so the `==` assertion in the trace below type-checks under strict multiversal equality.
 
@@ -510,6 +639,11 @@ object RecordsInterpreter:
         case Value.RecVal(_) => sys.error("Expected Int guard in while")
 ```
 
+```{index}
+single: aliasing
+single: record; mutable cell
+```
+
 Tracing the `StudentSemRecord` aliasing assignment `r.course2 = r.course1` makes reference semantics concrete—updating `r.course1.firstExamScore` is immediately visible through `r.course2`:
 
 ```scala
@@ -546,6 +680,10 @@ The complete project implementation for the simple imperative language with reco
 
 ## Type systems
 
+```{index}
+single: type system
+```
+
 Type systems are an important aspect of programming languages. We identify four largely orthogonal dimensions in the type system design space:
 
 | Dimension | Core question |
@@ -555,7 +693,17 @@ Type systems are an important aspect of programming languages. We identify four 
 | Explicit vs. inferred | How much type information must the programmer write? |
 | Nominal vs. structural | How is type compatibility determined? |
 
+```{index}
+single: type system; static versus dynamic
+single: type checking; static
+single: type checking; dynamic
+```
+
 **Static versus dynamic** is about when a constraint is enforced. A static check rejects a program before execution; a dynamic check uses the values encountered during execution. A language can use both: Scala infers many types statically and still checks array bounds at runtime. An annotation need not imply runtime enforcement: ordinary Python function annotations are not enforced by the interpreter.
+
+```{index}
+single: type system; strong versus weak
+```
 
 **Strong versus weak** has no single formal definition. Rather than rank languages, ask what a particular operation does: does it reject incompatible operands, convert them implicitly, or allow the programmer to override a guarantee? A defined coercion is not the same as an unsafe reinterpretation of memory. For example, take `1 - "2"`:
 
@@ -567,17 +715,55 @@ Python and JavaScript both decide what to do here at runtime, but they make diff
 
 ### What type checking buys us
 
+```{index}
+single: type checking
+```
+
 Types can improve **reliability** by rejecting incompatible uses and **maintainability** by identifying callers affected by a contract change. An ADT can narrow the states that **tests** must consider, but it cannot tell us whether each case implements the right policy. Dynamic checks can reject bad inputs at a boundary and allow flexible composition; a mismatch may then surface only on a path we execute. Neither ordinary static typing nor dynamic checking establishes a bound on **space** or execution time.
+
+```{index}
+single: ! semantics; small-step
+```
 
 The big-step rules above ($\Downarrow$) relate an expression or statement in an initial store directly to its result when evaluation terminates. Small-step rules ($\rightarrow$) instead describe one transition at a time, from the current expression or statement and store to the next configuration.
 
+```{index}
+single: ! type safety
+seealso: type safety; memory safety
+```
+
 In a simple small-step model, *progress* says a well-typed closed program can take a step or has reached an allowed outcome; *preservation* says taking a step maintains the typing judgment. Together they rule out getting stuck on an operation the type system guarantees. They do not rule out infinitely many steps, a specified exception, or a well-typed wrong answer.
+
+```{index}
+single: host language
+single: object language
+single: type checking; host versus object language
+seealso: object language; host language
+```
 
 Our records interpreter illustrates the scope of the guarantee. Scala checks how the **host** interpreter uses `Expr` and `Value`. The **object** language's `Plus` node still accepts two arbitrary expressions. Evaluation can therefore discover a record where it needs an integer. To reject such a program before evaluation, we would need to check the object language or encode its typing rules in its representation.
 
 ### Memory safety and runtime failures
 
+```{index}
+single: ! memory safety
+single: memory safety; bounds checking
+single: memory safety; lifetime
+single: stack safety
+single: garbage collection; reachability
+single: JVM; heap and stack
+single: stack overflow
+single: heap; memory exhaustion
+seealso: memory safety; type safety
+```
+
 **Memory safety** is about valid access: an access stays within the intended object and does not use storage after its lifetime ends. In managed code the runtime helps enforce these rules on stack and heap operations. A rejected array access is a program failure, not a breach of memory safety. These access guarantees do not bound call depth or the number of live heap objects. Here *stack-safe recursion* means keeping call-stack use bounded as input grows. It says nothing about heap use, and garbage collection cannot reclaim objects that the program still keeps reachable. The [JVM specification, §§2.5.2–2.5.3](https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5.2) distinguishes exceeding the permitted call-stack size (`StackOverflowError`) from running out of available heap (`OutOfMemoryError`).
+
+```{index}
+single: failure; domain
+single: failure; resource exhaustion
+single: failure; environmental
+```
 
 Even with static type safety and runtime memory safety, a program can fail in several ways:
 
@@ -598,6 +784,19 @@ Additional information is available in these references:
 - [performance implications/shootout](https://benchmarksgame-team.pages.debian.net/benchmarksgame/which-programs-are-fastest.html)
 
 ### Cardelli/Wegner polymorphism taxonomy
+
+```{index}
+single: polymorphism
+single: polymorphism; Cardelli–Wegner taxonomy
+single: polymorphism; parametric
+single: polymorphism; inclusion
+single: polymorphism; ad hoc
+single: polymorphism; coercion
+single: subtype polymorphism
+single: Cardelli, Luca
+single: Wegner, Peter
+see: subtype inclusion; subtype polymorphism
+```
 
 Cardelli and Wegner (1985) identified four fundamental kinds of polymorphism:
 
@@ -624,6 +823,13 @@ Cardelli and Wegner (1985) identified four fundamental kinds of polymorphism:
 These four kinds are largely orthogonal and can combine. For example, Scala's typeclass pattern achieves parametric polymorphism (via type parameters) combined with ad-hoc polymorphism (via given instances).
 
 ## Domain-specific languages
+
+```{index}
+single: ! domain-specific language
+single: domain-specific language; internal
+single: domain-specific language; external
+see: DSL; domain-specific language
+```
 
 Domain-specific languages are special-purpose languages for solving problems in particular domains.
 We identify two primary design dimensions—*domain* (business vs. technical) and *implementation* (internal/embedded vs. external):
