@@ -1,11 +1,14 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath } from "node:url";
 
-const HEADING_RE = /^(\/ ([A-Za-z0-9]):.*)$/;
+// Matches Typst definition-list letter headings emitted by MyST, e.g.:
+// "/ C: CI: ..." or "/ *C*: ..."
+const DEF_HEADING_RE = /^\/\s+\*?([A-Za-z0-9])\*?:\s*(.*)$/;
 const LINK_RUN_RE =
   /#link\(<index-[^>]+>\)\[[^\]]+\](?:\s*,\s*#link\(<index-[^>]+>\)\[[^\]]+\])*/g;
 const SINGLE_LINK_RE = /#link\(<(index-[^>]+)>\)\[[^\]]+\]/g;
+const SEE_SPLIT_RE = /\b(See(?:\s+also)?\s+#link\(<[^>]+>\)\[[^\]]+\].*)$/;
 
 const TYPST_HELPER = `#let idx-pages(..labels) = context {
   let seen = ()
@@ -24,6 +27,24 @@ const TYPST_HELPER = `#let idx-pages(..labels) = context {
 }
 `;
 
+function rewritePageLinks(segment) {
+  return segment.replace(LINK_RUN_RE, (run) => {
+    const labels = [...run.matchAll(SINGLE_LINK_RE)].map((m) => `<${m[1]}>`);
+    return `#idx-pages(${labels.join(", ")})`;
+  });
+}
+
+function rewriteEntryLine(line) {
+  const seeMatch = line.match(SEE_SPLIT_RE);
+  if (seeMatch) {
+    const idx = seeMatch.index;
+    const beforeSee = rewritePageLinks(line.slice(0, idx));
+    const seeTail = line.slice(idx);
+    return `${beforeSee}${seeTail}`;
+  }
+  return rewritePageLinks(line);
+}
+
 export function patchTypstIndex(typstDir = "_build/typst") {
   if (!existsSync(typstDir)) return;
 
@@ -36,17 +57,17 @@ export function patchTypstIndex(typstDir = "_build/typst") {
     const text = readFileSync(targetPath, "utf8");
     if (text.includes("#let idx-pages(")) continue;
 
-    const lines = text.split(/\r?\n/).map((line) => {
-      const headMatch = line.match(HEADING_RE);
+    const lines = text.split(/\r?\n/).flatMap((line) => {
+      const headMatch = line.match(DEF_HEADING_RE);
       if (headMatch) {
-        const [, full, letter] = headMatch;
+        const [, letter, rest] = headMatch;
         const tag = `<index-heading-${letter.toLowerCase()}>`;
-        if (!line.includes(tag)) line = `${full} ${tag}`;
+        const headingLine = `#strong[${letter}] ${tag}`;
+        return rest.trim()
+          ? ["", headingLine, "", rewriteEntryLine(rest)]
+          : ["", headingLine, ""];
       }
-      return line.replace(LINK_RUN_RE, (run) => {
-        const labels = [...run.matchAll(SINGLE_LINK_RE)].map((m) => `<${m[1]}>`);
-        return `#idx-pages(${labels.join(", ")})`;
-      });
+      return [rewriteEntryLine(line)];
     });
 
     const insertAt = lines[0]?.startsWith("#import") ? 1 : 0;

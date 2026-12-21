@@ -23,9 +23,29 @@ In most cases, we develop software to provide some form of value:
 
 There is usually some tension among these three activities.
 
+```{index}
+single: requirement
+```
+
 Requirements fall into two broad categories: **functional requirements (FRs)** and **nonfunctional requirements (NFRs)**.
 
+```{index}
+single: functional requirement
+see: FR; functional requirement
+```
+
 A *functional requirement* specifies what the system must do—either as an input–output mapping `y = f(x)` for a batch computation, or as an observable sequence of responses for an interactive or event-based system. Functional requirements define correctness: given valid inputs, does the system produce the right outputs or behaviors?
+
+```{index}
+single: nonfunctional requirement
+single: quality attribute
+single: testability
+single: reliability
+single: maintainability
+see: NFR; nonfunctional requirement
+seealso: nonfunctional requirement; quality attribute
+seealso: testability; separation of concerns
+```
 
 A *nonfunctional requirement* specifies a quality attribute of `f` itself or of how it executes:
 
@@ -36,6 +56,12 @@ A *nonfunctional requirement* specifies a quality attribute of `f` itself or of 
 
 In practice, requirements are not static documents; they raise recurring process questions—how requirements evolve across the development lifecycle, how much big upfront design (BUFD) to trade off against a minimum viable product (MVP), and how automated testing and refactoring keep a codebase aligned with both FRs and NFRs as it grows.
 
+```{index}
+single: quality attribute; architectural trade-offs
+single: Kazman, Rick
+single: Bass, Len
+```
+
 Kazman and Bass (1994) compare six architectural design operations against eight software quality factors. A `+` marks a proposed benefit, `−` marks a proposed cost, and `+/−` marks an effect that can go either way; a blank means no significant predictable effect is asserted. For example, abstraction can improve modifiability while costing performance, and replication can improve reliability while making modification harder. These are context-dependent trade-offs, not guarantees. The book's later scorecards ask related questions about testability and constant-space scalability, neither of which is a column in this matrix.
 
 :::{figure} images/KazmanQualityFactors.png
@@ -45,9 +71,18 @@ Kazman and Bass (1994) compare six architectural design operations against eight
 Quality factors versus design operations, adapted from Table 2 in Kazman and Bass (1994).
 :::
 
+```{index}
+single: nonfunctional requirement; static quality
+single: nonfunctional requirement; dynamic quality
+```
+
 **Static and dynamic qualities.** Maintainability concerns the structure of the program; latency, throughput, and peak memory concern its behavior under a workload. Some qualities span both perspectives: reliability is about what happens in execution, but a compiler can rule out some execution failures before the program runs. Conversely, a load test measures a dynamic property for the workloads tested; it does not prove a bound for all inputs. Whether a property concerns execution is a different question from when or how we check it.
 
 Language features help us meet NFRs without guaranteeing them outright. A type checker can reject incompatible arguments before execution and help us find callers affected by an interface change. A runtime bounds check prevents an invalid memory access by rejecting the operation; it does not make the index correct. A return type that represents either an error or a successful result can make expected failures explicit, but callers still need a recovery policy. Keeping I/O out of a pure transformation makes it easier to test; it does not make the transformation correct or cheap to run.
+
+```{index}
+single: constant-space scalability
+```
 
 The chapters from [](20-imperative.md) through [](75-otherparadigms.md) return to four design forces: **testability**, **reliability**, **maintainability**, and **constant-space scalability**. The last asks whether the amount of *live working storage* stays bounded as input grows, stating what is held fixed (for example, window capacity) and what is counted (for example, buffered input or retained output). Each chapter asks what its techniques guarantee, what they merely make easier, and what evidence we still need. [](50-representationinterpretation.md) takes up the distinction between type checks, memory safety, and runtime resource bounds.
 
@@ -55,9 +90,24 @@ The chapters from [](20-imperative.md) through [](75-otherparadigms.md) return t
 
 As requirements evolve, a lightweight development process helps us check behavior and improve code quality. It usually combines three practices: automated regression testing, refactoring, and continuous integration.
 
+```{index}
+single: regression testing
+```
+
 [Automated regression tests](https://martinfowler.com/bliki/SelfTestingCode.html) express expectations about how the software should behave. Writing these expectations as code can be as satisfying as writing the implementation, and it makes the tests easy to run frequently. When a test exposes a mismatch with the intended behavior, fix the system under test (SUT) rather than changing the test to make it pass. Run the suite again after every bug fix, feature addition, or refactoring.
 
+```{index}
+single: refactoring
+single: code smell
+seealso: refactoring; regression testing
+```
+
 [Refactoring](https://www.refactoring.com/) improves the quality of the code without changing its observable behavior. At the level of the system, NFRs such as maintainability guide what to improve. At the level of individual modules or functions, [code smells](https://refactoring.guru/smells/smells) point to possible problems. The [catalog of refactorings](https://refactoring.com/catalog/) describes transformations for addressing such problems, and the regression suite helps check that behavior has not changed.
+
+```{index}
+single: continuous integration
+see: CI; continuous integration
+```
 
 [Continuous integration](https://www.martinfowler.com/articles/continuousIntegration.html) makes building and testing a regular part of integrating changes. In the [process tree](https://github.com/lucproglangcourse/processtree-scala) example, [GitHub Actions](https://docs.github.com/en/actions) runs tests on every push and pull request, while [Codecov](https://codecov.io/gh/LoyolaChicagoCode/processtree-scala) reports test coverage and [Codacy](https://www.codacy.com/app/laufer/processtree-scala) provides automated code review. The [click counter](https://github.com/LoyolaChicagoCode/clickcounter-android-java) example extends this workflow with hosted integration and delivery targets suited to mobile app development.
 
@@ -65,11 +115,41 @@ These practices help us check changes; design principles and patterns help us de
 
 ## Software design principles and patterns
 
+```{index}
+single: DRY principle
+single: separation of concerns
+see: SoC; separation of concerns
+```
+
 [DRY](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself) (*don't repeat yourself*) calls for expressing each piece of knowledge in one authoritative place so that it does not have to be updated in several places. [SoC](https://en.wikipedia.org/wiki/Separation_of_concerns) (*separation of concerns*) calls for keeping responsibilities such as input, domain logic, and output separate so they can be understood and changed independently.
+
+```{index}
+single: SOLID principles
+single: single responsibility principle
+single: open–closed principle
+single: Liskov substitution principle
+single: interface segregation principle
+single: dependency inversion
+see: DIP; dependency inversion
+seealso: dependency inversion; SOLID principles
+```
 
 [SOLID](https://en.wikipedia.org/wiki/SOLID_(object-oriented_design)) collects five object-oriented design principles. *Single responsibility* gives a module one reason to change. *Open–closed* favors extending behavior without modifying existing code. *Liskov substitution* requires that a subtype honor the contract its clients expect of the supertype. *Interface segregation* keeps clients from depending on operations they do not use. *Dependency inversion* makes high-level policy and low-level details depend on abstractions rather than tying policy to a concrete implementation.
 
 Consider a command-line tool that reads records and produces a summary. Keeping the validation rules in one place follows DRY; separating the summary calculation from input and output follows SoC. If that calculation consumes records through an abstract input interface rather than opening a file itself, it also follows dependency inversion: the same calculation can use file input in production and in-memory records in a test.
+
+```{index}
+single: design pattern
+single: design pattern; Iterator
+single: design pattern; Strategy
+single: design pattern; Command
+single: design pattern; Composite
+single: design pattern; Decorator
+single: design pattern; Visitor
+single: design pattern; Abstract Factory
+single: design pattern; Observer
+seealso: design pattern; idiom
+```
 
 The community has also developed a body of [design patterns](https://sourcemaking.com/design_patterns) that represent reusable solutions to recurring problems. Some key Gang-of-Four patterns we will rely on in this course include:
 
@@ -84,12 +164,20 @@ The community has also developed a body of [design patterns](https://sourcemakin
 
 In the summary tool, an Iterator lets the calculation read one record at a time without knowing how the records are stored. A Strategy lets the caller choose a summary algorithm without changing how records are read. The two patterns address different kinds of variation: where the data comes from and what the program does with it. We will revisit and compare these patterns with functional and Scala 3 idioms throughout the course.
 
+```{index}
+single: idiom
+```
+
 :::{note}
 Language-specific design patterns are called *idioms*.
 :::
 
 (programming-language-history-and-paradigms)=
 ## Programming language history and paradigms
+
+```{index}
+single: programming paradigm
+```
 
 Design patterns describe ways to solve recurring problems within a program. A *programming paradigm* shapes how we organise the program in the first place: it is a fundamental style or approach to programming that reflects a mental model of computation. It determines what abstractions are available, how state and control flow are managed, and what kinds of problems a language is best suited for.
 
@@ -101,13 +189,28 @@ The major paradigms covered in this course are:
 - [**Logic**](70-logic.md): computation as logical deduction; programs are sets of facts and rules and execution is query-driven; exemplified by Prolog.
 - [**Concurrent**](60-concurrency.md): computation as multiple simultaneous activities; raises issues of synchronisation, shared state, and nondeterminism.
 
+```{index}
+single: Church–Turing thesis
+single: computational equivalence
+single: Turing completeness
+single: expressiveness; computational
+```
+
 The [*Church-Turing thesis*](https://en.wikipedia.org/wiki/Church%E2%80%93Turing_thesis) states that every effectively computable function can be computed by a Turing machine (or equivalently, by a lambda calculus expression, or by a recursive function). A language capable of expressing every Turing-computable function is called [*Turing complete*](https://en.wikipedia.org/wiki/Turing_completeness). This equivalence helps explain why Turing-complete languages can differ in expressiveness of style without differing in fundamental computational power.
 
 For more background on models of computation, see the [overview talk](http://klaeufer.github.io/luc-amc.html) by Läufer and Thiruvathukal. Peter Van Roy's [paradigm diagram](https://www.info.ucl.ac.be/~pvr/paradigmsDIAGRAMeng108.jpg) organises over 30 paradigms by their core features; his [book chapter](https://www.info.ucl.ac.be/~pvr/VanRoyChapter.pdf) develops the comparison in more detail. For a complementary perspective on language design, see [](80-principles.md), with commentary on the principles from MacLennan (1999).
 
 ## Popularity indices and performance comparisons
 
+```{index}
+single: language popularity index
+```
+
 Once we know what a language lets us express, we may also want to know how widely it is used or how well particular implementations perform. Those questions call for different kinds of evidence. The [PYPL PopularitY of Programming Language index](https://pypl.github.io) and the [TIOBE programming community index](http://www.tiobe.com/tiobe-index) offer rankings; compare their methods before treating those rankings as answers to the same question. For other perspectives, consider the [GitHub language popularity analysis](https://github.blog/2023-11-08-the-state-of-open-source-and-ai) (about halfway down the article) and the [Stack Overflow developer survey](https://insights.stackoverflow.com/survey): activity on a hosting platform and responses to a survey describe different populations.
+
+```{index}
+single: benchmarking
+```
 
 The [Programming languages shootout benchmark](https://benchmarksgame-team.pages.debian.net/benchmarksgame/) addresses performance rather than popularity. Its results describe particular implementations on particular tasks. Before applying a result to your own program, ask whether the task and measurement conditions resemble your workload.
 

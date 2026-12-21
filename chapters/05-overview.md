@@ -49,6 +49,10 @@ The roadmap describes what we study and in what order. The taxonomy below descri
 
 ## Bloom's taxonomy
 
+```{index}
+single: Bloom's taxonomy
+```
+
 The letters refer to the successive levels of learning from the cognitive domain of [Bloom's taxonomy](https://en.wikipedia.org/wiki/Bloom's_taxonomy#Cognitive):
 
 - K: know/remember the term
