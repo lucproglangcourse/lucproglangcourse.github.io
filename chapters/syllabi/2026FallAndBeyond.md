@@ -40,20 +40,18 @@
 
 - *Grading:* Additive **point** system (tentative)
 
-  - 21 points: *quizzes* 0 3, 1-3 6 each
+  - 33 points: *quizzes* 0 3, 1-5 6 each
 
-  - 24 points: two *tests*, 12 each
-
-  - 41 points: *projects* *(Percentage effort on each group project will be measured by an end-of-term questionnaire. Group project grades and/or final course grades may be adjusted to account for significant discrepancies in effort among group members.)*
+  - 44 points: *projects* *(Percentage effort on each group project will be measured by an end-of-term questionnaire. Group project grades and/or final course grades may be adjusted to account for significant discrepancies in effort among group members.)*
 
     - 0a 2
     - 0b 3
     - 1a 6
     - 2a 3
-    - 2b 6
-    - 3a/b/c 7 each
+    - 2b/c 6 each
+    - 3a/b/c 6 each
 
-  - 12 points: *group activities* 1-4 *3 each*
+  - 21 points: *group activities* 1-7 *3 each*
 
   - 5 points: *presentation*
 
