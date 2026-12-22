@@ -1,5 +1,7 @@
 ## Syllabus
 
+This sample syllabus illustrates how Programming Language Paradigms in Scala 3 can be used in a combined undergraduate and graduate course. It is based on COMP 371/471: Theory and Practice of Programming Languages at Loyola University Chicago. Instructors are welcome to adapt it to their own courses.
+
 - *General format:*
 
   - This is an *on-campus*, face-to-face class involving lectures, group activities, etc.
