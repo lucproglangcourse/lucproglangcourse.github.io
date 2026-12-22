@@ -1,7 +1,7 @@
 (appendix-syllabus)=
-# Appendix: Course Syllabus
+# Appendix: Sample Syllabus
 
-This appendix presents the current sample syllabus, based on recent offerings of the course.
+This appendix presents a sample syllabus, based on recent offerings of the course.
 
 - Course: COMP 371/471 Programming Languages
 - Prerequisites:
