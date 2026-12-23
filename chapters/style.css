@@ -1,0 +1,32 @@
+/* The References page already has a title; keep the generated list and its controls. */
+body:has(.course-references-intro) #references .myst-bibliography-header {
+  display: none;
+}
+
+.myst-top-nav a img,
+nav a img {
+  height: 8rem !important;
+  width: auto !important;
+  max-height: none !important;
+}
+
+/* 2. Display the full 12rem emblem at the top of the left TOC sidebar (desktop) */
+@media (min-width: 1024px) {
+  aside nav::before,
+  .myst-primary-sidebar nav::before {
+    content: "";
+    display: block;
+    height: 4rem;
+    margin: 0.75rem auto 1rem auto;
+    background-image: url("./logo-light.svg"); /* adjust relative path to your SVG/PNG */
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  /* Optional: swap emblem in dark mode */
+  .dark aside nav::before,
+  .dark .myst-primary-sidebar nav::before {
+    background-image: url("./logo-dark.svg");
+  }
+}

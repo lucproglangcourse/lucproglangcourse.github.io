@@ -61,4 +61,7 @@ site:
   template: book-theme
   options:
     folders: true
-    style: ./chapters/references.css
+    style: ./chapters/style.css
+    logo: ./chapters/images/sitelogo-light.svg
+    logo_dark: ./chapters/images/sitelogo-dark.svg
+    favicon: ./chapters/images/favicon.svg
