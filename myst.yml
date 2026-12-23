@@ -62,6 +62,6 @@ site:
   options:
     folders: true
     style: ./chapters/style.css
-    logo: ./chapters/images/sitelogo-light.svg
-    logo_dark: ./chapters/images/sitelogo-dark.svg
-    favicon: ./chapters/images/favicon.svg
+    logo_text: "Programming Language Paradigms in Scala 3: Designing Reliable, Testable, and Scalable Systems"
+    # logo images: see chapters/style.css
+    favicon: ./public/favicon.svg
